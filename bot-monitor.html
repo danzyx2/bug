@@ -286,14 +286,14 @@
       #dashboard-content:not(.hidden):not([hidden]) { display: flex; flex-direction: column; gap: 0.75rem; }
       @media (min-width: 768px) { #dashboard-content:not(.hidden):not([hidden]) { gap: 1.25rem; } }
 
-      .dash-tabs {
+      .dash-navigation {
         position: fixed;
         left: 0.75rem;
         right: 0.75rem;
         bottom: calc(0.75rem + env(safe-area-inset-bottom));
         z-index: 60;
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: minmax(0, 5fr) minmax(2.75rem, 1fr);
         padding: 0.3rem;
         border-radius: 1.4rem;
         background: rgba(15, 23, 42, 0.82);
@@ -302,6 +302,11 @@
         border: 1px solid rgba(51, 65, 85, 0.7);
         box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         animation: tabbar-in 0.6s var(--ease-out) 0.15s backwards;
+      }
+      .dash-tabs {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
       .tab-indicator {
         position: absolute;
@@ -334,6 +339,26 @@
         user-select: none;
         transition: color 0.3s, transform 0.3s var(--ease-spring);
       }
+      .dash-live-link {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+        border-radius: 1.1rem;
+        color: #60a5fa;
+        font-size: 0.625rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-align: center;
+        transition: color 0.3s, transform 0.3s var(--ease-spring);
+      }
+      .dash-live-link:hover { color: #bfdbfe; }
+      .dash-live-link:active { transform: scale(0.93); }
+      .dash-live-link:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
+      .dash-live-link svg { width: 1.25rem; height: 1.25rem; }
       .dash-tab svg { width: 1.25rem; height: 1.25rem; transition: transform 0.45s var(--ease-spring), color 0.3s; }
       .dash-tab:active { transform: scale(0.93); }
       .dash-tab[aria-selected="true"] { color: #fff; }
@@ -358,7 +383,7 @@
         animation: badge-pop 0.4s var(--ease-spring);
       }
       @media (min-width: 768px) {
-        .dash-tabs {
+        .dash-navigation {
           position: sticky;
           top: 4.1rem;
           left: auto;
@@ -367,14 +392,20 @@
           z-index: 40;
           align-self: center;
           width: fit-content;
-          grid-template-columns: repeat(5, auto);
+          display: flex;
+          gap: 0.25rem;
           border-radius: 999px;
           animation: rise 0.6s var(--ease-out) 0.1s backwards;
+        }
+        .dash-tabs {
+          grid-template-columns: repeat(5, auto);
         }
         .tab-indicator { border-radius: 999px; }
         .dash-tab { flex-direction: row; gap: 0.5rem; padding: 0.55rem 1.1rem; font-size: 0.8125rem; border-radius: 999px; }
         .dash-tab svg { width: 1rem; height: 1rem; }
         .tab-badge { position: static; margin-left: 0.1rem; }
+        .dash-live-link { flex-direction: row; gap: 0.5rem; padding: 0.55rem 1rem; font-size: 0.8125rem; white-space: nowrap; }
+        .dash-live-link svg { width: 1rem; height: 1rem; }
       }
 
       .tab-panel { display: flex; flex-direction: column; gap: 0.75rem; }
@@ -793,24 +824,29 @@
           </header>
 
           <!-- TAB NAVIGASI -->
-          <nav id="dash-tabs" class="dash-tabs" role="tablist" aria-label="Bagian dashboard">
-            <span class="tab-indicator" aria-hidden="true"></span>
-            <button type="button" role="tab" id="tab-overview" class="dash-tab" data-tab="overview" aria-selected="true" aria-controls="panel-overview">
-              <i data-lucide="layout-dashboard"></i><span>Ringkasan</span>
-            </button>
-            <button type="button" role="tab" id="tab-open" class="dash-tab" data-tab="open" aria-selected="false" aria-controls="panel-open" tabindex="-1">
-              <i data-lucide="activity"></i><span>Posisi</span><span id="badge-open" class="tab-badge" hidden></span>
-            </button>
-            <button type="button" role="tab" id="tab-signals" class="dash-tab" data-tab="signals" aria-selected="false" aria-controls="panel-signals" tabindex="-1">
-              <i data-lucide="scan-line"></i><span>Sinyal</span><span id="badge-signals" class="tab-badge" hidden></span>
-            </button>
-            <button type="button" role="tab" id="tab-risk" class="dash-tab" data-tab="risk" aria-selected="false" aria-controls="panel-risk" tabindex="-1">
-              <i data-lucide="shield-check"></i><span>Risiko</span>
-            </button>
-            <button type="button" role="tab" id="tab-history" class="dash-tab" data-tab="history" aria-selected="false" aria-controls="panel-history" tabindex="-1">
-              <i data-lucide="history"></i><span>Riwayat</span>
-            </button>
-          </nav>
+          <div class="dash-navigation">
+            <nav id="dash-tabs" class="dash-tabs" role="tablist" aria-label="Bagian dashboard">
+              <span class="tab-indicator" aria-hidden="true"></span>
+              <button type="button" role="tab" id="tab-overview" class="dash-tab" data-tab="overview" aria-selected="true" aria-controls="panel-overview">
+                <i data-lucide="layout-dashboard"></i><span>Ringkasan</span>
+              </button>
+              <button type="button" role="tab" id="tab-open" class="dash-tab" data-tab="open" aria-selected="false" aria-controls="panel-open" tabindex="-1">
+                <i data-lucide="activity"></i><span>Posisi</span><span id="badge-open" class="tab-badge" hidden></span>
+              </button>
+              <button type="button" role="tab" id="tab-signals" class="dash-tab" data-tab="signals" aria-selected="false" aria-controls="panel-signals" tabindex="-1">
+                <i data-lucide="scan-line"></i><span>Sinyal</span><span id="badge-signals" class="tab-badge" hidden></span>
+              </button>
+              <button type="button" role="tab" id="tab-risk" class="dash-tab" data-tab="risk" aria-selected="false" aria-controls="panel-risk" tabindex="-1">
+                <i data-lucide="shield-check"></i><span>Risiko</span>
+              </button>
+              <button type="button" role="tab" id="tab-history" class="dash-tab" data-tab="history" aria-selected="false" aria-controls="panel-history" tabindex="-1">
+                <i data-lucide="history"></i><span>Riwayat</span>
+              </button>
+            </nav>
+            <a href="monitor.html" class="dash-live-link" aria-label="Pindah ke Live Trade">
+              <i data-lucide="arrow-up-right"></i><span class="sm:hidden">Live</span><span class="hidden sm:inline">Live Trade</span>
+            </a>
+          </div>
 
           <!-- ============ PANEL: RINGKASAN ============ -->
           <section id="panel-overview" class="tab-panel" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
