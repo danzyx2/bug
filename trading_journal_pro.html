@@ -3,7 +3,8 @@
 <head>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#020617">
     <title>Pro Trading Journal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -26,216 +27,616 @@
         }
     </script>
     <style>
-        body { background-color: #0f172a; color: #f8fafc; }
+        :root {
+            --card: rgba(15, 23, 42, 0.62);
+            --line: rgba(51, 65, 85, 0.55);
+            --muted: #64748b;
+            --accent: #60a5fa;
+            --green: #34d399;
+            --red: #f87171;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+            interpolate-size: allow-keywords;
+        }
+        * { -webkit-tap-highlight-color: transparent; }
+        body { background-color: #020617; color: #cbd5e1; text-rendering: optimizeLegibility; }
+
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #1e293b; }
-        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
-        
-        .glass-panel {
-            background: rgba(30, 41, 59, 0.7);
+
+        /* ============================================================
+           KEYFRAMES
+           ============================================================ */
+        @keyframes drift-blue { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(7vw,4vh,0) scale(1.08); } }
+        @keyframes drift-purple { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-6vw,-5vh,0) scale(1.1); } }
+        @keyframes star-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(-24px,18px,0); } }
+        @keyframes rise { from { opacity: 0; transform: translate3d(0,18px,0) scale(0.985); } to { opacity: 1; transform: none; } }
+        @keyframes panel-fwd { from { opacity: 0; transform: translate3d(22px,0,0); } }
+        @keyframes panel-back { from { opacity: 0; transform: translate3d(-22px,0,0); } }
+        @keyframes row-in { from { opacity: 0; transform: translate3d(0,10px,0); } to { opacity: 1; transform: none; } }
+        @keyframes tabbar-in { from { opacity: 0; transform: translate3d(0,28px,0) scale(0.96); } to { opacity: 1; transform: none; } }
+        @keyframes badge-pop { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+        @keyframes tick {
+            0% { transform: scale(1.07); text-shadow: 0 0 16px currentColor; }
+            100% { transform: scale(1); text-shadow: 0 0 0 transparent; }
+        }
+        @keyframes icon-pop { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } to { opacity: 1; transform: none; } }
+        @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 14px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+        @keyframes pulse-dot { 0%,100% { box-shadow: 0 0 0 0 currentColor; } 60% { box-shadow: 0 0 0 5px transparent; } }
+
+        .orb-blue { animation: drift-blue 18s ease-in-out infinite; will-change: transform; }
+        .orb-purple { animation: drift-purple 22s ease-in-out infinite; will-change: transform; }
+        .cosmic-stars {
+            background-image:
+                radial-gradient(1px 1px at 20px 30px, rgba(191,219,254,0.55) 50%, transparent 100%),
+                radial-gradient(1px 1px at 100px 80px, rgba(196,181,253,0.45) 50%, transparent 100%),
+                radial-gradient(2px 2px at 160px 40px, rgba(255,255,255,0.35) 50%, transparent 100%);
+            background-size: 210px 130px;
+            animation: star-drift 28s linear infinite alternate;
+        }
+
+        /* ============================================================
+           NAVBAR
+           ============================================================ */
+        #navbar {
+            padding-block: 0.75rem;
+            border-bottom: 1px solid transparent;
+            transition: padding 0.35s var(--ease-out), background-color 0.35s, border-color 0.35s;
+        }
+        @media (min-width: 768px) { #navbar { padding-block: 1.5rem; } }
+        #navbar.is-scrolled {
+            padding-block: 0.6rem;
+            background-color: rgba(2, 6, 23, 0.8);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            border-bottom-color: #1e293b;
+        }
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; border-radius: 2px;
+            background: linear-gradient(90deg, #60a5fa, #a855f7);
+            transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease-out);
+        }
+        .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+        #mobile-menu-btn svg:not(.hidden) { animation: icon-pop 0.35s var(--ease-spring); }
+        .mobile-menu {
+            position: absolute; top: 100%; left: 0; right: 0; padding: 0.5rem 1rem 0;
+            visibility: hidden; opacity: 0; pointer-events: none;
+            transform: translateY(-8px) scale(0.98); transform-origin: top;
+            transition: opacity 0.3s var(--ease-out), transform 0.4s var(--ease-out), visibility 0s linear 0.4s;
+        }
+        .mobile-menu.is-open { visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
+        .mobile-menu.is-open .mobile-link { animation: rise 0.45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+
+        /* ============================================================
+           TATA LETAK
+           ============================================================ */
+        .jr-main {
+            position: relative; z-index: 10; flex: 1 1 auto; width: 100%; max-width: 80rem; margin: 0 auto;
+            padding: 4.6rem 1rem 6.5rem;
+            display: flex; flex-direction: column; gap: 0.75rem;
+        }
+        @media (min-width: 640px) { .jr-main { padding-inline: 1.5rem; } }
+        @media (min-width: 1024px) { .jr-main { padding: 7rem 2rem 3rem; gap: 1.5rem; } }
+        .jr-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+        .jr-right { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+        @media (min-width: 1024px) { .jr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } .jr-left { grid-column: span 1; } .jr-right { grid-column: span 2; } }
+
+        /* Mobile: semua panel jadi anak langsung, tampil per tab */
+        @media (max-width: 1023px) {
+            .jr-grid, .jr-right { display: contents; }
+            .tab-panel:not(.is-active) { display: none; }
+            .tab-panel.is-active.dir-forward { animation: panel-fwd 0.5s var(--ease-out) backwards; }
+            .tab-panel.is-active.dir-back { animation: panel-back 0.5s var(--ease-out) backwards; }
+            .tab-panel.is-active:not(.dir-forward):not(.dir-back) { animation: rise 0.6s var(--ease-out) backwards; }
+        }
+        .rise { opacity: 1; }
+        @media (min-width: 1024px) { .rise { animation: rise 0.7s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); } }
+
+        .glass {
+            background: var(--card);
+            -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(30, 41, 59, 0.95);
+            border-radius: 1rem;
+            transition: border-color 0.35s var(--ease-out), transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+        }
+        @media (hover: hover) {
+            .tile:hover { border-color: rgba(96,165,250,0.45); transform: translateY(-3px); box-shadow: 0 14px 30px -14px rgba(0,0,0,0.6); }
+        }
+
+        /* Header halaman */
+        .jr-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+        .jr-head h1 { font-size: 1.2rem; font-weight: 700; color: #fff; letter-spacing: -0.4px; line-height: 1.2; }
+        .jr-head p { font-size: 0.8125rem; color: var(--muted); margin-top: 0.15rem; }
+        @media (min-width: 1024px) { .jr-head h1 { font-size: 1.75rem; } }
+        .chip-status {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.7rem; border-radius: 999px;
+            font-size: 0.6875rem; font-weight: 600; color: #94a3b8; background: rgba(30,41,59,0.7); border: 1px solid #334155;
+            white-space: nowrap; transition: color 0.4s, background-color 0.4s, border-color 0.4s;
+        }
+        .chip-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .chip-status[data-tone="ok"] { color: #6ee7b7; background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); }
+        .chip-status[data-tone="ok"]::before { animation: pulse-dot 2s ease-out infinite; }
+        .chip-status[data-tone="wait"] { color: #fcd34d; background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); }
+        .chip-status[data-tone="err"] { color: #fca5a5; background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); }
+        .icon-btn {
+            display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 0.75rem;
+            color: #94a3b8; border: 1px solid #334155; background: rgba(30,41,59,0.5);
+            transition: color 0.25s, border-color 0.25s, transform 0.3s var(--ease-spring);
+        }
+        .icon-btn svg { width: 1rem; height: 1rem; }
+        .icon-btn:hover { color: #fff; border-color: #64748b; }
+        .icon-btn:active { transform: scale(0.88); }
+
+        /* ============================================================
+           KPI & STATISTIK
+           ============================================================ */
+        .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+        @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+        .tile { min-width: 0; padding: 0.7rem 0.85rem; }
+        @media (min-width: 768px) { .tile { padding: 1.25rem; border-radius: 1.1rem; } }
+        .tile-label { font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.15rem; }
+        @media (min-width: 768px) { .tile-label { font-size: 0.8125rem; text-transform: none; letter-spacing: 0; font-weight: 500; color: #94a3b8; margin-bottom: 0.25rem; } }
+        .kpi-val {
+            display: inline-block; transform-origin: left center; font-weight: 700; color: #f1f5f9;
+            font-size: clamp(1.05rem, 5vw, 1.5rem); line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+        }
+        @media (min-width: 768px) { .kpi-val { font-size: 1.875rem; } }
+        .sval { display: inline-block; transform-origin: left center; font-weight: 700; font-size: 1.05rem; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        @media (min-width: 640px) { .sval { font-size: 1.4rem; } }
+        .tick { animation: tick 0.7s var(--ease-out); }
+
+        .sec-title { font-size: 0.95rem; font-weight: 600; color: #fff; }
+        @media (min-width: 768px) { .sec-title { font-size: 1.25rem; } }
+        .sec-sub { display: none; font-size: 0.875rem; color: #64748b; margin-top: 0.2rem; }
+        @media (min-width: 768px) { .sec-sub { display: block; } }
+        .stats-block { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        @media (min-width: 768px) { .stats-block { margin-top: 1.5rem; gap: 1rem; } }
+        .stat-row {
+            display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory;
+            margin-inline: -1rem; padding: 0.15rem 1rem; scrollbar-width: none;
+        }
+        .stat-row::-webkit-scrollbar { display: none; }
+        .stat-row > * { flex: 0 0 9.75rem; scroll-snap-align: start; }
+        .stat-row .tile-sub { display: none; }
+        @media (min-width: 640px) {
+            .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; overflow: visible; }
+            .stat-row > * { flex: none; }
+            .stat-row .tile-sub { display: block; }
+        }
+        @media (min-width: 1024px) { .stat-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .tile-sub { font-size: 0.75rem; color: #64748b; margin-top: 0.25rem; }
+
+        /* ============================================================
+           CHART
+           ============================================================ */
+        .chart-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+        @media (min-width: 768px) { .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } }
+        .chart-card { padding: 0.8rem 0.9rem; }
+        @media (min-width: 768px) { .chart-card { padding: 1.25rem; } }
+        .chart-title { font-size: 0.8125rem; font-weight: 600; color: #94a3b8; margin-bottom: 0.4rem; }
+        .chart-box { position: relative; width: 100%; height: 9.5rem; }
+        .chart-box.small { height: 7.5rem; }
+        @media (min-width: 768px) { .chart-box, .chart-box.small { height: 11.25rem; } }
+
+        /* ============================================================
+           FORM LOG TRADE
+           ============================================================ */
+        .form-card { position: relative; overflow: hidden; padding: 1rem; }
+        @media (min-width: 768px) { .form-card { padding: 1.5rem; } }
+        .form-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, #10b981, #2dd4bf, #10b981); background-size: 200% 100%;
+        }
+        .form-title { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 600; color: #f1f5f9; margin-bottom: 0.9rem; }
+        .form-title svg { width: 1.1rem; height: 1.1rem; color: #34d399; }
+        #tradeForm { display: flex; flex-direction: column; gap: 0.85rem; }
+        .f-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; font-size: 0.75rem; color: #94a3b8; font-weight: 500; }
+        .f-hint { font-size: 0.6875rem; color: #475569; font-weight: 400; }
+        .f-input {
+            width: 100%; background: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 0.75rem;
+            padding: 0.7rem 0.85rem; color: #e2e8f0; font-size: 16px; outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+        .f-input::placeholder { color: #475569; }
+        .f-input:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+        @media (min-width: 768px) { .f-input { font-size: 0.9rem; } }
+        .f-input.sym { text-transform: uppercase; font-weight: 700; letter-spacing: 0.03em; }
+
+        /* Chip pilihan cepat */
+        .chip-row {
+            display: flex; gap: 0.4rem; margin-top: 0.5rem; overflow-x: auto; scroll-snap-type: x proximity;
+            margin-inline: -0.15rem; padding: 0.15rem; scrollbar-width: none;
+        }
+        .chip-row::-webkit-scrollbar { display: none; }
+        .chip {
+            flex: 0 0 auto; scroll-snap-align: start; padding: 0.35rem 0.75rem; border-radius: 999px;
+            font-size: 0.75rem; font-weight: 600; color: #94a3b8; background: rgba(30, 41, 59, 0.7); border: 1px solid #334155;
+            cursor: pointer; transition: color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.3s var(--ease-spring);
+        }
+        .chip:active { transform: scale(0.9); }
+        @media (hover: hover) { .chip:hover { color: #fff; border-color: #64748b; } }
+        .chip.active { color: #6ee7b7; background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.5); }
+        .chip.tag { font-weight: 500; font-size: 0.6875rem; padding: 0.3rem 0.65rem; }
+        .chip.tag.active { color: #93c5fd; background: rgba(59, 130, 246, 0.14); border-color: rgba(96, 165, 250, 0.45); }
+        @media (min-width: 640px) { .chip-row { flex-wrap: wrap; overflow: visible; } }
+
+        /* Tombol pilihan (aksi & status) */
+        .opts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.35rem; padding: 0.25rem; border-radius: 0.85rem; background: rgba(2, 6, 23, 0.6); border: 1px solid #1e293b; }
+        .opt {
+            display: flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.6rem 0.4rem; border-radius: 0.65rem;
+            font-size: 0.8125rem; font-weight: 700; color: #64748b; border: 1px solid transparent; cursor: pointer;
+            transition: color 0.25s, background-color 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.3s var(--ease-spring);
+        }
+        .opt svg { width: 0.95rem; height: 0.95rem; }
+        .opt:active { transform: scale(0.94); }
+        .opt[data-tone="win"].active { color: #6ee7b7; background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); box-shadow: 0 0 16px rgba(16,185,129,0.15); }
+        .opt[data-tone="loss"].active { color: #fca5a5; background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); box-shadow: 0 0 16px rgba(239,68,68,0.15); }
+        .opt[data-tone="bep"].active { color: #e2e8f0; background: rgba(148,163,184,0.16); border-color: rgba(148,163,184,0.4); }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .btn-save {
+            display: flex; align-items: center; justify-content: center; width: 100%; padding: 0.85rem; border-radius: 0.9rem; border: 0;
+            background: linear-gradient(to right, #059669, #0d9488); color: #fff; font-weight: 600; font-size: 0.9rem;
+            box-shadow: 0 8px 20px -8px rgba(16, 185, 129, 0.5);
+            transition: transform 0.3s var(--ease-spring), filter 0.3s, box-shadow 0.3s;
+        }
+        .btn-save:active { transform: scale(0.97); }
+        @media (hover: hover) { .btn-save:hover { filter: brightness(1.12); box-shadow: 0 10px 26px -6px rgba(16, 185, 129, 0.6); } }
+
+        /* ============================================================
+           TABEL RIWAYAT → KARTU DI HP
+           ============================================================ */
+        .hist-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.8rem 1rem; border-bottom: 1px solid rgba(51,65,85,0.5); background: rgba(30,41,59,0.3); }
+        @media (min-width: 768px) { .hist-head { padding: 1.1rem 1.25rem; } }
+        .hist-count { font-size: 0.6875rem; font-weight: 500; color: #94a3b8; background: rgba(2,6,23,0.7); padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid #1e293b; }
+        .jt-wrap { overflow-x: auto; }
+        @media (min-width: 1024px) { .jt-wrap { max-height: 25rem; overflow-y: auto; } }
+        .jt { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; white-space: nowrap; }
+        .jt thead th {
+            position: sticky; top: 0; z-index: 1; padding: 0.9rem 1rem; background: rgba(15,23,42,0.95); color: #94a3b8;
+            font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #1e293b;
+        }
+        .jt td { padding: 0.9rem 1rem; border-bottom: 1px solid rgba(30,41,59,0.8); transition: background-color 0.25s; }
+        .jt tbody tr:last-child td { border-bottom: 0; }
+        .jt tbody tr:hover td { background: rgba(30,41,59,0.5); }
+        .jt .jrow { animation: row-in 0.45s var(--ease-out) backwards; }
+        .empty-cell { padding: 2rem 1rem !important; text-align: center; color: #64748b; }
+        .del-btn { color: #64748b; padding: 0.5rem; border-radius: 0.6rem; transition: color 0.2s, background-color 0.2s, transform 0.3s var(--ease-spring); }
+        .del-btn:hover { color: #f87171; background: rgba(30,41,59,0.9); }
+        .del-btn:active { transform: scale(0.85); }
+
+        @media (max-width: 767px) {
+            .jt-wrap { overflow: visible; }
+            .jt, .jt tbody { display: block; white-space: normal; }
+            .jt thead { display: none; }
+            .jt tbody { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.6rem; }
+            .jt tbody tr:not(.jrow) { display: block; }
+            .jt tbody tr:not(.jrow) td { display: block; }
+            .jt tr.jrow {
+                display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; padding: 0.65rem 0.75rem;
+                border-radius: 0.9rem; background: rgba(15,23,42,0.75); border: 1px solid rgba(51,65,85,0.5);
+            }
+            .jt tr.jrow::before { content: ''; flex-basis: 100%; height: 0; order: 5; margin-bottom: -0.35rem; }
+            .jt tr.jrow > td { padding: 0 !important; border: 0; background: none !important; }
+            .jt tr.jrow > td:nth-child(2) { order: 1; font-size: 0.95rem; }
+            .jt tr.jrow > td:nth-child(3) { order: 2; }
+            .jt tr.jrow > td:nth-child(5) { order: 3; text-align: left !important; }
+            .jt tr.jrow > td:nth-child(4) { order: 4; margin-left: auto; font-size: 0.95rem; }
+            .jt tr.jrow > td:nth-child(1) { order: 6; font-size: 0.6875rem; }
+            .jt tr.jrow > td:nth-child(6) { order: 7; margin-left: auto; margin-top: -0.35rem; margin-bottom: -0.3rem; }
+            .jt tr.jrow .del-btn { padding: 0.35rem; }
+        }
+
+        /* ============================================================
+           TAB BAWAH (HP)
+           ============================================================ */
+        .dash-tabs {
+            position: fixed; left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); z-index: 60;
+            display: grid; grid-template-columns: repeat(3, 1fr); padding: 0.3rem; border-radius: 1.4rem;
+            background: rgba(15, 23, 42, 0.84); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+            border: 1px solid rgba(51, 65, 85, 0.7); box-shadow: 0 12px 32px -8px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.05);
+            animation: tabbar-in 0.6s var(--ease-out) 0.15s backwards;
+        }
+        @media (min-width: 1024px) { .dash-tabs { display: none; } }
+        .tab-indicator {
+            position: absolute; z-index: 0; top: 0.3rem; bottom: 0.3rem; left: 0; width: 0; border-radius: 1.1rem;
+            background: linear-gradient(135deg, rgba(59,130,246,0.3), rgba(168,85,247,0.3)); border: 1px solid rgba(96,165,250,0.35);
+            box-shadow: 0 0 20px rgba(96,165,250,0.2); transition: transform 0.5s var(--ease-spring), width 0.5s var(--ease-spring);
+        }
+        .dash-tab {
+            position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
+            padding: 0.5rem 0.25rem; border-radius: 1.1rem; color: #94a3b8; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.02em;
+            -webkit-user-select: none; user-select: none; transition: color 0.3s, transform 0.3s var(--ease-spring);
+        }
+        .dash-tab svg { width: 1.25rem; height: 1.25rem; transition: transform 0.45s var(--ease-spring), color 0.3s; }
+        .dash-tab:active { transform: scale(0.93); }
+        .dash-tab[aria-selected="true"] { color: #fff; }
+        .dash-tab[aria-selected="true"] svg { transform: translateY(-1px) scale(1.12); color: #93c5fd; }
+        .dash-tab:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
+        .tab-badge {
+            position: absolute; top: 0.15rem; left: calc(50% + 0.3rem); display: grid; place-items: center; min-width: 1rem; height: 1rem;
+            padding: 0 0.25rem; border-radius: 999px; background: #3b82f6; color: #fff; font-size: 0.6rem; font-weight: 700; line-height: 1;
+            box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.95); animation: badge-pop 0.4s var(--ease-spring);
+        }
+        .tab-badge[hidden] { display: none; }
+
+        /* ============================================================
+           PANDUAN SUPABASE
+           ============================================================ */
+        .guide summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.9rem 1rem; font-weight: 600; font-size: 0.875rem; color: #f1f5f9; transition: background-color 0.2s; }
+        .guide summary::-webkit-details-marker { display: none; }
+        .guide summary:hover { background: rgba(30,41,59,0.35); }
+        .guide summary::after {
+            content: ''; width: 0.5rem; height: 0.5rem; margin-left: auto; border-right: 2px solid #60a5fa; border-bottom: 2px solid #60a5fa;
+            transform: rotate(45deg); transition: transform 0.3s var(--ease-out); flex: 0 0 auto;
+        }
+        .guide[open] summary::after { transform: rotate(225deg); }
+        .guide::details-content { block-size: 0; overflow: clip; transition: block-size 0.4s var(--ease-out), content-visibility 0.4s allow-discrete; }
+        .guide[open]::details-content { block-size: auto; }
+        @media (min-width: 768px) { .guide summary { padding: 1.25rem; font-size: 1rem; } }
+
+        /* ============================================================
+           MODAL SEBAGAI BOTTOM SHEET DI HP
+           ============================================================ */
+        .sheet { transition: transform 0.3s var(--ease-out); transform: none; }
+        .sheet.scale-95 { transform: translateY(100%); }
+        @media (min-width: 640px) { .sheet.scale-95 { transform: scale(0.95) translateY(8px); } }
+        .sheet-handle { width: 2.5rem; height: 4px; margin: -0.25rem auto 0.9rem; border-radius: 4px; background: #334155; }
+        @media (min-width: 640px) { .sheet-handle { display: none; } }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .toast {
+            position: fixed; left: 50%; bottom: calc(5.5rem + env(safe-area-inset-bottom)); z-index: 70; max-width: calc(100vw - 2rem);
+            padding: 0.55rem 1rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 500; color: #6ee7b7;
+            background: rgba(15,23,42,0.95); border: 1px solid rgba(16,185,129,0.35); box-shadow: 0 12px 30px -8px rgba(0,0,0,0.6);
+            -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transform: translateX(-50%);
+            animation: toast-in 0.35s var(--ease-spring) backwards;
+        }
+        .toast[hidden] { display: none; }
+        @media (min-width: 1024px) { .toast { bottom: 1.5rem; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans bg-slate-950 text-slate-300 selection:bg-blue-500/30 overflow-x-hidden antialiased">
 
-    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-transparent py-6">
-        <div class="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
+    <!-- Latar kosmis -->
+    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+        <div class="cosmic-stars absolute inset-0 opacity-40"></div>
+        <div class="orb-blue absolute top-[-20%] left-[-10%] w-[60%] h-[50%] md:w-[50%] rounded-full bg-blue-900/20 blur-[70px] md:blur-[120px] mix-blend-screen"></div>
+        <div class="orb-purple absolute bottom-[-20%] right-[-10%] w-[60%] h-[50%] md:w-[50%] rounded-full bg-purple-900/20 blur-[70px] md:blur-[120px] mix-blend-screen"></div>
+    </div>
+
+    <nav id="navbar" class="fixed w-full z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex justify-between items-center">
             <a href="index.html" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
-                <i data-lucide="activity" class="text-blue-400 w-8 h-8"></i>
-                <span class="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 tracking-wide">AKADEMI TROPHAGE</span>
+                <i data-lucide="activity" class="text-blue-400 w-6 h-6 md:w-8 md:h-8"></i>
+                <span class="text-base md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 tracking-wide">AKADEMI TROPHAGE</span>
             </a>
             <div class="hidden xl:flex items-center gap-5">
                 <div class="flex gap-4">
-                    <a href="index.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
-                    <a href="monitor.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
-                    <a href="predik.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Prediksi Pasar</a>
-                    <a href="bilik_baca.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
-                    <a href="bot-monitor.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bot Monitor</a>
-                    <a href="trading_journal_pro.html" aria-current="page" class="text-sm font-medium text-blue-400">Jurnal</a>
+                    <a href="index.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
+                    <a href="monitor.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
+                    <a href="predik.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Prediksi Pasar</a>
+                    <a href="bilik_baca.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
+                    <a href="bot-monitor.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bot Monitor</a>
+                    <a href="trading_journal_pro.html" aria-current="page" class="nav-link text-sm font-medium text-blue-400">Jurnal</a>
                 </div>
-                <a href="portal.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors border border-slate-700 hover:border-blue-500 rounded-full px-5 py-2">
+                <a href="portal.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-all border border-slate-700 hover:border-blue-500 hover:shadow-[0_0_18px_rgba(59,130,246,0.25)] rounded-full px-5 py-2">
                     Akses Portal <i data-lucide="chevron-right" class="w-4 h-4"></i>
                 </a>
                 <span id="storageStatus" class="text-xs bg-slate-800/80 text-slate-400 px-3 py-1.5 rounded-full border border-slate-700">Mode Demo</span>
                 <button type="button" onclick="openSettingsModal()" class="text-sm bg-slate-800/80 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition-colors">Supabase</button>
             </div>
-            <button id="mobile-menu-btn" class="xl:hidden text-slate-300 hover:text-white focus:outline-none" aria-label="Buka menu">
-                <i data-lucide="menu" id="menu-icon" class="w-6 h-6 block"></i>
-                <i data-lucide="x" id="close-icon" class="w-6 h-6 hidden"></i>
+            <button id="mobile-menu-btn" class="xl:hidden grid h-10 w-10 place-items-center rounded-xl border border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white focus:outline-none transition-colors active:scale-90" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-menu">
+                <i data-lucide="menu" id="menu-icon" class="w-5 h-5 block"></i>
+                <i data-lucide="x" id="close-icon" class="w-5 h-5 hidden"></i>
             </button>
         </div>
-        <div id="mobile-menu" class="hidden xl:hidden absolute top-full left-0 w-full bg-slate-900 border-b border-slate-800 py-4 px-6 flex-col gap-4 shadow-xl">
-            <a href="index.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Beranda</a>
-            <a href="monitor.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Live Trade</a>
-            <a href="predik.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Prediksi Pasar</a>
-            <a href="bilik_baca.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Bilik Baca</a>
-            <a href="bot-monitor.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Bot Monitor</a>
-            <a href="trading_journal_pro.html" class="mobile-link text-base font-medium text-blue-400 py-2 block">Jurnal</a>
-            <a href="portal.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 text-sm font-medium text-white border border-blue-500 bg-blue-600/20 rounded-full px-5 py-3 mt-2">Akses Portal <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
-                <span id="storageStatusMobile" class="text-xs text-slate-400">Mode Demo</span>
-                <button type="button" onclick="openSettingsModal()" class="text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700">Pengaturan Supabase</button>
+        <div id="mobile-menu" class="mobile-menu xl:hidden">
+            <div class="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-2xl backdrop-blur-xl">
+                <a href="index.html" style="--i:0" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
+                <a href="monitor.html" style="--i:1" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
+                <a href="predik.html" style="--i:2" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Prediksi Pasar</a>
+                <a href="bilik_baca.html" style="--i:3" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
+                <a href="bot-monitor.html" style="--i:4" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bot Monitor</a>
+                <a href="trading_journal_pro.html" aria-current="page" style="--i:5" class="mobile-link rounded-xl bg-blue-600/15 border border-blue-500/30 px-3 py-2.5 text-sm font-medium text-blue-400">Jurnal</a>
+                <a href="portal.html" target="_blank" rel="noopener noreferrer" style="--i:6" class="mobile-link col-span-2 flex items-center justify-center gap-2 text-sm font-medium text-white border border-blue-500 bg-blue-600/20 rounded-xl px-5 py-2.5">Akses Portal <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+                <div style="--i:7" class="mobile-link col-span-2 flex items-center justify-between pt-2 border-t border-slate-800">
+                    <span id="storageStatusMobile" class="text-xs text-slate-400">Mode Demo</span>
+                    <button type="button" onclick="openSettingsModal()" class="text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700">Pengaturan Supabase</button>
+                </div>
             </div>
         </div>
     </nav>
 
     <!-- Main Content -->
-    <main class="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-32 pb-12 space-y-8">
-        <p id="connectionNotice" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300" role="alert"></p>
-        
-        <!-- KPI Dashboard -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div class="glass-panel p-5 rounded-2xl">
-                <p class="text-slate-400 text-sm font-medium mb-1">Total PnL</p>
-                <h2 id="kpi-pnl" class="text-3xl font-bold text-slate-100">0.00 USDT</h2>
-            </div>
-            <div class="glass-panel p-5 rounded-2xl">
-                <p class="text-slate-400 text-sm font-medium mb-1">Win Rate</p>
-                <h2 id="kpi-winrate" class="text-3xl font-bold text-emerald-400">0.0%</h2>
-            </div>
-            <div class="glass-panel p-5 rounded-2xl">
-                <p class="text-slate-400 text-sm font-medium mb-1">Profit Factor</p>
-                <h2 id="kpi-pf" class="text-3xl font-bold text-blue-400">0.00</h2>
-            </div>
-            <div class="glass-panel p-5 rounded-2xl">
-                <p class="text-slate-400 text-sm font-medium mb-1">Total Trades</p>
-                <h2 id="kpi-trades" class="text-3xl font-bold text-slate-100">0</h2>
-            </div>
-        </div>
-
-        <section class="space-y-4" aria-labelledby="statsHeading">
+    <main class="jr-main">
+        <header class="jr-head rise" style="--i:0">
             <div>
-                <h2 id="statsHeading" class="text-xl font-semibold text-white">Statistik Performa</h2>
-                <p class="text-sm text-slate-500 mt-1">Ringkasan dihitung dari seluruh trade yang tersimpan.</p>
+                <h1>Jurnal Trading</h1>
+                <p class="hidden sm:block">Catat setiap trade, pantau performa, dan evaluasi dengan tenang.</p>
             </div>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-panel p-5 rounded-2xl"><p class="text-slate-400 text-sm mb-1">Drawdown Maksimum</p><h3 id="stat-max-drawdown" class="text-2xl font-bold text-red-400">0.00 USDT</h3><p class="text-xs text-slate-500 mt-1">Penurunan puncak ke titik terendah</p></div>
-                <div class="glass-panel p-5 rounded-2xl"><p class="text-slate-400 text-sm mb-1">Trade Terbaik</p><h3 id="stat-best-trade" class="text-2xl font-bold text-emerald-400">0.00 USDT</h3></div>
-                <div class="glass-panel p-5 rounded-2xl"><p class="text-slate-400 text-sm mb-1">Trade Terburuk</p><h3 id="stat-worst-trade" class="text-2xl font-bold text-red-400">0.00 USDT</h3></div>
-                <div class="glass-panel p-5 rounded-2xl"><p class="text-slate-400 text-sm mb-1">Ekspektasi / Trade</p><h3 id="stat-expectancy" class="text-2xl font-bold text-blue-300">0.00 USDT</h3><p class="text-xs text-slate-500 mt-1">Rata-rata PnL per trade</p></div>
-                <div class="glass-panel p-5 rounded-2xl"><p class="text-slate-400 text-sm mb-1">Rata-rata Profit</p><h3 id="stat-avg-win" class="text-xl font-bold text-emerald-400">0.00 USDT</h3><p id="stat-win-count" class="text-xs text-slate-500 mt-1">0 trade profit</p></div>
-                <div class="glass-panel p-5 rounded-2xl"><p class="text-slate-400 text-sm mb-1">Rata-rata Kerugian</p><h3 id="stat-avg-loss" class="text-xl font-bold text-red-400">0.00 USDT</h3><p id="stat-loss-count" class="text-xs text-slate-500 mt-1">0 trade rugi</p></div>
-                <div class="glass-panel p-5 rounded-2xl"><p class="text-slate-400 text-sm mb-1">Rasio Risiko / Hasil</p><h3 id="stat-payoff" class="text-2xl font-bold text-violet-300">—</h3><p class="text-xs text-slate-500 mt-1">Rata-rata profit ÷ rata-rata rugi</p></div>
-                <div class="glass-panel p-5 rounded-2xl"><p class="text-slate-400 text-sm mb-1">Rentetan Rugi Terpanjang</p><h3 id="stat-loss-streak" class="text-2xl font-bold text-amber-300">0 trade</h3></div>
+            <div class="xl:hidden flex items-center gap-2">
+                <span id="storageChip" class="chip-status" data-tone="demo">Mode Demo</span>
+                <button type="button" onclick="openSettingsModal()" class="icon-btn" aria-label="Pengaturan Supabase" title="Pengaturan Supabase"><i data-lucide="database"></i></button>
             </div>
+        </header>
+
+        <p id="connectionNotice" class="hidden rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300" role="alert"></p>
+
+        <!-- ================= TAB: RINGKASAN (KPI + Statistik) ================= -->
+        <section class="tab-panel is-active" data-tab="overview">
+            <div class="kpi-grid">
+                <div class="glass tile rise" style="--i:1">
+                    <p class="tile-label">Total PnL</p>
+                    <h2 id="kpi-pnl" class="kpi-val">0.00 USDT</h2>
+                </div>
+                <div class="glass tile rise" style="--i:2">
+                    <p class="tile-label">Win Rate</p>
+                    <h2 id="kpi-winrate" class="kpi-val text-emerald-400">0.0%</h2>
+                </div>
+                <div class="glass tile rise" style="--i:3">
+                    <p class="tile-label">Profit Factor</p>
+                    <h2 id="kpi-pf" class="kpi-val text-blue-400">0.00</h2>
+                </div>
+                <div class="glass tile rise" style="--i:4">
+                    <p class="tile-label">Total Trades</p>
+                    <h2 id="kpi-trades" class="kpi-val">0</h2>
+                </div>
+            </div>
+
+            <section class="stats-block" aria-labelledby="statsHeading">
+                <div>
+                    <h2 id="statsHeading" class="sec-title">Statistik Performa</h2>
+                    <p class="sec-sub">Ringkasan dihitung dari seluruh trade yang tersimpan.</p>
+                </div>
+                <div class="stat-row">
+                    <div class="glass tile rise" style="--i:5"><p class="tile-label">Drawdown Maks.</p><h3 id="stat-max-drawdown" class="sval text-red-400">0.00 USDT</h3><p class="tile-sub">Penurunan puncak ke titik terendah</p></div>
+                    <div class="glass tile rise" style="--i:6"><p class="tile-label">Trade Terbaik</p><h3 id="stat-best-trade" class="sval text-emerald-400">0.00 USDT</h3></div>
+                    <div class="glass tile rise" style="--i:7"><p class="tile-label">Trade Terburuk</p><h3 id="stat-worst-trade" class="sval text-red-400">0.00 USDT</h3></div>
+                    <div class="glass tile rise" style="--i:8"><p class="tile-label">Ekspektasi / Trade</p><h3 id="stat-expectancy" class="sval text-blue-300">0.00 USDT</h3><p class="tile-sub">Rata-rata PnL per trade</p></div>
+                    <div class="glass tile rise" style="--i:9"><p class="tile-label">Rata-rata Profit</p><h3 id="stat-avg-win" class="sval text-emerald-400">0.00 USDT</h3><p id="stat-win-count" class="tile-sub">0 trade profit</p></div>
+                    <div class="glass tile rise" style="--i:10"><p class="tile-label">Rata-rata Rugi</p><h3 id="stat-avg-loss" class="sval text-red-400">0.00 USDT</h3><p id="stat-loss-count" class="tile-sub">0 trade rugi</p></div>
+                    <div class="glass tile rise" style="--i:11"><p class="tile-label">Risiko / Hasil</p><h3 id="stat-payoff" class="sval text-violet-300">—</h3><p class="tile-sub">Rata-rata profit ÷ rata-rata rugi</p></div>
+                    <div class="glass tile rise" style="--i:12"><p class="tile-label">Rentetan Rugi</p><h3 id="stat-loss-streak" class="sval text-amber-300">0 trade</h3></div>
+                </div>
+            </section>
         </section>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            <!-- Left Col: Form Input -->
-            <div class="lg:col-span-1 space-y-6">
-                <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
-                    <h3 class="text-lg font-semibold mb-5 text-slate-100 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        <div class="jr-grid">
+
+            <!-- ================= TAB: CATAT (Form) ================= -->
+            <section class="jr-left tab-panel" data-tab="log">
+                <div class="glass form-card rise" style="--i:2">
+                    <h3 class="form-title">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         Log Trade Baru
                     </h3>
-                    
-                    <form id="tradeForm" class="space-y-4">
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1.5">Simbol (Koin/Saham)</label>
-                                <input type="text" id="symbol" placeholder="BTCUSDT" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-2.5 text-sm uppercase text-slate-200 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all" required>
-                            </div>
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1.5">Aksi / Posisi</label>
-                                <select id="action" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition-all">
-                                    <option value="LONG">LONG (Buy)</option>
-                                    <option value="SHORT">SHORT (Sell)</option>
-                                </select>
-                            </div>
-                        </div>
 
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1.5">Status Akhir</label>
-                                <select id="status" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
-                                    <option value="WIN">WIN (Profit)</option>
-                                    <option value="LOSS">LOSS (Rugi)</option>
-                                    <option value="BEP">BEP (Break Even)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1.5">PnL Realized (USDT)</label>
-                                <input type="number" step="any" id="pnl_usd" placeholder="-50.00" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500" required>
-                            </div>
-                        </div>
-
+                    <form id="tradeForm" autocomplete="off">
+                        <!-- Simbol: ketik atau pilih cepat -->
                         <div>
-                            <label class="block text-xs text-slate-400 mb-1.5">Catatan / Setup (Opsional)</label>
-                            <textarea id="notes" rows="2" placeholder="Alasan entry, emosi saat trading..." class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+                            <label class="f-label" for="symbol"><span>Simbol (Koin/Saham)</span><span class="f-hint">ketik atau pilih di bawah</span></label>
+                            <input type="text" id="symbol" list="symbolList" placeholder="BTCUSDT" class="f-input sym" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+                            <datalist id="symbolList"></datalist>
+                            <div id="symbolChips" class="chip-row" role="group" aria-label="Pilihan simbol cepat"></div>
                         </div>
 
-                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium py-3 rounded-xl text-sm transition-all shadow-lg shadow-emerald-900/20 active:scale-[0.98]">
-                            Simpan Jurnal Trade
-                        </button>
+                        <!-- Aksi & Status -->
+                        <div class="two-col">
+                            <div>
+                                <span class="f-label">Aksi / Posisi</span>
+                                <input type="hidden" id="action" value="LONG">
+                                <div class="opts" id="actionOpts" role="group" aria-label="Aksi">
+                                    <button type="button" class="opt active" data-value="LONG" data-tone="win"><i data-lucide="trending-up"></i>LONG</button>
+                                    <button type="button" class="opt" data-value="SHORT" data-tone="loss"><i data-lucide="trending-down"></i>SHORT</button>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="f-label">Status Akhir</span>
+                                <input type="hidden" id="status" value="WIN">
+                                <div class="opts" id="statusOpts" role="group" aria-label="Status">
+                                    <button type="button" class="opt active" data-value="WIN" data-tone="win">WIN</button>
+                                    <button type="button" class="opt" data-value="LOSS" data-tone="loss">LOSS</button>
+                                    <button type="button" class="opt" data-value="BEP" data-tone="bep">BEP</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PnL -->
+                        <div>
+                            <label class="f-label" for="pnl_usd"><span>PnL Realized (USDT)</span><span class="f-hint">tanda +/− mengikuti status</span></label>
+                            <input type="number" step="any" id="pnl_usd" inputmode="decimal" placeholder="Contoh: 50" class="f-input" required>
+                        </div>
+
+                        <!-- Catatan -->
+                        <div>
+                            <label class="f-label" for="notes"><span>Catatan / Setup (Opsional)</span></label>
+                            <textarea id="notes" rows="2" placeholder="Alasan entry, emosi saat trading..." class="f-input resize-none"></textarea>
+                            <div id="noteTags" class="chip-row" role="group" aria-label="Tag catatan cepat">
+                                <button type="button" class="chip tag" data-tag="Breakout">Breakout</button>
+                                <button type="button" class="chip tag" data-tag="Pullback">Pullback</button>
+                                <button type="button" class="chip tag" data-tag="Reversal">Reversal</button>
+                                <button type="button" class="chip tag" data-tag="Sesuai rencana">Sesuai rencana</button>
+                                <button type="button" class="chip tag" data-tag="FOMO">FOMO</button>
+                                <button type="button" class="chip tag" data-tag="Revenge trade">Revenge trade</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-save">Simpan Jurnal Trade</button>
                     </form>
                 </div>
-            </div>
+            </section>
 
-            <!-- Right Col: Charts & Table -->
-            <div class="lg:col-span-2 space-y-8">
-                
-                <!-- Charts Area -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="glass-panel p-5 rounded-2xl h-64">
-                        <h4 class="text-sm font-medium text-slate-400 mb-2">Pertumbuhan Equity (USDT)</h4>
-                        <div class="relative h-[180px] w-full">
-                            <canvas id="pnlChart"></canvas>
+            <div class="jr-right">
+
+                <!-- ================= TAB: RINGKASAN (Grafik) ================= -->
+                <section class="tab-panel is-active" data-tab="overview">
+                    <div class="chart-grid">
+                        <div class="glass chart-card rise" style="--i:3">
+                            <h4 class="chart-title">Pertumbuhan Equity (USDT)</h4>
+                            <div class="chart-box"><canvas id="pnlChart"></canvas></div>
+                        </div>
+                        <div class="glass chart-card rise" style="--i:4">
+                            <h4 class="chart-title">Rasio Kemenangan</h4>
+                            <div class="chart-box small md:!h-[11.25rem] flex justify-center"><canvas id="winChart"></canvas></div>
                         </div>
                     </div>
-                    <div class="glass-panel p-5 rounded-2xl h-64">
-                        <h4 class="text-sm font-medium text-slate-400 mb-2">Rasio Kemenangan</h4>
-                        <div class="relative h-[180px] w-full flex justify-center">
-                            <canvas id="winChart"></canvas>
+                </section>
+
+                <!-- ================= TAB: RIWAYAT ================= -->
+                <section class="tab-panel" data-tab="history">
+                    <div class="glass rise overflow-hidden flex flex-col" style="--i:5">
+                        <div class="hist-head">
+                            <h3 class="font-semibold text-slate-100 text-[0.95rem] md:text-base">Histori Transaksi</h3>
+                            <span id="histCount" class="hist-count">0 trade</span>
+                        </div>
+                        <div class="jt-wrap">
+                            <table class="jt">
+                                <thead>
+                                    <tr>
+                                        <th>Tgl</th>
+                                        <th>Simbol</th>
+                                        <th>Aksi</th>
+                                        <th>PnL (USDT)</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="text-right">Opsi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="journalTableBody">
+                                    <!-- Data akan dirender ke sini -->
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- History Table -->
-                <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
-                    <div class="p-5 border-b border-slate-700/50 flex justify-between items-center bg-slate-800/30">
-                        <h3 class="font-semibold text-slate-100">Histori Transaksi</h3>
-                    </div>
-                    <div class="overflow-x-auto flex-1 max-h-[400px]">
-                        <table class="w-full text-left text-sm whitespace-nowrap">
-                            <thead class="bg-slate-900/80 text-slate-400 text-xs uppercase sticky top-0 backdrop-blur-sm z-10">
-                                <tr>
-                                    <th class="p-4 font-medium tracking-wider">Tgl</th>
-                                    <th class="p-4 font-medium tracking-wider">Simbol</th>
-                                    <th class="p-4 font-medium tracking-wider">Aksi</th>
-                                    <th class="p-4 font-medium tracking-wider">PnL (USDT)</th>
-                                    <th class="p-4 font-medium tracking-wider text-center">Status</th>
-                                    <th class="p-4 font-medium tracking-wider text-right">Opsi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="journalTableBody" class="divide-y divide-slate-800">
-                                <!-- Data akan dirender ke sini -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
             </div>
         </div>
-    </main>
 
-    <section id="supabaseGuide" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-10">
-        <details class="glass-panel rounded-2xl overflow-hidden">
-            <summary class="cursor-pointer p-5 font-semibold text-slate-100">Panduan: Simpan jurnal di Supabase milik sendiri</summary>
-            <div class="px-5 pb-5 space-y-4 text-sm text-slate-300">
-                <ol class="list-decimal list-inside space-y-2">
-                    <li>Buat proyek baru di <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">Supabase Dashboard</a> khusus untuk jurnal ini.</li>
-                    <li>Buka <strong>SQL Editor</strong>, buat query baru, lalu jalankan SQL di bawah untuk membuat tabel jurnal dan izinnya.</li>
-                    <li>Di <strong>Project Settings → API</strong>, salin <strong>Project URL</strong> dan <strong>anon / publishable key</strong>. Jangan gunakan atau membagikan <code>service_role</code> key.</li>
-                    <li>Klik tombol <strong>Supabase</strong> di atas, masukkan URL dan key tersebut, lalu simpan. Pengaturan disimpan di browser ini dan tidak ditanam di kode halaman. Data contoh demo tidak akan diunggah; setelah tersambung, halaman menampilkan isi tabel Anda.</li>
-                </ol>
-                <div class="relative">
-                    <button type="button" onclick="copySupabaseSql()" class="absolute top-2 right-2 px-3 py-1.5 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white">Salin SQL</button>
-                    <pre class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-950 p-4 pr-24 text-xs text-emerald-200"><code id="supabaseSql">create table if not exists public.trading_journal (
+        <!-- Panduan Supabase (di tab Riwayat pada HP) -->
+        <section id="supabaseGuide" class="tab-panel" data-tab="history">
+            <details class="glass guide overflow-hidden">
+                <summary>Panduan: Simpan jurnal di Supabase milik sendiri</summary>
+                <div class="px-4 md:px-5 pb-5 space-y-4 text-sm text-slate-300">
+                    <ol class="list-decimal list-inside space-y-2">
+                        <li>Buat proyek baru di <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">Supabase Dashboard</a> khusus untuk jurnal ini.</li>
+                        <li>Buka <strong>SQL Editor</strong>, buat query baru, lalu jalankan SQL di bawah untuk membuat tabel jurnal dan izinnya.</li>
+                        <li>Di <strong>Project Settings → API</strong>, salin <strong>Project URL</strong> dan <strong>anon / publishable key</strong>. Jangan gunakan atau membagikan <code>service_role</code> key.</li>
+                        <li>Klik tombol <strong>Supabase</strong> di atas, masukkan URL dan key tersebut, lalu simpan. Pengaturan disimpan di browser ini dan tidak ditanam di kode halaman. Data contoh demo tidak akan diunggah; setelah tersambung, halaman menampilkan isi tabel Anda.</li>
+                    </ol>
+                    <div class="relative">
+                        <button type="button" onclick="copySupabaseSql()" class="absolute top-2 right-2 px-3 py-1.5 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition-colors active:scale-95">Salin SQL</button>
+                        <pre class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-950 p-4 pr-24 text-xs text-emerald-200"><code id="supabaseSql">create table if not exists public.trading_journal (
     id bigint generated by default as identity primary key,
     trade_date timestamptz not null default now(),
     symbol text not null,
@@ -257,58 +658,62 @@ create policy "Allow anon journal access"
 
 grant select, insert, delete on public.trading_journal to anon;
 grant usage, select on sequence public.trading_journal_id_seq to anon;</code></pre>
+                    </div>
+                    <p class="text-amber-300"><strong>Catatan privasi:</strong> kebijakan SQL ini mengizinkan akses anon ke tabel pada proyek tersebut. Gunakan proyek khusus jurnal, jangan masukkan data rahasia, dan jangan pernah memakai <code>service_role</code> key di browser. Siapa pun yang memperoleh URL dan anon key proyek dapat mengakses tabel ini.</p>
+                    <p id="sqlCopyStatus" class="text-xs text-slate-400" aria-live="polite"></p>
                 </div>
-                <p class="text-amber-300"><strong>Catatan privasi:</strong> kebijakan SQL ini mengizinkan akses anon ke tabel pada proyek tersebut. Gunakan proyek khusus jurnal, jangan masukkan data rahasia, dan jangan pernah memakai <code>service_role</code> key di browser. Siapa pun yang memperoleh URL dan anon key proyek dapat mengakses tabel ini.</p>
-                <p id="sqlCopyStatus" class="text-xs text-slate-400" aria-live="polite"></p>
-            </div>
-        </details>
-    </section>
+            </details>
+        </section>
+    </main>
 
-    <footer class="relative z-10 border-t border-slate-800 bg-slate-950 pt-16 pb-8">
-        <div class="max-w-7xl mx-auto px-6 md:px-12">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-12 mb-12">
+    <!-- Tab bawah (HP) -->
+    <nav id="dash-tabs" class="dash-tabs" role="tablist" aria-label="Bagian jurnal">
+        <span class="tab-indicator" aria-hidden="true"></span>
+        <button type="button" role="tab" class="dash-tab" data-tab="overview" aria-selected="true"><i data-lucide="layout-dashboard"></i><span>Ringkasan</span></button>
+        <button type="button" role="tab" class="dash-tab" data-tab="log" aria-selected="false" tabindex="-1"><i data-lucide="plus-circle"></i><span>Catat</span></button>
+        <button type="button" role="tab" class="dash-tab" data-tab="history" aria-selected="false" tabindex="-1"><i data-lucide="history"></i><span>Riwayat</span><span id="badge-history" class="tab-badge" hidden></span></button>
+    </nav>
+
+    <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+
+    <footer class="relative z-10 border-t border-slate-800 bg-slate-950/90 pt-8 pb-28 lg:pb-8 md:pt-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
+            <div class="flex flex-col md:flex-row justify-between md:items-center gap-5 md:gap-12">
                 <div class="max-w-xs">
-                    <a href="index.html" class="flex items-center gap-2 mb-4 hover:opacity-80 transition-opacity">
+                    <a href="index.html" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                         <i data-lucide="activity" class="text-blue-500 w-6 h-6"></i>
-                        <span class="text-xl font-bold text-white">AKADEMI TROPHAGE</span>
+                        <span class="text-lg md:text-xl font-bold text-white">AKADEMI TROPHAGE</span>
                     </a>
-                    <p class="text-slate-500 text-sm">Pusat komando finansial. Melipat dimensi pasar, menyerap energi kekayaan.</p>
+                    <p class="hidden md:block text-slate-500 text-sm mt-3">Pusat komando finansial. Melipat dimensi pasar, menyerap energi kekayaan.</p>
                 </div>
-                <div class="flex flex-col sm:flex-row gap-12 sm:gap-24">
-                    <div class="flex flex-col gap-3">
-                        <h4 class="text-white font-semibold text-sm tracking-wider uppercase mb-2">Navigasi Utama</h4>
-                        <a href="index.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Beranda</a>
-                        <a href="monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Live Trade</a>
-                        <a href="predik.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Prediksi Pasar</a>
-                        <a href="bilik_baca.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bilik Baca</a>
-                    </div>
-                    <div class="flex flex-col gap-3">
-                        <h4 class="text-white font-semibold text-sm tracking-wider uppercase mb-2">Dashboard & Informasi</h4>
-                        <a href="bot-monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bot Monitor</a>
-                        <a href="trading_journal_pro.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Jurnal Trading</a>
-                        <a href="portal.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Portal</a>
-                        <a href="tentang-kami.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Tentang Kami</a>
-                        <a href="kebijakan-privasi.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Kebijakan Privasi</a>
-                        <a href="disclaimer.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Disclaimer</a>
-                        <a href="kontak.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Hubungi Kami</a>
-                    </div>
-                </div>
+                <nav class="flex flex-wrap gap-x-5 gap-y-2 md:justify-end md:max-w-2xl" aria-label="Navigasi footer">
+                    <a href="index.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Beranda</a>
+                    <a href="monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Live Trade</a>
+                    <a href="predik.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Prediksi Pasar</a>
+                    <a href="bilik_baca.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bilik Baca</a>
+                    <a href="bot-monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bot Monitor</a>
+                    <a href="trading_journal_pro.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Jurnal Trading</a>
+                    <a href="portal.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Portal</a>
+                    <a href="tentang-kami.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Tentang Kami</a>
+                    <a href="kebijakan-privasi.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Kebijakan Privasi</a>
+                    <a href="disclaimer.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Disclaimer</a>
+                    <a href="kontak.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Hubungi Kami</a>
+                </nav>
             </div>
-            <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                <div class="text-slate-500 text-sm flex items-center gap-2">Lisensi Resmi: <span class="text-slate-300 font-mono bg-slate-900 px-2 py-1 rounded">-</span></div>
-            </div>
-            <div class="mt-12 bg-slate-900/50 border border-slate-800 rounded-xl p-6 flex gap-4 items-start">
-                <i data-lucide="shield-alert" class="text-yellow-600 w-6 h-6 flex-shrink-0 mt-1"></i>
-                <p class="text-sm text-slate-500 leading-relaxed font-mono"><strong class="text-yellow-600/80">Disclaimer:</strong> Semua konten di website dan saluran ini bersifat edukasi dan berbagi informasi. Bukan ajakan atau penasihat keuangan. Lakukan riset Anda sendiri (DYOR) sebelum melakukan transaksi di pasar modal.</p>
+            <div class="mt-5 md:mt-8 pt-4 border-t border-slate-800 text-slate-500 text-xs md:text-sm flex items-center gap-2">Lisensi Resmi: <span class="text-slate-300 font-mono bg-slate-900 px-2 py-0.5 rounded">-</span></div>
+            <div class="mt-5 md:mt-8 bg-slate-900/50 border border-slate-800 rounded-xl p-4 md:p-6 flex gap-3 md:gap-4 items-start">
+                <i data-lucide="shield-alert" class="text-yellow-600 w-5 h-5 md:w-6 md:h-6 flex-shrink-0 mt-0.5"></i>
+                <p class="text-[11px] md:text-sm text-slate-500 leading-relaxed font-mono"><strong class="text-yellow-600/80">Disclaimer:</strong> Semua konten di website dan saluran ini bersifat edukasi dan berbagi informasi. Bukan ajakan atau penasihat keuangan. Lakukan riset Anda sendiri (DYOR) sebelum melakukan transaksi di pasar modal.</p>
             </div>
         </div>
     </footer>
 
-    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center overflow-y-auto p-3 sm:p-4 opacity-0 transition-opacity duration-300">
-        <div class="my-auto max-h-[90vh] overflow-y-auto bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-6 max-w-lg w-full shadow-2xl transform scale-95 transition-transform duration-300" id="settingsModalPanel">
+    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[80] flex items-end sm:items-center justify-center overflow-y-auto p-0 sm:p-4 opacity-0 transition-opacity duration-300">
+        <div class="sheet scale-95 mt-auto sm:my-auto max-h-[92dvh] overflow-y-auto bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl p-5 pb-8 sm:p-6 max-w-lg w-full shadow-2xl" id="settingsModalPanel">
+            <div class="sheet-handle"></div>
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-bold text-slate-100">Koneksi Supabase pribadi</h3>
-                <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-2xl" aria-label="Tutup">&times;</button>
+                <button type="button" onclick="closeSettingsModal()" class="grid h-9 w-9 place-items-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 text-2xl leading-none transition-colors active:scale-90" aria-label="Tutup">&times;</button>
             </div>
             <p class="text-sm text-slate-400 mb-4">URL dan anon key disimpan di localStorage browser ini. Gunakan kredensial dari proyek Supabase Anda sendiri.</p>
             <label for="supabaseUrl" class="block text-xs text-slate-400 mb-1">Project URL</label>
@@ -319,22 +724,23 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
             <p id="settingsError" class="hidden text-sm text-red-400 mt-3" role="alert"></p>
             <div class="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 mt-5">
                 <button type="button" onclick="disconnectSupabase()" class="min-h-11 px-3 text-sm text-red-300 hover:text-red-200 text-left">Putuskan koneksi</button>
-                <button id="saveSupabaseButton" type="button" onclick="saveSupabaseSettings()" class="min-h-11 w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg">Uji koneksi &amp; simpan</button>
+                <button id="saveSupabaseButton" type="button" onclick="saveSupabaseSettings()" class="min-h-11 w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-colors active:scale-[0.98]">Uji koneksi &amp; simpan</button>
             </div>
         </div>
     </div>
 
     <!-- Custom Modal Confirm Delete -->
-    <div id="deleteModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-300" id="deleteModalPanel">
-            <div class="flex items-center gap-3 text-red-400 mb-4">
+    <div id="deleteModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 transition-opacity duration-300">
+        <div class="sheet scale-95 bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl p-5 pb-8 sm:p-6 sm:max-w-sm w-full shadow-2xl" id="deleteModalPanel">
+            <div class="sheet-handle"></div>
+            <div class="flex items-center gap-3 text-red-400 mb-3">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                 <h3 class="text-lg font-bold text-slate-100">Hapus Trade?</h3>
             </div>
-            <p class="text-sm text-slate-400 mb-6">Tindakan ini tidak bisa dibatalkan. Catatan trade akan dihapus permanen dari jurnal.</p>
+            <p class="text-sm text-slate-400 mb-5">Tindakan ini tidak bisa dibatalkan. Catatan trade akan dihapus permanen dari jurnal.</p>
             <div class="flex justify-end gap-3">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors">Batal</button>
-                <button id="confirmDeleteBtn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-500 rounded-lg transition-colors">Ya, Hapus</button>
+                <button onclick="closeDeleteModal()" class="flex-1 sm:flex-none px-4 py-2.5 text-sm font-medium text-slate-300 hover:text-white bg-slate-700 hover:bg-slate-600 rounded-xl transition-colors active:scale-95">Batal</button>
+                <button id="confirmDeleteBtn" class="flex-1 sm:flex-none px-4 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-500 rounded-xl transition-colors active:scale-95">Ya, Hapus</button>
             </div>
         </div>
     </div>
@@ -347,12 +753,19 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
             { id: 3, date: new Date(Date.now() - 86400000 * 2), symbol: 'SOLUSDT', action: 'LONG', status: 'WIN', pnl_usd: 85.00, notes: 'Bounce from demand zone' },
             { id: 4, date: new Date(Date.now() - 86400000 * 1), symbol: 'LINKUSDT', action: 'LONG', status: 'BEP', pnl_usd: 0.00, notes: 'Hit trailing stop entry' },
         ];
-        
+
         let pnlChartInstance = null;
         let winChartInstance = null;
         let deleteTargetId = null;
         const SUPABASE_SETTINGS_KEY = 'proTradeJournalSupabase';
         let supabaseSettings = null;
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
 
         // --- Core Application Logic ---
 
@@ -378,6 +791,12 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
             status.textContent = text;
             status.className = `text-xs px-3 py-1.5 rounded-full border ${classes}`;
             document.getElementById('storageStatusMobile').textContent = text;
+
+            const chip = document.getElementById('storageChip');
+            chip.textContent = text;
+            chip.dataset.tone = classes.includes('emerald') ? 'ok'
+                : classes.includes('red') ? 'err'
+                : classes.includes('amber') ? 'wait' : 'demo';
         }
 
         function validateSupabaseSettings(settings) {
@@ -516,10 +935,11 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
         function renderDashboard() {
             // Urutkan terbaru di atas untuk tabel
             const sortedTrades = [...trades].sort((a, b) => b.date - a.date);
-            
+
             updateKPIs();
             renderTable(sortedTrades);
             updateCharts();
+            renderSymbolChips();
         }
 
         function updateKPIs() {
@@ -573,7 +993,7 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
 
             document.getElementById('kpi-trades').innerText = totalTrades;
             document.getElementById('kpi-pnl').innerText = `${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)} USDT`;
-            document.getElementById('kpi-pnl').className = `text-3xl font-bold ${totalPnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+            document.getElementById('kpi-pnl').className = `kpi-val ${totalPnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
             document.getElementById('kpi-winrate').innerText = `${winRate}%`;
             document.getElementById('kpi-pf').innerText = profitFactor;
             document.getElementById('stat-max-drawdown').innerText = `${maxDrawdown.toFixed(2)} USDT`;
@@ -591,38 +1011,40 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
         function renderTable(data) {
             const tbody = document.getElementById('journalTableBody');
             tbody.innerHTML = '';
+            document.getElementById('histCount').textContent = `${data.length} trade`;
 
             if(data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-500">Belum ada catatan trading.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-cell">Belum ada catatan trading.</td></tr>`;
                 return;
             }
 
-            data.forEach(item => {
+            data.forEach((item, index) => {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-800/50 transition-colors group';
-                
+                tr.className = 'jrow';
+                tr.style.animationDelay = `${Math.min(index * 40, 320)}ms`;
+
                 const dateStr = item.date.toLocaleDateString('id-ID', { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
                 const isLong = item.action === 'LONG';
                 const pnlColor = item.pnl_usd > 0 ? 'text-emerald-400' : (item.pnl_usd < 0 ? 'text-red-400' : 'text-slate-400');
-                
+
                 let badgeClass = 'bg-slate-800 text-slate-400 border-slate-700';
                 if (item.status === 'WIN') badgeClass = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
                 else if (item.status === 'LOSS') badgeClass = 'bg-red-500/10 text-red-400 border-red-500/20';
 
                 tr.innerHTML = `
-                    <td class="p-4 text-slate-400 text-xs whitespace-nowrap">${dateStr}</td>
-                    <td class="p-4 font-bold text-slate-200">${item.symbol}</td>
-                    <td class="p-4">
+                    <td class="text-slate-400 text-xs whitespace-nowrap">${escapeHtml(dateStr)}</td>
+                    <td class="font-bold text-slate-200">${escapeHtml(item.symbol)}</td>
+                    <td>
                         <span class="px-2.5 py-1 rounded text-xs font-semibold ${isLong ? 'text-emerald-400 bg-emerald-400/10' : 'text-red-400 bg-red-400/10'}">
-                            ${item.action}
+                            ${escapeHtml(item.action)}
                         </span>
                     </td>
-                    <td class="p-4 font-bold ${pnlColor}">${item.pnl_usd > 0 ? '+' : ''}${item.pnl_usd.toFixed(2)} USDT</td>
-                    <td class="p-4 text-center">
-                        <span class="px-3 py-1 rounded-full text-xs font-medium border ${badgeClass}">${item.status}</span>
+                    <td class="font-bold tabular-nums ${pnlColor}">${item.pnl_usd > 0 ? '+' : ''}${item.pnl_usd.toFixed(2)} USDT</td>
+                    <td class="text-center">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium border ${badgeClass}">${escapeHtml(item.status)}</span>
                     </td>
-                    <td class="p-4 text-right">
-                        <button onclick="confirmDelete(${item.id})" class="text-slate-500 hover:text-red-400 p-2 rounded-lg hover:bg-slate-800 transition-colors tooltip" title="Hapus">
+                    <td class="text-right">
+                        <button onclick="confirmDelete(${item.id})" class="del-btn" title="Hapus" aria-label="Hapus trade">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         </button>
                     </td>
@@ -635,7 +1057,7 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
         function updateCharts() {
             // Urutkan kronologis untuk chart (terlama ke terbaru)
             const chronoTrades = [...trades].sort((a, b) => a.date - b.date);
-            
+
             // Siapkan data PnL Kumulatif
             let labels = [];
             let pnlData = [];
@@ -652,6 +1074,8 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
                 else if (t.status === 'LOSS') losses++;
                 else bep++;
             });
+
+            const chartAnimation = { duration: prefersReducedMotion ? 0 : 900, easing: 'easeOutQuart' };
 
             // Re-render PnL Line Chart
             const ctxPnl = document.getElementById('pnlChart').getContext('2d');
@@ -682,15 +1106,16 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: chartAnimation,
                     plugins: { legend: { display: false } },
                     scales: {
-                        y: { 
+                        y: {
                             grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
-                            ticks: { color: '#64748b', font: {size: 10} }
+                            ticks: { color: '#64748b', font: {size: 10}, maxTicksLimit: 5 }
                         },
-                        x: { 
+                        x: {
                             grid: { display: false },
-                            ticks: { color: '#64748b', font: {size: 10} }
+                            ticks: { color: '#64748b', font: {size: 10}, maxTicksLimit: 8, maxRotation: 0 }
                         }
                     },
                     interaction: { mode: 'index', intersect: false }
@@ -716,6 +1141,7 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
                     responsive: true,
                     maintainAspectRatio: false,
                     cutout: '75%',
+                    animation: chartAnimation,
                     plugins: {
                         legend: { position: 'right', labels: { color: '#cbd5e1', usePointStyle: true, boxWidth: 8, font: {size: 11} } }
                     }
@@ -730,10 +1156,10 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
         // --- Form Submission ---
         document.getElementById('tradeForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+
             const newTrade = {
                 date: new Date(),
-                symbol: document.getElementById('symbol').value.toUpperCase(),
+                symbol: document.getElementById('symbol').value.trim().toUpperCase(),
                 action: document.getElementById('action').value,
                 status: document.getElementById('status').value,
                 pnl_usd: parseFloat(document.getElementById('pnl_usd').value) || 0,
@@ -772,8 +1198,10 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
 
             trades.push(newTrade);
             document.getElementById('tradeForm').reset();
-            
+            resetFormUI();
+
             renderDashboard();
+            showToast(`Tersimpan: ${newTrade.symbol} ${newTrade.action}`);
 
             // Beri feedback visual kecil pada tombol
             const btn = e.target.querySelector('button[type="submit"]');
@@ -791,7 +1219,7 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
             deleteTargetId = id;
             const modal = document.getElementById('deleteModal');
             const panel = document.getElementById('deleteModalPanel');
-            
+
             modal.classList.remove('hidden');
             // Trigger reflow for transition
             void modal.offsetWidth;
@@ -802,10 +1230,10 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
         function closeDeleteModal() {
             const modal = document.getElementById('deleteModal');
             const panel = document.getElementById('deleteModalPanel');
-            
+
             modal.classList.add('opacity-0');
             panel.classList.add('scale-95');
-            
+
             setTimeout(() => {
                 modal.classList.add('hidden');
                 deleteTargetId = null;
@@ -836,34 +1264,278 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
         });
 
         lucide.createIcons();
+
+        // --- Navbar & menu mobile ---
         const navbar = document.getElementById('navbar');
+        let navbarTicking = false;
+        function updateNavbar() {
+            navbar.classList.toggle('is-scrolled', window.scrollY > 20);
+            navbarTicking = false;
+        }
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 20) {
-                navbar.classList.add('bg-slate-950/80', 'backdrop-blur-md', 'border-b', 'border-slate-800', 'py-4');
-                navbar.classList.remove('bg-transparent', 'py-6');
-            } else {
-                navbar.classList.add('bg-transparent', 'py-6');
-                navbar.classList.remove('bg-slate-950/80', 'backdrop-blur-md', 'border-b', 'border-slate-800', 'py-4');
-            }
-        });
+            if (navbarTicking) return;
+            navbarTicking = true;
+            requestAnimationFrame(updateNavbar);
+        }, { passive: true });
+        updateNavbar();
+
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
         const menuIcon = document.getElementById('menu-icon');
         const closeIcon = document.getElementById('close-icon');
-        function toggleMenu() {
-            mobileMenu.classList.toggle('hidden');
-            mobileMenu.classList.toggle('flex');
-            menuIcon.classList.toggle('hidden');
-            menuIcon.classList.toggle('block');
-            closeIcon.classList.toggle('hidden');
-            closeIcon.classList.toggle('block');
+        function setMobileMenu(open) {
+            mobileMenu.classList.toggle('is-open', open);
+            mobileMenuBtn.setAttribute('aria-expanded', String(open));
+            menuIcon.classList.toggle('hidden', open);
+            menuIcon.classList.toggle('block', !open);
+            closeIcon.classList.toggle('hidden', !open);
+            closeIcon.classList.toggle('block', open);
         }
-        mobileMenuBtn.addEventListener('click', toggleMenu);
-        document.querySelectorAll('.mobile-link').forEach(link => {
-            link.addEventListener('click', () => {
-                if (!mobileMenu.classList.contains('hidden')) toggleMenu();
-            });
+        mobileMenuBtn.addEventListener('click', () => setMobileMenu(!mobileMenu.classList.contains('is-open')));
+        mobileMenu.addEventListener('click', event => {
+            if (event.target.closest('a')) setMobileMenu(false);
+            if (event.target.closest('button')) setMobileMenu(false);
         });
+        document.addEventListener('click', event => {
+            if (!navbar.contains(event.target)) setMobileMenu(false);
+        });
+
+        // -------------------------------------------------------------
+        // PENGISIAN JURNAL YANG LEBIH MUDAH
+        // -------------------------------------------------------------
+        const DEFAULT_SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'BNBUSDT', 'DOGEUSDT'];
+        const symbolInput = document.getElementById('symbol');
+        const actionInput = document.getElementById('action');
+        const statusInput = document.getElementById('status');
+        const pnlInput = document.getElementById('pnl_usd');
+        const notesInput = document.getElementById('notes');
+        const symbolChips = document.getElementById('symbolChips');
+        const symbolList = document.getElementById('symbolList');
+
+        function chipLabel(symbol) {
+            return symbol.length > 4 && symbol.endsWith('USDT') ? symbol.slice(0, -4) : symbol;
+        }
+
+        // Simbol terbaru dari jurnal lebih dulu, dilengkapi simbol populer
+        function getSymbolSuggestions() {
+            const list = [];
+            [...trades].sort((a, b) => b.date - a.date).forEach(trade => {
+                const symbol = String(trade.symbol || '').trim().toUpperCase();
+                if (symbol && !list.includes(symbol) && list.length < 6) list.push(symbol);
+            });
+            DEFAULT_SYMBOLS.forEach(symbol => {
+                if (list.length < 10 && !list.includes(symbol)) list.push(symbol);
+            });
+            return list;
+        }
+
+        function syncChipActive() {
+            const current = symbolInput.value.trim().toUpperCase();
+            symbolChips.querySelectorAll('.chip').forEach(chip => {
+                chip.classList.toggle('active', chip.dataset.symbol === current);
+            });
+        }
+
+        function renderSymbolChips() {
+            const suggestions = getSymbolSuggestions();
+            symbolChips.replaceChildren(...suggestions.map(symbol => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'chip';
+                chip.dataset.symbol = symbol;
+                chip.title = symbol;
+                chip.textContent = chipLabel(symbol);
+                return chip;
+            }));
+            symbolList.replaceChildren(...suggestions.map(symbol => new Option(symbol, symbol)));
+            syncChipActive();
+        }
+
+        symbolChips.addEventListener('click', event => {
+            const chip = event.target.closest('.chip');
+            if (!chip) return;
+            symbolInput.value = chip.dataset.symbol;
+            syncChipActive();
+        });
+        symbolInput.addEventListener('input', () => {
+            const caret = symbolInput.selectionStart;
+            symbolInput.value = symbolInput.value.toUpperCase().replace(/\s+/g, '');
+            symbolInput.setSelectionRange(caret, caret);
+            syncChipActive();
+        });
+
+        function setOptGroup(groupId, hiddenInput, value) {
+            hiddenInput.value = value;
+            document.querySelectorAll(`#${groupId} .opt`).forEach(button => {
+                button.classList.toggle('active', button.dataset.value === value);
+            });
+        }
+
+        // Status mengatur tanda PnL; nilai PnL mengatur status
+        function applyStatusToPnl(status) {
+            const value = parseFloat(pnlInput.value);
+            if (status === 'BEP') { pnlInput.value = '0'; return; }
+            if (Number.isNaN(value)) return;
+            pnlInput.value = String(status === 'LOSS' ? -Math.abs(value) : Math.abs(value));
+        }
+
+        document.getElementById('actionOpts').addEventListener('click', event => {
+            const button = event.target.closest('.opt');
+            if (button) setOptGroup('actionOpts', actionInput, button.dataset.value);
+        });
+        document.getElementById('statusOpts').addEventListener('click', event => {
+            const button = event.target.closest('.opt');
+            if (!button) return;
+            setOptGroup('statusOpts', statusInput, button.dataset.value);
+            applyStatusToPnl(button.dataset.value);
+        });
+        pnlInput.addEventListener('input', () => {
+            const value = parseFloat(pnlInput.value);
+            if (Number.isNaN(value)) return;
+            setOptGroup('statusOpts', statusInput, value > 0 ? 'WIN' : value < 0 ? 'LOSS' : 'BEP');
+        });
+
+        // Tag catatan cepat
+        function syncTagActive() {
+            const text = notesInput.value.toLowerCase();
+            document.querySelectorAll('#noteTags .chip').forEach(chip => {
+                chip.classList.toggle('active', text.includes(chip.dataset.tag.toLowerCase()));
+            });
+        }
+        document.getElementById('noteTags').addEventListener('click', event => {
+            const chip = event.target.closest('.chip');
+            if (!chip) return;
+            const tag = chip.dataset.tag;
+            const parts = notesInput.value.split(',').map(part => part.trim()).filter(Boolean);
+            const existing = parts.findIndex(part => part.toLowerCase() === tag.toLowerCase());
+            if (existing >= 0) parts.splice(existing, 1); else parts.push(tag);
+            notesInput.value = parts.join(', ');
+            syncTagActive();
+        });
+        notesInput.addEventListener('input', syncTagActive);
+
+        function resetFormUI() {
+            setOptGroup('actionOpts', actionInput, 'LONG');
+            setOptGroup('statusOpts', statusInput, 'WIN');
+            syncChipActive();
+            syncTagActive();
+        }
+
+        // Toast
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            clearTimeout(toastTimer);
+            toast.hidden = true;
+            void toast.offsetWidth;
+            toast.textContent = message;
+            toast.hidden = false;
+            toastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
+        }
+
+        // -------------------------------------------------------------
+        // LAPISAN UI: TAB BAWAH, INDIKATOR, KILATAN ANGKA
+        // -------------------------------------------------------------
+        const TAB_STORAGE_KEY = 'trading-journal-active-tab';
+        const tabNav = document.getElementById('dash-tabs');
+        const tabIndicator = tabNav.querySelector('.tab-indicator');
+        const tabButtons = Array.from(tabNav.querySelectorAll('[role="tab"]'));
+        const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
+        let activeTabIndex = 0;
+        let tabIndicatorReady = false;
+
+        function positionTabIndicator() {
+            const button = tabButtons[activeTabIndex];
+            if (!button || !button.offsetWidth) return;
+            if (!tabIndicatorReady) tabIndicator.style.transition = 'none';
+            tabIndicator.style.width = `${button.offsetWidth}px`;
+            tabIndicator.style.transform = `translateX(${button.offsetLeft}px)`;
+            if (!tabIndicatorReady) {
+                tabIndicator.getBoundingClientRect();
+                tabIndicator.style.transition = '';
+                tabIndicatorReady = true;
+            }
+        }
+
+        function setActiveTab(name, { save = true, scroll = false } = {}) {
+            const nextIndex = tabButtons.findIndex(button => button.dataset.tab === name);
+            if (nextIndex < 0) return;
+            const changed = nextIndex !== activeTabIndex;
+            const direction = nextIndex >= activeTabIndex ? 'dir-forward' : 'dir-back';
+            activeTabIndex = nextIndex;
+
+            tabButtons.forEach((button, index) => {
+                button.setAttribute('aria-selected', String(index === nextIndex));
+                button.tabIndex = index === nextIndex ? 0 : -1;
+            });
+            tabPanels.forEach(panel => {
+                const isActive = panel.dataset.tab === name;
+                panel.classList.remove('dir-forward', 'dir-back');
+                if (isActive && changed) panel.classList.add(direction);
+                panel.classList.toggle('is-active', isActive);
+            });
+
+            positionTabIndicator();
+            if (save) {
+                try { localStorage.setItem(TAB_STORAGE_KEY, name); } catch (error) { /* abaikan */ }
+            }
+            if (changed && scroll && window.scrollY > 80) {
+                window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+            }
+            if (changed && name === 'overview') {
+                if (pnlChartInstance) pnlChartInstance.resize();
+                if (winChartInstance) winChartInstance.resize();
+            }
+        }
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => setActiveTab(button.dataset.tab, { scroll: true }));
+        });
+        tabNav.addEventListener('keydown', event => {
+            if (!['ArrowRight', 'ArrowLeft'].includes(event.key)) return;
+            event.preventDefault();
+            const step = event.key === 'ArrowRight' ? 1 : -1;
+            const next = (activeTabIndex + step + tabButtons.length) % tabButtons.length;
+            setActiveTab(tabButtons[next].dataset.tab);
+            tabButtons[next].focus();
+        });
+        if ('ResizeObserver' in window) new ResizeObserver(positionTabIndicator).observe(tabNav);
+        window.addEventListener('resize', positionTabIndicator);
+        window.addEventListener('load', positionTabIndicator);
+
+        // Badge jumlah trade pada tab Riwayat
+        (function bindHistoryBadge() {
+            const source = document.getElementById('kpi-trades');
+            const badge = document.getElementById('badge-history');
+            const update = () => {
+                const count = Number(source.textContent) || 0;
+                badge.textContent = count > 99 ? '99+' : String(count);
+                badge.hidden = !(count > 0);
+            };
+            new MutationObserver(update).observe(source, { childList: true, characterData: true, subtree: true });
+            update();
+        })();
+
+        // Angka KPI & statistik berkilat sebentar saat berubah
+        ['kpi-pnl', 'kpi-winrate', 'kpi-pf', 'kpi-trades',
+         'stat-max-drawdown', 'stat-best-trade', 'stat-worst-trade', 'stat-expectancy',
+         'stat-avg-win', 'stat-avg-loss', 'stat-payoff', 'stat-loss-streak'].forEach(id => {
+            const element = document.getElementById(id);
+            let lastText = element.textContent;
+            new MutationObserver(() => {
+                const nowText = element.textContent;
+                if (nowText === lastText) return;
+                lastText = nowText;
+                element.classList.remove('tick');
+                void element.offsetWidth;
+                element.classList.add('tick');
+            }).observe(element, { childList: true, characterData: true, subtree: true });
+        });
+
+        let initialTab = 'overview';
+        try { initialTab = localStorage.getItem(TAB_STORAGE_KEY) || 'overview'; } catch (error) { /* abaikan */ }
+        setActiveTab(initialTab, { save: false });
+        renderSymbolChips();
 
         window.onload = initApp;
 
