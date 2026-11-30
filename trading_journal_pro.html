@@ -214,13 +214,13 @@
         /* ============================================================
            CHART
            ============================================================ */
-        .chart-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+        .chart-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; min-width: 0; }
         @media (min-width: 768px) { .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } }
-        .chart-card { padding: 0.8rem 0.9rem; }
+        .chart-card { min-width: 0; padding: 0.8rem 0.9rem; }
         @media (min-width: 768px) { .chart-card { padding: 1.25rem; } }
         .chart-title { font-size: 0.8125rem; font-weight: 600; color: #94a3b8; margin-bottom: 0.4rem; }
-        .chart-box { position: relative; width: 100%; height: 9.5rem; }
-        .chart-box.small { height: 7.5rem; }
+        .chart-box { position: relative; width: 100%; min-width: 0; height: 9.5rem; }
+        .chart-box.small { height: 9rem; }
         @media (min-width: 768px) { .chart-box, .chart-box.small { height: 11.25rem; } }
 
         /* ============================================================
@@ -588,7 +588,7 @@
                         </div>
                         <div class="glass chart-card rise" style="--i:4">
                             <h4 class="chart-title">Rasio Kemenangan</h4>
-                            <div class="chart-box small md:!h-[11.25rem] flex justify-center"><canvas id="winChart"></canvas></div>
+                            <div class="chart-box small"><canvas id="winChart"></canvas></div>
                         </div>
                     </div>
                 </section>
@@ -1143,7 +1143,10 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
                     cutout: '75%',
                     animation: chartAnimation,
                     plugins: {
-                        legend: { position: 'right', labels: { color: '#cbd5e1', usePointStyle: true, boxWidth: 8, font: {size: 11} } }
+                        legend: {
+                            position: window.matchMedia('(max-width: 767px)').matches ? 'bottom' : 'right',
+                            labels: { color: '#cbd5e1', usePointStyle: true, boxWidth: 8, font: {size: 11} }
+                        }
                     }
                 }
             });
@@ -1457,6 +1460,15 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
             }
         }
 
+        function syncWinChartLegendPosition() {
+            if (!winChartInstance) return;
+            const position = window.matchMedia('(max-width: 767px)').matches ? 'bottom' : 'right';
+            if (winChartInstance.options.plugins.legend.position !== position) {
+                winChartInstance.options.plugins.legend.position = position;
+                winChartInstance.update('none');
+            }
+        }
+
         function setActiveTab(name, { save = true, scroll = false } = {}) {
             const nextIndex = tabButtons.findIndex(button => button.dataset.tab === name);
             if (nextIndex < 0) return;
@@ -1501,6 +1513,7 @@ grant usage, select on sequence public.trading_journal_id_seq to anon;</code></p
         });
         if ('ResizeObserver' in window) new ResizeObserver(positionTabIndicator).observe(tabNav);
         window.addEventListener('resize', positionTabIndicator);
+        window.addEventListener('resize', syncWinChartLegendPosition);
         window.addEventListener('load', positionTabIndicator);
 
         // Badge jumlah trade pada tab Riwayat
