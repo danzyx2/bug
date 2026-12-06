@@ -3,7 +3,8 @@
 <head>
 	<link rel="icon" type="image/svg+xml" href="favicon.svg">
 	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="theme-color" content="#020617">
 	<meta name="description" content="Portal navigasi Akademi Trophage.">
 	<title>Portal | Akademi Trophage</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,395 +18,507 @@
 			--muted: #94a3b8;
 			--line: #1e293b;
 			--panel: rgba(15, 23, 42, 0.58);
-			--blue: #60a5fa;
-			--purple: #a78bfa;
+			--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+			--ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 		}
 
-		* { box-sizing: border-box; }
+		* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+		[hidden] { display: none !important; }
 
 		body {
 			margin: 0;
 			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
 			color: var(--ink);
 			font-family: 'DM Sans', sans-serif;
 			background: #020617;
 			overflow-x: hidden;
+			text-rendering: optimizeLegibility;
 		}
 
 		a { color: inherit; text-decoration: none; }
 
+		/* ============================================================
+		   KEYFRAMES
+		   ============================================================ */
+		@keyframes drift-blue { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(7vw, 4vh, 0) scale(1.08); } }
+		@keyframes drift-purple { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-6vw, -5vh, 0) scale(1.1); } }
+		@keyframes star-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-24px, 18px, 0); } }
+		@keyframes rise { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+		@keyframes icon-pop { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } to { opacity: 1; transform: none; } }
+		@keyframes shine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
+
+		/* ============================================================
+		   LATAR
+		   ============================================================ */
+		.background-orbs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+		.background-orbs::before, .background-orbs::after {
+			content: ''; position: absolute; width: 60%; height: 50%; border-radius: 999px;
+			filter: blur(70px); mix-blend-mode: screen; opacity: 0.22; will-change: transform;
+		}
+		@media (min-width: 768px) { .background-orbs::before, .background-orbs::after { width: 50%; filter: blur(120px); opacity: 0.2; } }
+		.background-orbs::before { top: -20%; left: -10%; background: #1e3a8a; animation: drift-blue 18s ease-in-out infinite; }
+		.background-orbs::after { right: -10%; bottom: -20%; background: #581c87; animation: drift-purple 22s ease-in-out infinite; }
+		.cosmic-stars {
+			position: absolute; inset: 0; opacity: 0.4;
+			background-image:
+				radial-gradient(1px 1px at 20px 30px, rgba(191, 219, 254, 0.55) 50%, transparent 100%),
+				radial-gradient(1px 1px at 100px 80px, rgba(196, 181, 253, 0.45) 50%, transparent 100%),
+				radial-gradient(2px 2px at 160px 40px, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+			background-size: 210px 130px;
+			animation: star-drift 28s linear infinite alternate;
+		}
+
+		/* ============================================================
+		   NAVBAR
+		   ============================================================ */
+		#navbar {
+			padding-block: 0.75rem;
+			border-bottom: 1px solid transparent;
+			transition: padding 0.35s var(--ease-out), background-color 0.35s, border-color 0.35s;
+		}
+		@media (min-width: 768px) { #navbar { padding-block: 1.5rem; } }
+		#navbar.is-scrolled {
+			padding-block: 0.6rem;
+			background-color: rgba(2, 6, 23, 0.8);
+			-webkit-backdrop-filter: blur(14px);
+			backdrop-filter: blur(14px);
+			border-bottom-color: #1e293b;
+		}
+		.nav-link { position: relative; }
+		.nav-link::after {
+			content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; border-radius: 2px;
+			background: linear-gradient(90deg, #60a5fa, #a855f7);
+			transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease-out);
+		}
+		.nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+		#mobile-menu-btn svg:not(.hidden) { animation: icon-pop 0.35s var(--ease-spring); }
+		.mobile-menu {
+			position: absolute; top: 100%; left: 0; right: 0; padding: 0.5rem 1rem 0;
+			visibility: hidden; opacity: 0; pointer-events: none;
+			transform: translateY(-8px) scale(0.98); transform-origin: top;
+			transition: opacity 0.3s var(--ease-out), transform 0.4s var(--ease-out), visibility 0s linear 0.4s;
+		}
+		.mobile-menu.is-open { visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
+		.mobile-menu.is-open .mobile-link { animation: rise 0.45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+
+		/* ============================================================
+		   HALAMAN
+		   ============================================================ */
 		.shell {
-			position: relative;
-			z-index: 1;
-			width: min(1280px, calc(100% - 48px));
+			position: relative; z-index: 1; flex: 1 0 auto;
+			width: min(1120px, calc(100% - 32px));
 			margin: 0 auto;
-			padding: 32px 0 64px;
+			padding: 4.9rem 0 2.5rem;
+		}
+		@media (min-width: 768px) { .shell { width: min(1120px, calc(100% - 64px)); padding: 7.5rem 0 4rem; } }
+
+		.intro { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 1.4rem; }
+		@media (min-width: 768px) { .intro { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 2.25rem; } }
+		.eyebrow {
+			margin: 0 0 0.6rem; color: #93c5fd; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+		}
+		h1 {
+			margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.7rem, 5vw, 2.5rem);
+			line-height: 1.1; letter-spacing: -0.04em;
+			background: linear-gradient(to right, #fff, #cbd5e1 55%, #93c5fd); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+		}
+		.intro-text p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+
+		/* Pencarian */
+		.search { position: relative; width: 100%; }
+		@media (min-width: 768px) { .search { width: 20rem; flex: 0 0 auto; } }
+		.search svg { position: absolute; left: 0.9rem; top: 50%; width: 1rem; height: 1rem; color: #64748b; transform: translateY(-50%); pointer-events: none; transition: color 0.25s; }
+		.search input {
+			width: 100%; padding: 0.7rem 2.4rem 0.7rem 2.5rem; border-radius: 999px; border: 1px solid #1e293b;
+			background: rgba(15, 23, 42, 0.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+			color: #fff; font-family: inherit; font-size: 16px; outline: none;
+			transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+		}
+		@media (min-width: 768px) { .search input { font-size: 0.9rem; } }
+		.search input::placeholder { color: #64748b; }
+		.search input::-webkit-search-cancel-button { display: none; }
+		.search input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22); background: rgba(15, 23, 42, 0.9); }
+		.search:focus-within svg { color: #60a5fa; }
+		.search-clear {
+			position: absolute; right: 0.45rem; top: 50%; display: grid; place-items: center; width: 1.7rem; height: 1.7rem;
+			border-radius: 999px; border: 0; background: rgba(51, 65, 85, 0.7); color: #cbd5e1; font-size: 1rem; line-height: 1; cursor: pointer;
+			transform: translateY(-50%) scale(1); transition: transform 0.3s var(--ease-spring), background-color 0.2s;
+		}
+		.search-clear:hover { background: #475569; }
+		.search-clear[hidden] { display: none; }
+
+		/* Grup */
+		.groups { display: flex; flex-direction: column; gap: 1.5rem; }
+		@media (min-width: 768px) { .groups { gap: 2.25rem; } }
+		.group { --h: 217; }
+		.group[data-tone="belajar"] { --h: 265; }
+		.group[data-tone="hiburan"] { --h: 24; }
+		.group[data-tone="info"] { --h: 172; }
+		.group-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.7rem; }
+		@media (min-width: 768px) { .group-head { margin-bottom: 1rem; } }
+		.group-head h2 {
+			margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; font-weight: 600;
+			letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--h) 90% 78%); white-space: nowrap;
+		}
+		.group-head .count {
+			padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.6875rem; font-weight: 600;
+			color: hsl(var(--h) 80% 75%); background: hsl(var(--h) 80% 60% / 0.12); border: 1px solid hsl(var(--h) 80% 60% / 0.25);
+		}
+		.group-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, hsl(var(--h) 60% 50% / 0.35), transparent); }
+
+		/* Kartu aplikasi */
+		.portal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem 0.35rem; }
+		@media (min-width: 640px) { .portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; } }
+		@media (min-width: 1024px) { .portal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+
+		.portal-card {
+			position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; min-width: 0;
+			padding: 0.35rem 0.1rem 0.5rem; border-radius: 1rem; text-align: center; overflow: hidden;
+			animation: rise 0.6s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 35ms);
+			transition: transform 0.35s var(--ease-out), background-color 0.3s, border-color 0.3s, box-shadow 0.35s var(--ease-out);
+		}
+		.portal-card:active { transform: scale(0.93); }
+		.portal-card:focus-visible { outline: 2px solid rgba(96, 165, 250, 0.7); outline-offset: 2px; }
+
+		.app-icon {
+			position: relative; display: grid; flex: 0 0 auto; width: 3.6rem; aspect-ratio: 1; place-items: center; overflow: hidden;
+			border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 1.15rem; color: #f8fafc;
+			background: linear-gradient(145deg, hsl(var(--h) 85% 56%), hsl(var(--h) 80% 38%));
+			box-shadow: 0 8px 20px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+			transition: border-radius 0.4s var(--ease-out), transform 0.45s var(--ease-spring), box-shadow 0.35s;
+		}
+		.app-icon svg { width: 1.5rem; height: 1.5rem; transition: transform 0.45s var(--ease-spring); }
+		.app-icon::after {
+			content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); transform: translateX(-120%) skewX(-18deg);
+		}
+		.card-title { display: block; margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 0.72rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+		.card-desc { display: none; margin: 0.25rem 0 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.45; }
+
+		/* Tablet ke atas: kartu horizontal dengan deskripsi */
+		@media (min-width: 640px) {
+			.portal-card {
+				flex-direction: row; align-items: flex-start; gap: 0.95rem; padding: 0.95rem 1rem; text-align: left;
+				background: var(--panel); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+				border: 1px solid var(--line);
+			}
+			.card-body { min-width: 0; }
+			.card-title { font-size: 0.98rem; color: #fff; }
+			.card-desc {
+				display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+			}
+			.app-icon { width: 3.1rem; border-radius: 0.95rem; }
+			.app-icon svg { width: 1.35rem; height: 1.35rem; }
+			.portal-card::after {
+				content: ''; position: absolute; right: 0.9rem; top: 0.95rem; width: 0.5rem; height: 0.5rem;
+				border-top: 2px solid #475569; border-right: 2px solid #475569; transform: rotate(45deg) translate(-4px, 4px); opacity: 0;
+				transition: opacity 0.3s, transform 0.4s var(--ease-out), border-color 0.3s;
+			}
+		}
+		@media (hover: hover) {
+			.portal-card:hover .app-icon { border-radius: 50%; transform: scale(1.06) rotate(-4deg); box-shadow: 0 12px 28px hsl(var(--h) 80% 50% / 0.4), inset 0 1px 0 rgba(255,255,255,0.2); }
+			.portal-card:hover .app-icon svg { transform: scale(1.12); }
+			.portal-card:hover .app-icon::after { animation: shine 0.8s var(--ease-out); }
+			@media (min-width: 640px) {
+				.portal-card:hover {
+					transform: translateY(-3px); border-color: hsl(var(--h) 80% 60% / 0.5); background-color: rgba(30, 41, 59, 0.75);
+					box-shadow: 0 16px 34px -16px hsl(var(--h) 80% 50% / 0.5);
+				}
+				.portal-card:hover::after { opacity: 1; transform: rotate(45deg) translate(0, 0); border-color: hsl(var(--h) 90% 75%); }
+			}
+			@media (max-width: 639px) { .portal-card:hover { transform: translateY(-2px); } }
 		}
 
-		.background-orbs {
-			position: fixed;
-			inset: 0;
-			z-index: 0;
-			overflow: hidden;
-			pointer-events: none;
+		.empty {
+			display: none; flex-direction: column; align-items: center; gap: 0.6rem; padding: 3rem 1rem; text-align: center; color: var(--muted); font-size: 0.9rem;
+			animation: rise 0.5s var(--ease-out);
 		}
-
-		.background-orbs::before,
-		.background-orbs::after {
-			content: '';
-			position: absolute;
-			width: 50%;
-			height: 50%;
-			border-radius: 999px;
-			filter: blur(120px);
-			mix-blend-mode: screen;
-			opacity: 0.2;
-		}
-
-		.background-orbs::before { top: -20%; left: -10%; background: #1e3a8a; }
-		.background-orbs::after { right: -10%; bottom: -20%; background: #581c87; }
-
-		@keyframes drift-blue {
-			0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-			50% { transform: translate3d(7vw, 4vh, 0) scale(1.08); }
-		}
-
-		@keyframes drift-purple {
-			0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-			50% { transform: translate3d(-6vw, -5vh, 0) scale(1.1); }
-		}
-
-		.background-orbs::before { animation: drift-blue 18s ease-in-out infinite; }
-		.background-orbs::after { animation: drift-purple 22s ease-in-out infinite; }
-
-		.reveal {
-			opacity: 0;
-			transform: translateY(24px);
-			transition: opacity 0.75s ease, transform 0.75s ease;
-		}
-
-		.reveal.is-visible {
-			opacity: 1;
-			transform: translateY(0);
-		}
+		.empty.is-shown { display: flex; }
+		.empty svg { width: 2rem; height: 2rem; color: #475569; }
 
 		@media (prefers-reduced-motion: reduce) {
 			*, *::before, *::after {
-				animation-duration: 0.01ms !important;
-				animation-iteration-count: 1 !important;
-				scroll-behavior: auto !important;
-				transition-duration: 0.01ms !important;
+				animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+				scroll-behavior: auto !important; transition-duration: 0.01ms !important;
 			}
-
-			.reveal { opacity: 1; transform: none; }
 		}
-
-		.intro { max-width: 700px; margin-bottom: 30px; }
-
-		.eyebrow {
-			margin: 0 0 17px;
-			color: #93c5fd;
-			font-size: 0.76rem;
-			font-weight: 700;
-			letter-spacing: 0.2em;
-			text-transform: uppercase;
-		}
-
-		h1 {
-			margin: 0;
-			font-family: 'Space Grotesk', sans-serif;
-			font-size: clamp(1.8rem, 4vw, 2.5rem);
-			line-height: 1.1;
-			letter-spacing: -0.04em;
-		}
-
-		.intro p {
-			max-width: 560px;
-			margin: 10px 0 0;
-			color: var(--muted);
-			font-size: 0.9rem;
-			line-height: 1.5;
-		}
-
-		.portal-grid {
-			display: grid;
-			grid-template-columns: repeat(6, minmax(0, 1fr));
-			gap: 20px 14px;
-			margin-top: 8px;
-		}
-
-		.portal-card {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			gap: 9px;
-			min-width: 0;
-			padding: 4px 2px 8px;
-			border-radius: 14px;
-			text-align: center;
-			transition: transform 180ms ease, background-color 180ms ease;
-		}
-
-		.portal-card:hover,
-		.portal-card:focus-visible {
-			background: rgba(148, 163, 184, 0.08);
-			transform: translateY(-2px);
-			outline: 2px solid rgba(96, 165, 250, 0.55);
-			outline-offset: 2px;
-		}
-
-		.app-icon {
-			display: grid;
-			width: 68px;
-			aspect-ratio: 1;
-			place-items: center;
-			border: 1px solid rgba(255, 255, 255, 0.12);
-			border-radius: 21px;
-			color: #f8fafc;
-			background: linear-gradient(145deg, #2563eb, #1d4ed8);
-			box-shadow: 0 8px 20px rgba(2, 6, 23, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-			transition: border-radius 180ms ease, transform 180ms ease;
-		}
-
-		.app-icon svg {
-			width: 28px;
-			height: 28px;
-		}
-
-		.portal-card h2 {
-			margin: 0;
-			font-family: 'Space Grotesk', sans-serif;
-			font-size: 0.82rem;
-			font-weight: 600;
-			line-height: 1.25;
-			overflow-wrap: anywhere;
-		}
-
-		.portal-card p {
-			display: none;
-		}
-
-		footer {
-			margin-top: 52px;
-			padding-top: 20px;
-			border-top: 1px solid var(--line);
-			color: #64748b;
-			font-size: 0.8rem;
-		}
-
-		@media (max-width: 992px) {
-			.portal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-		}
-
-		@media (max-width: 760px) {
-			.shell { width: min(100% - 28px, 560px); padding-top: 20px; }
-			.intro { margin-bottom: 22px; }
-			.portal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 6px; }
-			.app-icon { width: 58px; border-radius: 17px; }
-			.app-icon svg { width: 24px; height: 24px; }
-			.portal-card h2 { font-size: 0.72rem; }
-		}
-
-		.portal-card:nth-child(4n + 2) .app-icon { background: linear-gradient(145deg, #0f766e, #115e59); }
-		.portal-card:nth-child(4n + 3) .app-icon { background: linear-gradient(145deg, #9333ea, #6b21a8); }
-		.portal-card:nth-child(4n) .app-icon { background: linear-gradient(145deg, #ea580c, #c2410c); }
 	</style>
 </head>
 <body>
-	<div class="background-orbs" aria-hidden="true"></div>
-	<nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-transparent py-6">
-		<div class="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
+	<div class="background-orbs" aria-hidden="true"><div class="cosmic-stars"></div></div>
+
+	<nav id="navbar" class="fixed w-full z-50">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex justify-between items-center">
 			<a href="index.html#home" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
-				<i data-lucide="activity" class="text-blue-400 w-8 h-8"></i>
-				<span class="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 tracking-wide">AKADEMI TROPHAGE</span>
+				<i data-lucide="activity" class="text-blue-400 w-6 h-6 md:w-8 md:h-8"></i>
+				<span class="text-base md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 tracking-wide">AKADEMI TROPHAGE</span>
 			</a>
-			<div class="hidden md:flex items-center gap-5">
+			<div class="hidden xl:flex items-center gap-5">
 				<div class="flex gap-4">
-					<a href="index.html#home" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
-					<a href="monitor.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
-					<a href="predik.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Prediksi Pasar</a>
-					<a href="bilik_baca.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
-					<a href="bot-monitor.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bot Monitor</a>
-					<a href="trading_journal_pro.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Jurnal Trading</a>
-					<a href="ilmu.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Ilmu Finansial</a>
-					<a href="portal.html" class="text-sm font-medium text-blue-400 transition-colors">Portal</a>
+					<a href="index.html#home" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
+					<a href="monitor.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
+					<a href="predik.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Prediksi Pasar</a>
+					<a href="bilik_baca.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
+					<a href="bot-monitor.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bot Monitor</a>
+					<a href="trading_journal_pro.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Jurnal Trading</a>
+					<a href="ilmu.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Ilmu Finansial</a>
+					<a href="portal.html" aria-current="page" class="nav-link text-sm font-medium text-blue-400 transition-colors">Portal</a>
 				</div>
-				<a href="portal.html" class="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors border border-slate-700 hover:border-blue-500 rounded-full px-5 py-2">Akses Portal <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+				<a href="portal.html" class="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-all border border-slate-700 hover:border-blue-500 hover:shadow-[0_0_18px_rgba(59,130,246,0.25)] rounded-full px-5 py-2">Akses Portal <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
 			</div>
-			<button id="mobile-menu-btn" class="md:hidden text-slate-300 hover:text-white focus:outline-none" aria-label="Buka menu navigasi">
-				<i data-lucide="menu" id="menu-icon" class="w-6 h-6 block"></i>
-				<i data-lucide="x" id="close-icon" class="w-6 h-6 hidden"></i>
+			<button id="mobile-menu-btn" class="xl:hidden grid h-10 w-10 place-items-center rounded-xl border border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white focus:outline-none transition-colors active:scale-90" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu">
+				<i data-lucide="menu" id="menu-icon" class="w-5 h-5 block"></i>
+				<i data-lucide="x" id="close-icon" class="w-5 h-5 hidden"></i>
 			</button>
 		</div>
-		<div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-slate-900 border-b border-slate-800 py-4 px-6 flex-col gap-4 shadow-xl">
-			<a href="index.html#home" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Beranda</a>
-			<a href="monitor.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Live Trade</a>
-			<a href="predik.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Prediksi Pasar</a>
-			<a href="bilik_baca.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Bilik Baca</a>
-			<a href="bot-monitor.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Bot Monitor</a>
-			<a href="trading_journal_pro.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Jurnal Trading</a>
-			<a href="ilmu.html" class="mobile-link text-base font-medium text-slate-300 hover:text-blue-400 transition-colors py-2 block">Ilmu Finansial</a>
-			<a href="portal.html" class="mobile-link text-base font-medium text-blue-400 transition-colors py-2 block">Portal</a>
-			<a href="portal.html" class="flex items-center justify-center gap-2 text-sm font-medium text-white transition-colors border border-blue-500 bg-blue-600/20 rounded-full px-5 py-3 mt-2">Akses Portal <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+		<div id="mobile-menu" class="mobile-menu xl:hidden">
+			<div class="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-2xl backdrop-blur-xl">
+				<a href="index.html#home" style="--i:0" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
+				<a href="monitor.html" style="--i:1" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
+				<a href="predik.html" style="--i:2" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Prediksi Pasar</a>
+				<a href="bilik_baca.html" style="--i:3" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
+				<a href="bot-monitor.html" style="--i:4" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bot Monitor</a>
+				<a href="trading_journal_pro.html" style="--i:5" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Jurnal Trading</a>
+				<a href="ilmu.html" style="--i:6" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Ilmu Finansial</a>
+				<a href="portal.html" aria-current="page" style="--i:7" class="mobile-link rounded-xl bg-blue-600/15 border border-blue-500/30 px-3 py-2.5 text-sm font-medium text-blue-400 transition-colors">Portal</a>
+				<a href="portal.html" style="--i:8" class="mobile-link col-span-2 flex items-center justify-center gap-2 text-sm font-medium text-white border border-blue-500 bg-blue-600/20 rounded-xl px-5 py-2.5">Akses Portal <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+			</div>
 		</div>
 	</nav>
 
-	<main class="shell pt-32">
+	<main class="shell">
 
-		<section class="intro reveal" aria-labelledby="portal-title">
-			<p class="eyebrow">AKADEMI TROPHAGE</p>
-			<h1 id="portal-title">Aplikasi</h1>
-			<p>Pilih aplikasi yang ingin dibuka.</p>
+		<section class="intro" aria-labelledby="portal-title">
+			<div class="intro-text">
+				<p class="eyebrow">AKADEMI TROPHAGE</p>
+				<h1 id="portal-title">Aplikasi</h1>
+				<p>Pilih aplikasi yang ingin dibuka.</p>
+			</div>
+			<div class="search" role="search">
+				<i data-lucide="search"></i>
+				<input id="portal-search" type="search" placeholder="Cari aplikasi…" aria-label="Cari aplikasi" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+				<button type="button" id="search-clear" class="search-clear" aria-label="Hapus pencarian" hidden>&times;</button>
+			</div>
 		</section>
 
-		<nav class="portal-grid" aria-label="Halaman portal">
-			<a class="portal-card reveal" href="monitor.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="activity"></i></span>
-				<span><h2>Monitor</h2><p>Pantau konsep kosmis dan perkembangan terbaru.</p></span>
-			</a>
-			<a class="portal-card reveal" href="data.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="database"></i></span>
-				<span><h2>Data</h2><p>Simpan, kelola, dan temukan informasi penting.</p></span>
-			</a>
-			<a class="portal-card reveal" href="ceritadunia.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="globe-2"></i></span>
-				<span><h2>Cerita Dunia</h2><p>Jelajahi kisah dan sudut pandang dari berbagai penjuru.</p></span>
-			</a>
-			<a class="portal-card reveal" href="bot-monitor.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="bot"></i></span>
-				<span><h2>Bot Monitor</h2><p>Amati aktivitas bot dalam satu panel terpusat.</p></span>
-			</a>
-			<a class="portal-card reveal" href="trading_journal_pro.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="book-open-check"></i></span>
-				<span><h2>Jurnal Trading</h2><p>Catat hasil trading dan pantau statistik performa serta drawdown.</p></span>
-			</a>
-			<a class="portal-card reveal" href="bilik_baca.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
-				<span><h2>Bilik Baca</h2><p>Temukan ruang tenang untuk membaca dan menyimak.</p></span>
-			</a>
-			<a class="portal-card reveal" href="ilmu.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="graduation-cap"></i></span>
-				<span><h2>Ilmu Finansial</h2><p>Pelajari SMC, financial astrology, dan fondasi pengelolaan keuangan.</p></span>
-			</a>
-			<a class="portal-card reveal" href="kebijakan-privasi.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
-				<span><h2>Kebijakan Privasi</h2><p>Pelajari cara kami mengelola dan melindungi data pengunjung.</p></span>
-			</a>
-			<a class="portal-card reveal" href="tentang-kami.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="users-round"></i></span>
-				<span><h2>Tentang Kami</h2><p>Kenali latar belakang, tujuan, dan pengelola Akademi Trophage.</p></span>
-			</a>
-			<a class="portal-card reveal" href="disclaimer.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="triangle-alert"></i></span>
-				<span><h2>Disclaimer</h2><p>Pahami batasan tanggung jawab atas informasi di website.</p></span>
-			</a>
-			<a class="portal-card reveal" href="kontak.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="mail"></i></span>
-				<span><h2>Hubungi Kami</h2><p>Kirim pertanyaan, saran, atau masukan kepada pengelola.</p></span>
-			</a>
-			<a class="portal-card reveal" href="astrologi-finansial.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="orbit"></i></span>
-				<span><h2>Astrologi Finansial</h2><p>Landing page gabungan: arti planet, aspek pasar, dan time engine dalam satu pengalaman profesional.</p></span>
-			</a>
-			<a class="portal-card reveal" href="astrologi-finansial.html#aspect">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="list-tree"></i></span>
-				<span><h2>Glossarium</h2><p>Penjelasan aspek seperti Geo Aspect, Helio Aspect, opposisi, square, trine, dan istilah lain.</p></span>
-			</a>
-			<a class="portal-card reveal" href="produk.html">
-				<span class="app-icon" aria-hidden="true"><i data-lucide="shopping-bag"></i></span>
-				<span><h2>Rekomendasi Produk</h2><p>Daftar perlengkapan, buku, dan alat bantu pilihan terbaik.</p></span>
-			</a>
-			
-		</nav>
+		<div class="groups" id="portal-groups">
 
-		<footer class="relative z-10 border-t border-slate-800 bg-slate-950 pt-16 pb-8">
-			<div class="max-w-7xl mx-auto px-6 md:px-12">
-				<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-12 mb-12">
-					<div class="max-w-xs">
-						<a href="index.html#home" class="flex items-center gap-2 mb-4 hover:opacity-80 transition-opacity">
-							<i data-lucide="activity" class="text-blue-500 w-6 h-6"></i>
-							<span class="text-xl font-bold text-white">AKADEMI TROPHAGE</span>
-						</a>
-						<p class="text-slate-500 text-sm">Pusat navigasi finansial untuk analisis, data, dan pembelajaran.</p>
-					</div>
-					<div class="flex flex-col sm:flex-row gap-12 sm:gap-24">
-						<div class="flex flex-col gap-3">
-							<h4 class="text-white font-semibold text-sm tracking-wider uppercase mb-2">Navigasi Utama</h4>
-							<a href="index.html#home" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Beranda</a>
-							<a href="monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Live Trade</a>
-							<a href="predik.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Prediksi Pasar</a>
-							<a href="bilik_baca.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bilik Baca</a>
-						</div>
-						<div class="flex flex-col gap-3">
-							<h4 class="text-white font-semibold text-sm tracking-wider uppercase mb-2">Ruang Belajar</h4>
-							<a href="ilmu.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Ilmu Finansial</a>
-							<a href="bot-monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bot Monitor</a>
-							<a href="trading_journal_pro.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Jurnal Trading</a>
-							<a href="data.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Data</a>
-							<a href="ceritadunia.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Cerita Dunia</a>
-							<a href="tentang-kami.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Tentang Kami</a>
-							<a href="kebijakan-privasi.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Kebijakan Privasi</a>
-							<a href="disclaimer.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Disclaimer</a>
-							<a href="kontak.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Hubungi Kami</a>
-						</div>
-					</div>
-				</div>
-				<div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-					<div class="text-slate-500 text-sm flex items-center gap-2">Lisensi Resmi: <span class="text-slate-300 font-mono bg-slate-900 px-2 py-1 rounded">-</span></div>
-				</div>
-				<div class="mt-12 bg-slate-900/50 border border-slate-800 rounded-xl p-6 flex gap-4 items-start">
-					<i data-lucide="shield-alert" class="text-yellow-600 w-6 h-6 flex-shrink-0 mt-1"></i>
-					<p class="text-sm text-slate-500 leading-relaxed font-mono"><strong class="text-yellow-600/80">Disclaimer:</strong> Semua konten di website dan saluran ini bersifat edukasi dan berbagi informasi futuristik. Bukan ajakan atau penasihat keuangan legal. Lakukan riset Anda sendiri (DYOR - Do Your Own Research) sebelum mengambil keputusan finansial.</p>
-				</div>
-			</div>
-		</footer>
+			<section class="group" data-tone="trading" aria-labelledby="g-trading">
+				<div class="group-head"><h2 id="g-trading">Trading</h2><span class="count">4</span></div>
+				<nav class="portal-grid" aria-label="Aplikasi trading">
+					<a class="portal-card" href="monitor.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="activity"></i></span>
+						<span class="card-body"><span class="card-title">Monitor</span><span class="card-desc">Pantau konsep kosmis dan perkembangan terbaru.</span></span>
+					</a>
+					<a class="portal-card" href="bot-monitor.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="bot"></i></span>
+						<span class="card-body"><span class="card-title">Bot Monitor</span><span class="card-desc">Amati aktivitas bot dalam satu panel terpusat.</span></span>
+					</a>
+					<a class="portal-card" href="trading_journal_pro.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="book-open-check"></i></span>
+						<span class="card-body"><span class="card-title">Jurnal Trading</span><span class="card-desc">Catat hasil trading dan pantau statistik performa serta drawdown.</span></span>
+					</a>
+					<a class="portal-card" href="data.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="database"></i></span>
+						<span class="card-body"><span class="card-title">Data</span><span class="card-desc">Simpan, kelola, dan temukan informasi penting.</span></span>
+					</a>
+				</nav>
+			</section>
+
+			<section class="group" data-tone="belajar" aria-labelledby="g-belajar">
+				<div class="group-head"><h2 id="g-belajar">Belajar &amp; Bacaan</h2><span class="count">5</span></div>
+				<nav class="portal-grid" aria-label="Aplikasi belajar dan bacaan">
+					<a class="portal-card" href="ilmu.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="graduation-cap"></i></span>
+						<span class="card-body"><span class="card-title">Ilmu Finansial</span><span class="card-desc">Pelajari SMC, financial astrology, dan fondasi pengelolaan keuangan.</span></span>
+					</a>
+					<a class="portal-card" href="astrologi-finansial.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="orbit"></i></span>
+						<span class="card-body"><span class="card-title">Astrologi Finansial</span><span class="card-desc">Landing page gabungan: arti planet, aspek pasar, dan time engine dalam satu pengalaman profesional.</span></span>
+					</a>
+					<a class="portal-card" href="astrologi-finansial.html#aspect">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="list-tree"></i></span>
+						<span class="card-body"><span class="card-title">Glossarium</span><span class="card-desc">Penjelasan aspek seperti Geo Aspect, Helio Aspect, opposisi, square, trine, dan istilah lain.</span></span>
+					</a>
+					<a class="portal-card" href="bilik_baca.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+						<span class="card-body"><span class="card-title">Bilik Baca</span><span class="card-desc">Temukan ruang tenang untuk membaca dan menyimak.</span></span>
+					</a>
+					<a class="portal-card" href="ceritadunia.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="globe-2"></i></span>
+						<span class="card-body"><span class="card-title">Cerita Dunia</span><span class="card-desc">Jelajahi kisah dan sudut pandang dari berbagai penjuru.</span></span>
+					</a>
+				</nav>
+			</section>
+
+			<section class="group" data-tone="hiburan" aria-labelledby="g-hiburan">
+				<div class="group-head"><h2 id="g-hiburan">Hiburan &amp; Pilihan</h2><span class="count">2</span></div>
+				<nav class="portal-grid" aria-label="Hiburan dan rekomendasi">
+					<a class="portal-card" href="ww2.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="moon-star"></i></span>
+						<span class="card-body"><span class="card-title">Werewolf Online</span><span class="card-desc">Mainkan permainan sosial Werewolf secara online bersama teman.</span></span>
+					</a>
+					<a class="portal-card" href="produk.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="shopping-bag"></i></span>
+						<span class="card-body"><span class="card-title">Rekomendasi Produk</span><span class="card-desc">Daftar perlengkapan, buku, dan alat bantu pilihan terbaik.</span></span>
+					</a>
+				</nav>
+			</section>
+
+			<section class="group" data-tone="info" aria-labelledby="g-info">
+				<div class="group-head"><h2 id="g-info">Informasi</h2><span class="count">4</span></div>
+				<nav class="portal-grid" aria-label="Informasi situs">
+					<a class="portal-card" href="tentang-kami.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="users-round"></i></span>
+						<span class="card-body"><span class="card-title">Tentang Kami</span><span class="card-desc">Kenali latar belakang, tujuan, dan pengelola Akademi Trophage.</span></span>
+					</a>
+					<a class="portal-card" href="kebijakan-privasi.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+						<span class="card-body"><span class="card-title">Kebijakan Privasi</span><span class="card-desc">Pelajari cara kami mengelola dan melindungi data pengunjung.</span></span>
+					</a>
+					<a class="portal-card" href="disclaimer.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="triangle-alert"></i></span>
+						<span class="card-body"><span class="card-title">Disclaimer</span><span class="card-desc">Pahami batasan tanggung jawab atas informasi di website.</span></span>
+					</a>
+					<a class="portal-card" href="kontak.html">
+						<span class="app-icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+						<span class="card-body"><span class="card-title">Hubungi Kami</span><span class="card-desc">Kirim pertanyaan, saran, atau masukan kepada pengelola.</span></span>
+					</a>
+				</nav>
+			</section>
+
+		</div>
+
+		<div id="portal-empty" class="empty" role="status" aria-live="polite">
+			<i data-lucide="search-x"></i>
+			<p>Tidak ada aplikasi yang cocok dengan “<span id="empty-query"></span>”.</p>
+		</div>
 	</main>
+
+	<footer class="relative z-10 border-t border-slate-800 bg-slate-950/90 pt-8 pb-6 md:pt-14 md:pb-8">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
+			<div class="flex flex-col md:flex-row justify-between md:items-center gap-5 md:gap-12">
+				<div class="max-w-xs">
+					<a href="index.html#home" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+						<i data-lucide="activity" class="text-blue-500 w-6 h-6"></i>
+						<span class="text-lg md:text-xl font-bold text-white">AKADEMI TROPHAGE</span>
+					</a>
+					<p class="hidden md:block text-slate-500 text-sm mt-3">Pusat navigasi finansial untuk analisis, data, dan pembelajaran.</p>
+				</div>
+				<nav class="flex flex-wrap gap-x-5 gap-y-2 md:justify-end md:max-w-2xl" aria-label="Navigasi footer">
+					<a href="index.html#home" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Beranda</a>
+					<a href="monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Live Trade</a>
+					<a href="predik.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Prediksi Pasar</a>
+					<a href="bilik_baca.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bilik Baca</a>
+					<a href="ilmu.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Ilmu Finansial</a>
+					<a href="bot-monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bot Monitor</a>
+					<a href="trading_journal_pro.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Jurnal Trading</a>
+					<a href="data.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Data</a>
+					<a href="ceritadunia.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Cerita Dunia</a>
+					<a href="tentang-kami.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Tentang Kami</a>
+					<a href="kebijakan-privasi.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Kebijakan Privasi</a>
+					<a href="disclaimer.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Disclaimer</a>
+					<a href="kontak.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Hubungi Kami</a>
+				</nav>
+			</div>
+			<div class="mt-5 md:mt-8 pt-4 border-t border-slate-800 text-slate-500 text-xs md:text-sm flex items-center gap-2">Lisensi Resmi: <span class="text-slate-300 font-mono bg-slate-900 px-2 py-0.5 rounded">-</span></div>
+			<div class="mt-5 md:mt-8 bg-slate-900/50 border border-slate-800 rounded-xl p-4 md:p-6 flex gap-3 md:gap-4 items-start">
+				<i data-lucide="shield-alert" class="text-yellow-600 w-5 h-5 md:w-6 md:h-6 flex-shrink-0 mt-0.5"></i>
+				<p class="text-[11px] md:text-sm text-slate-500 leading-relaxed font-mono"><strong class="text-yellow-600/80">Disclaimer:</strong> Semua konten di website dan saluran ini bersifat edukasi dan berbagi informasi futuristik. Bukan ajakan atau penasihat keuangan legal. Lakukan riset Anda sendiri (DYOR - Do Your Own Research) sebelum mengambil keputusan finansial.</p>
+			</div>
+		</div>
+	</footer>
 
 	<script>
 		lucide.createIcons();
 
-		const revealElements = document.querySelectorAll('.reveal');
-		const revealObserver = new IntersectionObserver((entries, observer) => {
-			entries.forEach(entry => {
-				if (!entry.isIntersecting) return;
-				entry.target.classList.add('is-visible');
-				observer.unobserve(entry.target);
-			});
-		}, { threshold: 0.12 });
-
-		revealElements.forEach(element => revealObserver.observe(element));
-
+		// Navbar: berubah saat di-scroll
 		const navbar = document.getElementById('navbar');
+		let navbarTicking = false;
+		function updateNavbar() {
+			navbar.classList.toggle('is-scrolled', window.scrollY > 20);
+			navbarTicking = false;
+		}
 		window.addEventListener('scroll', () => {
-			if (window.scrollY > 20) {
-				navbar.classList.add('bg-slate-950/80', 'backdrop-blur-md', 'border-b', 'border-slate-800', 'py-4');
-				navbar.classList.remove('bg-transparent', 'py-6');
-			} else {
-				navbar.classList.add('bg-transparent', 'py-6');
-				navbar.classList.remove('bg-slate-950/80', 'backdrop-blur-md', 'border-b', 'border-slate-800', 'py-4');
-			}
-		});
+			if (navbarTicking) return;
+			navbarTicking = true;
+			requestAnimationFrame(updateNavbar);
+		}, { passive: true });
+		updateNavbar();
 
+		// Menu mobile
 		const mobileMenuBtn = document.getElementById('mobile-menu-btn');
 		const mobileMenu = document.getElementById('mobile-menu');
 		const menuIcon = document.getElementById('menu-icon');
 		const closeIcon = document.getElementById('close-icon');
-		const mobileLinks = document.querySelectorAll('.mobile-link');
 
-		function toggleMenu() {
-			mobileMenu.classList.toggle('hidden');
-			mobileMenu.classList.toggle('flex');
-			menuIcon.classList.toggle('hidden');
-			menuIcon.classList.toggle('block');
-			closeIcon.classList.toggle('hidden');
-			closeIcon.classList.toggle('block');
+		function setMobileMenu(open) {
+			mobileMenu.classList.toggle('is-open', open);
+			mobileMenuBtn.setAttribute('aria-expanded', String(open));
+			menuIcon.classList.toggle('hidden', open);
+			menuIcon.classList.toggle('block', !open);
+			closeIcon.classList.toggle('hidden', !open);
+			closeIcon.classList.toggle('block', open);
+		}
+		mobileMenuBtn.addEventListener('click', () => setMobileMenu(!mobileMenu.classList.contains('is-open')));
+		mobileMenu.addEventListener('click', event => {
+			if (event.target.closest('a')) setMobileMenu(false);
+		});
+		document.addEventListener('click', event => {
+			if (!navbar.contains(event.target)) setMobileMenu(false);
+		});
+
+		// Animasi muncul bertahap untuk kartu
+		const cards = Array.from(document.querySelectorAll('.portal-card'));
+		cards.forEach((card, index) => card.style.setProperty('--i', Math.min(index, 14)));
+
+		// Pencarian aplikasi
+		const searchInput = document.getElementById('portal-search');
+		const searchClear = document.getElementById('search-clear');
+		const groups = Array.from(document.querySelectorAll('.group'));
+		const emptyState = document.getElementById('portal-empty');
+		const emptyQuery = document.getElementById('empty-query');
+
+		function normalize(value) {
+			return String(value).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+		}
+		cards.forEach(card => { card.dataset.search = normalize(card.textContent); });
+
+		function filterCards() {
+			const query = normalize(searchInput.value);
+			searchClear.hidden = !searchInput.value;
+			let totalVisible = 0;
+
+			groups.forEach(group => {
+				let visibleInGroup = 0;
+				group.querySelectorAll('.portal-card').forEach(card => {
+					const match = !query || card.dataset.search.includes(query);
+					card.hidden = !match;
+					if (match) visibleInGroup++;
+				});
+				group.hidden = visibleInGroup === 0;
+				group.querySelector('.count').textContent = String(visibleInGroup);
+				totalVisible += visibleInGroup;
+			});
+
+			emptyQuery.textContent = searchInput.value.trim();
+			emptyState.classList.toggle('is-shown', totalVisible === 0);
 		}
 
-		mobileMenuBtn.addEventListener('click', toggleMenu);
-		mobileLinks.forEach(link => {
-			link.addEventListener('click', () => {
-				if (!mobileMenu.classList.contains('hidden')) toggleMenu();
-			});
+		searchInput.addEventListener('input', filterCards);
+		searchClear.addEventListener('click', () => {
+			searchInput.value = '';
+			filterCards();
+			searchInput.focus();
+		});
+		// Tekan "/" untuk langsung mencari
+		document.addEventListener('keydown', event => {
+			if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+				event.preventDefault();
+				searchInput.focus();
+			}
 		});
 	</script>
 	<script type="text/javascript">

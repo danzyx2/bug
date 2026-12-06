@@ -3,7 +3,8 @@
 <head>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#030712">
   <title>Prediksi Pasar | Akademi Trophage</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -24,19 +25,22 @@
   </script>
   <style>
     @property --angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-    * { -webkit-tap-highlight-color: transparent; }
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
 
     :root {
       --neon-cyan: 34, 211, 238;
       --neon-violet: 168, 85, 247;
       --neon-pink: 236, 72, 153;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+      interpolate-size: allow-keywords;
     }
 
+    * { -webkit-tap-highlight-color: transparent; }
+    .hidden { display: none !important; }
     body {
       background:
         radial-gradient(circle at 15% 20%, rgba(34, 197, 94, 0.18), transparent 28%),
@@ -44,114 +48,36 @@
         radial-gradient(circle at 65% 75%, rgba(120, 53, 15, 0.22), transparent 26%),
         linear-gradient(180deg, #030712 0%, #07130f 24%, #0b1117 50%, #120d0a 100%);
       background-attachment: fixed;
-      animation: body-rgb-shift 18s ease-in-out infinite alternate;
+      text-rendering: optimizeLegibility;
     }
 
-    @keyframes body-rgb-shift {
-      0% { filter: hue-rotate(0deg) saturate(1); }
-      50% { filter: hue-rotate(18deg) saturate(1.15); }
-      100% { filter: hue-rotate(-10deg) saturate(1.08); }
-    }
-
-    .market-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      overflow: hidden;
-      pointer-events: none;
-      opacity: 0.2;
-      background-image:
-        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
-      background-size: 64px 64px;
-      mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 75%, transparent);
-      animation: grid-drift 30s linear infinite;
-    }
-
-    .market-grid::after {
-      content: "";
-      position: absolute;
-      inset: -100% 0 auto;
-      height: 55%;
-      background: linear-gradient(180deg, transparent, rgba(34, 211, 238, 0.08), transparent);
-      animation: scanline 12s linear infinite;
-    }
-
-    @keyframes grid-drift {
-      to { background-position: 64px 64px; }
-    }
-    @keyframes scanline {
-      to { transform: translateY(260vh); }
-    }
+    /* ============================================================
+       KEYFRAMES
+       ============================================================ */
+    @keyframes grid-drift { to { background-position: 64px 64px; } }
+    @keyframes scanline { to { transform: translateY(260vh); } }
     @keyframes meteor-streak {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 0, 0) rotate(135deg) scaleX(0);
-      }
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(135deg) scaleX(0); }
       6% { opacity: 0.85; }
-      18% {
-        opacity: 0;
-        transform: translate3d(-38vw, 52vh, 0) rotate(135deg) scaleX(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate3d(-38vw, 52vh, 0) rotate(135deg) scaleX(1);
-      }
+      18% { opacity: 0; transform: translate3d(-38vw, 52vh, 0) rotate(135deg) scaleX(1); }
+      100% { opacity: 0; transform: translate3d(-38vw, 52vh, 0) rotate(135deg) scaleX(1); }
     }
-    .meteor-shower {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .meteor {
-      position: absolute;
-      top: var(--meteor-top);
-      left: var(--meteor-left);
-      width: var(--meteor-length);
-      height: 2px;
-      border-radius: 999px;
-      opacity: 0;
-      transform: rotate(135deg) scaleX(0);
-      transform-origin: left center;
-      background: linear-gradient(90deg, transparent, rgba(134, 239, 172, 0.55) 58%, rgba(226, 232, 240, 0.95));
-      box-shadow: 0 0 8px rgba(134, 239, 172, 0.5), 0 0 18px rgba(148, 163, 184, 0.3);
-      animation: meteor-streak var(--meteor-duration) linear var(--meteor-delay) infinite;
-      will-change: transform, opacity;
-    }
-    @keyframes aurora-pulse {
-      0%, 100% { opacity: 0.55; filter: hue-rotate(0deg) blur(120px); }
-      50% { opacity: 0.9; filter: hue-rotate(35deg) blur(135px); }
-    }
-    @keyframes hero-enter {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes title-spectrum {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
+    @keyframes orb-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+    @keyframes drift-blue { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(7vw, 4vh, 0) scale(1.08); } }
+    @keyframes drift-purple { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-6vw, -5vh, 0) scale(1.1); } }
+    @keyframes drift-forest { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(9vw, 8vh, 0) scale(1.18); } }
+    @keyframes drift-ash { 0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); } 50% { transform: translate3d(-8vw, 10vh, 0) scale(0.92); } }
+    @keyframes drift-earth { 0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); } 50% { transform: translate3d(-10vw, -7vh, 0) scale(1.14); } }
+    @keyframes hero-enter { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+    @keyframes title-spectrum { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
     @keyframes signal-pulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(var(--neon-cyan), 0.28); }
       50% { box-shadow: 0 0 22px 3px rgba(var(--neon-cyan), 0.18); }
     }
-    @keyframes rgb-border {
-      to { transform: rotate(360deg); }
-    }
     @keyframes rgb-glow-cycle {
-      0%, 100% {
-        border-color: rgba(34, 211, 238, 0.55);
-        box-shadow: 0 0 22px rgba(34, 211, 238, 0.16), inset 0 0 18px rgba(34, 211, 238, 0.04);
-      }
-      33% {
-        border-color: rgba(168, 85, 247, 0.65);
-        box-shadow: 0 0 26px rgba(168, 85, 247, 0.2), inset 0 0 20px rgba(168, 85, 247, 0.05);
-      }
-      66% {
-        border-color: rgba(236, 72, 153, 0.6);
-        box-shadow: 0 0 26px rgba(236, 72, 153, 0.18), inset 0 0 20px rgba(236, 72, 153, 0.04);
-      }
+      0%, 100% { border-color: rgba(34, 211, 238, 0.55); box-shadow: 0 0 22px rgba(34, 211, 238, 0.16), inset 0 0 18px rgba(34, 211, 238, 0.04); }
+      33% { border-color: rgba(168, 85, 247, 0.65); box-shadow: 0 0 26px rgba(168, 85, 247, 0.2), inset 0 0 20px rgba(168, 85, 247, 0.05); }
+      66% { border-color: rgba(236, 72, 153, 0.6); box-shadow: 0 0 26px rgba(236, 72, 153, 0.18), inset 0 0 20px rgba(236, 72, 153, 0.04); }
     }
     @keyframes probability-scan {
       0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
@@ -159,387 +85,480 @@
       55% { opacity: 0.35; }
       100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
     }
-    @keyframes probability-orbit {
-      to { transform: rotate(360deg); }
+    @keyframes probability-orbit { to { transform: rotate(360deg); } }
+    @keyframes probability-pulse { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.08); filter: brightness(1.3); } }
+    @keyframes footer-sweep { 0%, 100% { transform: translateX(-100%); } 50% { transform: translateX(350%); } }
+    @keyframes card-enter { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.95); } to { opacity: 1; transform: none; } }
+    @keyframes spin-border { to { --angle: 360deg; } }
+    @keyframes lampBlink {
+      0%, 100% { opacity: 0.6; transform: scale(0.96); filter: brightness(0.85); }
+      50% { opacity: 1; transform: scale(1.06); filter: brightness(1.35); }
     }
-    @keyframes probability-pulse {
-      0%, 100% { transform: scale(1); filter: brightness(1); }
-      50% { transform: scale(1.08); filter: brightness(1.3); }
-    }
-    @keyframes footer-sweep {
-      0%, 100% { transform: translateX(-100%); }
-      50% { transform: translateX(350%); }
-    }
-    @keyframes card-enter {
-      from { opacity: 0; transform: translateY(16px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    @keyframes detail-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+    @keyframes icon-pop { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } to { opacity: 1; transform: none; } }
+    @keyframes rise { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); } to { opacity: 1; transform: none; } }
+    @keyframes fill-glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
 
-    @keyframes drift-blue {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(7vw, 4vh, 0) scale(1.08); }
-    }
-    @keyframes drift-purple {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(-6vw, -5vh, 0) scale(1.1); }
-    }
-
+    /* ============================================================
+       LATAR
+       ============================================================ */
+    .orb { position: absolute; border-radius: 9999px; mix-blend-mode: screen; will-change: transform, opacity; }
     .orb-blue { animation: drift-blue 18s ease-in-out infinite; }
-    .orb-purple { animation: drift-purple 22s ease-in-out infinite, aurora-pulse 14s ease-in-out infinite; }
-    .orb-forest {
-      animation: drift-forest 27s ease-in-out infinite, aurora-pulse 19s ease-in-out infinite;
+    .orb-purple { animation: drift-purple 22s ease-in-out infinite, orb-breathe 14s ease-in-out infinite; }
+    .orb-forest { animation: drift-forest 27s ease-in-out infinite, orb-breathe 19s ease-in-out infinite; }
+    .orb-ash { animation: drift-ash 31s ease-in-out infinite, orb-breathe 23s ease-in-out infinite; }
+    .orb-earth { animation: drift-earth 35s ease-in-out infinite, orb-breathe 21s ease-in-out infinite; }
+
+    .market-grid {
+      position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0.18;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 75%, transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 75%, transparent);
     }
-    .orb-ash {
-      animation: drift-ash 31s ease-in-out infinite, aurora-pulse 23s ease-in-out infinite;
+    .market-grid::after {
+      content: ""; position: absolute; inset: -100% 0 auto; height: 55%;
+      background: linear-gradient(180deg, transparent, rgba(34, 211, 238, 0.08), transparent);
     }
-    .orb-earth {
-      animation: drift-earth 35s ease-in-out infinite, aurora-pulse 21s ease-in-out infinite;
+    @media (min-width: 1024px) and (hover: hover) {
+      .market-grid { animation: grid-drift 30s linear infinite; }
+      .market-grid::after { animation: scanline 12s linear infinite; }
     }
 
-    @keyframes drift-forest {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(9vw, 8vh, 0) scale(1.18); }
+    .meteor-shower { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+    .meteor {
+      position: absolute; top: var(--meteor-top); left: var(--meteor-left); width: var(--meteor-length); height: 2px;
+      border-radius: 999px; opacity: 0; transform: rotate(135deg) scaleX(0); transform-origin: left center;
+      background: linear-gradient(90deg, transparent, rgba(134, 239, 172, 0.55) 58%, rgba(226, 232, 240, 0.95));
+      box-shadow: 0 0 8px rgba(134, 239, 172, 0.5), 0 0 18px rgba(148, 163, 184, 0.3);
+      animation: meteor-streak var(--meteor-duration) linear var(--meteor-delay) infinite;
+      will-change: transform, opacity;
     }
-    @keyframes drift-ash {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
-      50% { transform: translate3d(-8vw, 10vh, 0) scale(0.92); }
-    }
-    @keyframes drift-earth {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); }
-      50% { transform: translate3d(-10vw, -7vh, 0) scale(1.14); }
+    @media (max-width: 767px) { .meteor:nth-child(n+4) { display: none; } }
+
+    /* Watermark (satu pola berulang, tampilan sama seperti sebelumnya) */
+    .watermark {
+      position: fixed; inset: 0; z-index: 60; pointer-events: none; -webkit-user-select: none; user-select: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='130'%3E%3Ctext x='110' y='65' text-anchor='middle' dominant-baseline='middle' transform='rotate(-25 110 65)' fill='rgba(255,255,255,0.16)' font-family='Arial,Helvetica,sans-serif' font-size='13' font-weight='600' letter-spacing='1.5'%3Eastrotess.my.id%3C/text%3E%3C/svg%3E");
+      background-size: 220px 130px;
     }
 
+    /* ============================================================
+       NAVBAR
+       ============================================================ */
     #navbar {
+      padding-block: 0.75rem;
       border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-      backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      transition: padding 0.35s var(--ease-out), background-color 0.35s, border-color 0.35s;
     }
+    @media (min-width: 768px) { #navbar { padding-block: 1.5rem; } }
+    #navbar.is-scrolled { padding-block: 0.6rem; background-color: rgba(2, 6, 23, 0.8); border-bottom-color: #1e293b; }
     #navbar > div:first-child a i { filter: drop-shadow(0 0 9px rgba(var(--neon-cyan), 0.7)); }
-    #navbar a, #navbar button { transition: color 180ms ease, opacity 180ms ease, transform 180ms ease; }
-    #navbar a:hover { transform: translateY(-2px); }
-
-    main > header {
-      position: relative;
-      animation: hero-enter 700ms cubic-bezier(.2,.75,.25,1) both;
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; border-radius: 2px;
+      background: linear-gradient(90deg, #60a5fa, #a855f7);
+      transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease-out);
     }
-    main > header::after {
-      content: "";
-      position: absolute;
-      bottom: -1px;
-      left: 0;
-      width: min(42%, 340px);
-      height: 1px;
+    .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+    #mobile-menu-btn svg:not(.hidden) { animation: icon-pop 0.35s var(--ease-spring); }
+    .mobile-menu {
+      position: absolute; top: 100%; left: 0; right: 0; padding: 0.5rem 1rem 0;
+      visibility: hidden; opacity: 0; pointer-events: none;
+      transform: translateY(-8px) scale(0.98); transform-origin: top;
+      transition: opacity 0.3s var(--ease-out), transform 0.4s var(--ease-out), visibility 0s linear 0.4s;
+    }
+    .mobile-menu.is-open { visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
+    .mobile-menu.is-open .mobile-link { animation: rise 0.45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+
+    /* ============================================================
+       HALAMAN
+       ============================================================ */
+    .pg {
+      position: relative; z-index: 10; flex: 1 0 auto; width: 100%; max-width: 80rem; margin: 0 auto;
+      padding: 4.7rem 1rem 2.5rem; display: flex; flex-direction: column; gap: 0.9rem;
+    }
+    @media (min-width: 640px) { .pg { padding-inline: 1.5rem; } }
+    @media (min-width: 768px) { .pg { padding: 7.5rem 3rem 4rem; gap: 1.5rem; } }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.55);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(30, 41, 59, 0.95);
+      border-radius: 1rem;
+    }
+
+    /* Header */
+    .page-head { position: relative; display: flex; flex-direction: column; gap: 0.9rem; padding-bottom: 1rem; border-bottom: 1px solid #1e293b; animation: hero-enter 0.7s var(--ease-out) both; }
+    @media (min-width: 768px) { .page-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 1.25rem; padding-bottom: 1.75rem; } }
+    .page-head::after {
+      content: ""; position: absolute; bottom: -1px; left: 0; width: min(42%, 340px); height: 1px;
       background: linear-gradient(90deg, transparent, rgb(var(--neon-cyan)), rgb(var(--neon-violet)), transparent);
-      background-size: 200% 100%;
-      animation: title-spectrum 6s ease-in-out infinite;
-      box-shadow: 0 0 14px rgba(var(--neon-cyan), 0.5);
+      background-size: 200% 100%; animation: title-spectrum 6s ease-in-out infinite; box-shadow: 0 0 14px rgba(var(--neon-cyan), 0.5);
     }
-    main > header h1 {
-      background: linear-gradient(100deg, #fff 8%, #a5f3fc 38%, #c4b5fd 68%, #fff 92%);
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: title-spectrum 9s ease-in-out infinite;
+    .eyebrow { margin: 0 0 0.35rem; color: #60a5fa; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+    @media (min-width: 768px) { .eyebrow { font-size: 0.8125rem; margin-bottom: 0.5rem; } }
+    .page-head h1 {
+      margin: 0; font-size: 1.75rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;
+      background: linear-gradient(100deg, #fff 8%, #a5f3fc 38%, #c4b5fd 68%, #fff 92%); background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent; animation: title-spectrum 9s ease-in-out infinite;
     }
+    @media (min-width: 768px) { .page-head h1 { font-size: 2.35rem; } }
+    .page-head .sub { margin: 0.4rem 0 0; color: #94a3b8; font-size: 0.8125rem; line-height: 1.5; }
+    @media (min-width: 768px) { .page-head .sub { font-size: 1rem; } }
 
-    #today-views-count {
-      display: inline-block;
-      color: #a5f3fc;
-      text-shadow: 0 0 12px rgba(var(--neon-cyan), 0.75);
-      animation: signal-pulse 3s ease-in-out infinite;
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .tool-chip, .tool-btn {
+      display: inline-flex; align-items: center; gap: 0.45rem; height: 2.4rem; padding: 0 0.8rem; border-radius: 0.8rem;
+      font-size: 0.75rem; font-weight: 500; border: 1px solid #1e293b; background: rgba(15, 23, 42, 0.85); color: #94a3b8;
+    }
+    .tool-chip svg, .tool-btn svg { width: 1rem; height: 1rem; flex: 0 0 auto; }
+    .tool-btn { cursor: pointer; border-color: #334155; color: #cbd5e1; transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.3s var(--ease-spring); }
+    .tool-btn:hover { background: #1e293b; }
+    .tool-btn:active { transform: scale(0.92); }
+    .tool-btn.accent { color: #60a5fa; background: rgba(37, 99, 235, 0.18); border-color: rgba(59, 130, 246, 0.35); }
+    .tool-btn.accent:hover { background: rgba(37, 99, 235, 0.35); }
+    .tool-btn.danger { color: #f87171; background: rgba(220, 38, 38, 0.18); border-color: rgba(239, 68, 68, 0.35); }
+    .tool-btn.danger:hover { background: rgba(220, 38, 38, 0.35); }
+    #today-views-count { display: inline-block; color: #a5f3fc; font-weight: 700; text-shadow: 0 0 12px rgba(var(--neon-cyan), 0.75); font-variant-numeric: tabular-nums; }
+    .tool-chip svg { color: #60a5fa; }
+    .pulse-ring { animation: signal-pulse 3s ease-in-out infinite; }
+
+    /* Disclaimer ringkas */
+    .note-box {
+      display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.7rem 0.85rem; border-radius: 0.9rem;
+      border: 1px solid rgba(245, 158, 11, 0.25); background: rgba(245, 158, 11, 0.07);
+    }
+    .note-box svg { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; color: #fcd34d; }
+    .note-box p { margin: 0; font-size: 0.75rem; line-height: 1.55; color: #cbd5e1; }
+    .note-box strong { color: #fde68a; }
+    @media (min-width: 768px) { .note-box { padding: 1rem 1.25rem; gap: 0.75rem; } .note-box svg { width: 1.25rem; height: 1.25rem; } .note-box p { font-size: 0.875rem; line-height: 1.6; } }
+
+    /* ============================================================
+       KALENDER 7 HARI
+       ============================================================ */
+    .cal-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.1rem; }
+    .cal-head h2 { margin: 0; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #94a3b8; }
+    .cal-head span { font-size: 0.6875rem; color: #64748b; }
+    @media (min-width: 768px) { .cal-head span { display: none; } }
+    .weekly {
+      display: flex; gap: 0.55rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+      margin-inline: -1rem; padding: 0.55rem 1rem 0.8rem;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1rem, #000 calc(100% - 1rem), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 1rem, #000 calc(100% - 1rem), transparent 100%);
+    }
+    .weekly::-webkit-scrollbar { display: none; }
+    @media (min-width: 640px) { .weekly { margin-inline: -1.5rem; padding-inline: 1.5rem; } }
+    @media (min-width: 768px) {
+      .weekly { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.9rem; overflow: visible; margin: 0; padding: 0.4rem 0 0.8rem; -webkit-mask-image: none; mask-image: none; }
     }
 
     .prediction-day-card {
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      animation: card-enter 600ms cubic-bezier(.2,.75,.25,1) both;
-      transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+      position: relative; isolation: isolate; flex: 0 0 4.5rem; scroll-snap-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.7rem 0.3rem 0.65rem;
+      border-radius: 1.1rem; cursor: pointer; background: rgba(15, 23, 42, 0.8); border: 1px solid #1e293b;
+      animation: card-enter 0.6s var(--ease-out) both;
+      transition: transform 0.35s var(--ease-spring), border-color 0.3s, box-shadow 0.35s, background-color 0.3s;
     }
-    /* Ganti blok .prediction-day-card::before lama dengan ini */
-.prediction-day-card::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: conic-gradient(from var(--angle), transparent 0 68%, rgba(var(--neon-cyan), 0.8) 78%, rgba(var(--neon-violet), 0.65) 88%, transparent 100%);
-  opacity: 0;
-  transition: opacity 220ms ease;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: destination-out;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  animation: spin-border 5s linear infinite;
-}
+    @media (min-width: 768px) { .prediction-day-card { flex: none; padding: 1rem 0.5rem 0.9rem; gap: 0.25rem; border-radius: 1.25rem; } }
+    .prediction-day-card::before {
+      content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: inherit; padding: 1px;
+      background: conic-gradient(from var(--angle), transparent 0 68%, rgba(var(--neon-cyan), 0.8) 78%, rgba(var(--neon-violet), 0.65) 88%, transparent 100%);
+      opacity: 0; transition: opacity 0.3s;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: destination-out;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude;
+    }
+    .prediction-day-card:active { transform: scale(0.93); }
+    .prediction-day-card:focus-visible { outline: 2px solid rgb(var(--neon-cyan)); outline-offset: 3px; }
+    .prediction-day-card.is-active {
+      background: linear-gradient(160deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.16)); border-color: rgba(var(--neon-cyan), 0.55);
+      box-shadow: 0 10px 26px -8px rgba(var(--neon-cyan), 0.35); transform: translateY(-2px);
+    }
+    .prediction-day-card.is-active::before { opacity: 1; animation: spin-border 5s linear infinite; }
+    @media (hover: hover) {
+      .prediction-day-card:hover { transform: translateY(-4px); border-color: rgba(var(--neon-cyan), 0.5); background: rgba(30, 41, 59, 0.9); box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55); }
+      .prediction-day-card:hover::before { opacity: 1; animation: spin-border 5s linear infinite; }
+    }
+    .dc-name { font-size: 0.6875rem; font-weight: 600; color: #94a3b8; letter-spacing: 0.02em; }
+    .prediction-day-card.is-today .dc-name { color: #67e8f9; }
+    .dc-num { font-size: 1.5rem; font-weight: 700; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+    .dc-mon { font-size: 0.6875rem; color: #64748b; margin-bottom: 0.3rem; }
+    @media (min-width: 768px) { .dc-name { font-size: 0.75rem; } .dc-num { font-size: 1.75rem; } .dc-mon { font-size: 0.75rem; margin-bottom: 0.5rem; } }
+    .lamps { display: flex; gap: 0.25rem; padding: 0.3rem 0.4rem; border-radius: 999px; background: #020617; border: 1px solid #1e293b; }
+    .lamp { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #1e293b; transition: background-color 0.4s, box-shadow 0.4s; }
+    .lamp-red.on { background: #ef4444; box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.6); }
+    .lamp-yellow.on { background: #facc15; box-shadow: 0 0 10px 2px rgba(234, 179, 8, 0.6); }
+    .lamp-green.on { background: #22c55e; box-shadow: 0 0 10px 2px rgba(34, 197, 94, 0.6); }
 
-/* Tambahkan keyframes baru ini */
-@keyframes spin-border {
-  to {
-    --angle: 360deg;
-  }
-}
-    .prediction-day-card::after {
-      content: "";
-      position: absolute;
-      top: -80%;
-      left: -65%;
-      width: 42%;
-      height: 260%;
-      transform: rotate(25deg);
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
-      transition: left 550ms ease;
-      pointer-events: none;
-    }
-    .prediction-day-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(var(--neon-cyan), 0.55);
-      box-shadow: 0 12px 35px rgba(2, 6, 23, 0.55), 0 0 20px rgba(var(--neon-cyan), 0.1);
-    }
-    .prediction-day-card:hover::before,
-    .prediction-day-card:focus-visible::before { opacity: 1; }
-    .prediction-day-card:hover::after { left: 125%; }
-    .prediction-day-card:focus-visible {
-      outline: 2px solid rgb(var(--neon-cyan));
-      outline-offset: 3px;
-    }
-
+    /* ============================================================
+       DETAIL HARI
+       ============================================================ */
     #day-detail-container {
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden; display: grid; gap: 1rem; padding: 1.1rem;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "head light" "prob prob" "info info";
+      border-radius: 1.25rem; background: rgba(15, 23, 42, 0.45); border: 1px solid #1e293b;
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
       box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2), 0 0 35px rgba(var(--neon-violet), 0.06);
     }
-    @media (min-width: 1024px) {
-      #day-detail-container {
-        grid-template-columns: minmax(150px, 0.62fr) minmax(290px, 0.92fr) minmax(0, 1.5fr);
-        column-gap: clamp(2.5rem, 4vw, 4rem);
-        padding: clamp(2rem, 3vw, 3rem);
-      }
-    }
+    #day-detail-container.fade-in { animation: detail-in 0.45s var(--ease-out); }
     #day-detail-container::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 10%;
-      right: 10%;
-      height: 1px;
+      content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
       background: linear-gradient(90deg, transparent, rgba(var(--neon-violet), 0.75), rgba(var(--neon-cyan), 0.75), transparent);
       box-shadow: 0 0 16px rgba(var(--neon-violet), 0.45);
     }
+    .dd-head { grid-area: head; min-width: 0; align-self: center; }
+    .dd-light { grid-area: light; align-self: center; }
+    .dd-info { grid-area: info; min-width: 0; }
+    #day-detail-container > .probability-panel { grid-area: prob; }
+    @media (min-width: 768px) {
+      #day-detail-container {
+        grid-template-columns: minmax(150px, 0.7fr) minmax(260px, 1.3fr); gap: 1.5rem 2.5rem; padding: 2rem;
+        grid-template-areas: "head head" "light info" "prob info";
+      }
+    }
+    @media (min-width: 1024px) {
+      #day-detail-container {
+        grid-template-columns: minmax(150px, 0.62fr) minmax(290px, 0.92fr) minmax(0, 1.5fr); column-gap: clamp(2.5rem, 4vw, 4rem);
+        padding: clamp(2rem, 3vw, 3rem); grid-template-areas: "head head head" "light prob info";
+      }
+    }
+    .dd-head { padding-bottom: 0.1rem; }
+    #detail-date { margin: 0 0 0.25rem; font-size: 1.3rem; font-weight: 700; line-height: 1.2; color: #fff; }
+    #detail-status-text { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: #94a3b8; }
+    @media (min-width: 768px) {
+      .dd-head { padding-bottom: 1.1rem; border-bottom: 1px solid #1e293b; }
+      #detail-date { font-size: 1.9rem; margin-bottom: 0.5rem; }
+      #detail-status-text { font-size: 1.1rem; }
+    }
+
+    /* Lampu lalu lintas */
+    .signal-light {
+      display: flex; flex-direction: row; gap: 0.45rem; padding: 0.45rem 0.6rem; border-radius: 999px;
+      background: #020617; border: 3px solid #1e293b; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    @media (min-width: 768px) { .signal-light { flex-direction: column; gap: 1rem; padding: 1rem; border-width: 4px; justify-self: center; } }
+    .bulb { width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid; transition: background-color 0.4s, box-shadow 0.4s, border-color 0.4s; }
+    @media (min-width: 768px) { .bulb { width: 4rem; height: 4rem; } }
+    .bulb-red { background: rgba(69, 10, 10, 0.4); border-color: rgba(127, 29, 29, 0.5); }
+    .bulb-yellow { background: rgba(66, 32, 6, 0.4); border-color: rgba(133, 77, 14, 0.5); }
+    .bulb-green { background: rgba(5, 46, 22, 0.4); border-color: rgba(20, 83, 45, 0.5); }
+    .bulb.is-on { border-color: transparent; animation: lampBlink 1s ease-in-out infinite; }
+    .bulb-red.is-on { background: #ef4444; box-shadow: 0 0 20px 4px rgba(239, 68, 68, 0.6); }
+    .bulb-yellow.is-on { background: #facc15; box-shadow: 0 0 20px 4px rgba(234, 179, 8, 0.6); }
+    .bulb-green.is-on { background: #22c55e; box-shadow: 0 0 20px 4px rgba(34, 197, 94, 0.6); }
+
+    /* Panel probabilitas */
     .probability-panel {
-      position: relative;
-      isolation: isolate;
-      width: 100%;
-      max-width: 380px;
-      min-width: 0;
-      align-self: center;
-      justify-self: center;
-      padding: clamp(1.4rem, 2vw, 1.9rem);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 24px;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(22, 163, 74, 0.1), transparent 50%),
-        linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(7, 10, 15, 0.94));
+      position: relative; isolation: isolate; width: 100%; min-width: 0; align-self: center; justify-self: center;
+      padding: 1.1rem; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 1.25rem; overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, rgba(22, 163, 74, 0.1), transparent 50%), linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(7, 10, 15, 0.94));
       box-shadow: 0 18px 40px rgba(2, 6, 23, 0.34), inset 0 0 0 1px rgba(148, 163, 184, 0.08);
       animation: rgb-glow-cycle 7s linear infinite;
     }
+    @media (min-width: 768px) { .probability-panel { max-width: 380px; padding: clamp(1.4rem, 2vw, 1.9rem); border-radius: 24px; } }
     .probability-panel::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      width: 160%;
-      aspect-ratio: 1;
-      left: -30%;
-      top: -75%;
-      border-radius: 50%;
+      content: ""; position: absolute; z-index: -1; width: 160%; aspect-ratio: 1; left: -30%; top: -75%; border-radius: 50%;
       background: conic-gradient(from 0deg, transparent 0 70%, rgba(var(--neon-cyan), 0.2), rgba(var(--neon-violet), 0.28), rgba(var(--neon-pink), 0.2), transparent);
-      animation: probability-orbit 12s linear infinite;
-      pointer-events: none;
+      animation: probability-orbit 12s linear infinite; pointer-events: none;
     }
     .probability-panel::after {
-      content: "";
-      position: absolute;
-      z-index: 2;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 28%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.09), transparent);
-      animation: probability-scan 5s ease-in-out infinite;
-      pointer-events: none;
+      content: ""; position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: 28%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+      animation: probability-scan 5s ease-in-out infinite; pointer-events: none;
     }
-    .probability-title,
-    .probability-row,
-    .probability-track,
-    .probability-bias {
-      position: relative;
-      z-index: 1;
-    }
+    .probability-title, .probability-row, .probability-track, .probability-bias { position: relative; z-index: 1; }
     .probability-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-      color: #e2e8f0;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; color: #e2e8f0;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
     }
-    .probability-title span:last-child {
-      color: #67e8f9;
-      text-shadow: 0 0 12px rgba(var(--neon-cyan), 0.65);
-      animation: signal-pulse 2.6s ease-in-out infinite;
+    .probability-title span:last-child { color: #67e8f9; text-shadow: 0 0 12px rgba(var(--neon-cyan), 0.65); }
+    .probability-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; font-size: 12px; }
+    .probability-row strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; animation: probability-pulse 3.4s ease-in-out infinite; }
+    .probability-track { height: 12px; margin-bottom: 0.75rem; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 999px; overflow: hidden; background: rgba(2, 6, 23, 0.9); }
+    .probability-fill { width: 0; height: 100%; border-radius: inherit; transition: width 0.9s var(--ease-out); background-size: 200% 100%; animation: title-spectrum 3s linear infinite; }
+    .probability-fill-green { background-image: linear-gradient(90deg, #047857, #22c55e, #a3e635, #22c55e); box-shadow: 0 0 16px rgba(34, 197, 94, 0.55); }
+    .probability-fill-red { background-image: linear-gradient(90deg, #b91c1c, #ef4444, #fb7185, #ef4444); box-shadow: 0 0 16px rgba(239, 68, 68, 0.5); }
+    .probability-bias { padding-top: 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.18); color: #94a3b8; font-size: 10px; letter-spacing: 0.12em; text-align: center; text-transform: uppercase; }
+    .probability-bias strong { margin-left: 5px; color: #e2e8f0; font-size: 0.8125rem; }
+
+    /* Info & faktor */
+    .sec-label { margin: 0 0 0.5rem; font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: #64748b; }
+    .reason-badge { padding: 0.3rem 0.7rem; border-radius: 0.5rem; font-size: 0.75rem; color: #cbd5e1; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(51, 65, 85, 0.5); animation: rise 0.4s var(--ease-out) backwards; }
+    .reason-note { width: 100%; padding: 0.7rem 0.9rem; border-radius: 0.75rem; font-size: 0.875rem; line-height: 1.6; color: #cbd5e1; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(51, 65, 85, 0.5); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    /* Editor admin */
+    #admin-editor-view { position: relative; margin-top: 1rem; padding: 1rem; border-radius: 1rem; background: rgba(2, 6, 23, 0.6); border: 1px solid rgba(30, 58, 138, 0.55); }
+    @media (min-width: 768px) { #admin-editor-view { padding: 1.5rem; margin-top: 1.5rem; } }
+    .admin-tag { display: inline-block; margin-bottom: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 0.4rem; background: #2563eb; color: #fff; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .admin-title { margin: 0 0 0.9rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: #fff; font-size: 0.95rem; }
+    .admin-title svg { width: 1.1rem; height: 1.1rem; color: #60a5fa; }
+    .a-label { display: block; margin-bottom: 0.4rem; font-size: 0.75rem; color: #94a3b8; }
+    .a-input {
+      width: 100%; padding: 0.7rem 0.8rem; border-radius: 0.75rem; border: 1px solid #334155; background: rgba(15, 23, 42, 0.9);
+      color: #fff; font-family: inherit; font-size: 16px; outline: none; transition: border-color 0.25s, box-shadow 0.25s;
     }
-    .probability-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
-      font-size: 12px;
+    @media (min-width: 768px) { .a-input { font-size: 0.9rem; } }
+    .a-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22); }
+    .color-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+    .color-pick button {
+      display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.65rem 0.4rem; border-radius: 0.8rem;
+      border: 1px solid #334155; color: #94a3b8; font-size: 0.75rem; background: transparent; cursor: pointer;
+      transition: border-color 0.25s, background-color 0.25s, transform 0.3s var(--ease-spring), color 0.25s;
     }
-    .probability-row strong {
-      font-size: 20px;
-      animation: probability-pulse 3.4s ease-in-out infinite;
+    .color-pick button i { display: block; width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+    .color-pick button:active { transform: scale(0.92); }
+    .color-pick button.is-selected { background: #1e293b; border-color: #94a3b8; color: #fff; }
+    .reason-grid { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .reason-chip {
+      position: relative; display: inline-flex; align-items: center; padding: 0.4rem 0.75rem; border-radius: 999px; cursor: pointer;
+      font-size: 0.75rem; color: #94a3b8; background: rgba(30, 41, 59, 0.7); border: 1px solid #334155;
+      transition: color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.3s var(--ease-spring);
     }
-    .probability-track {
-      height: 12px;
-      margin-bottom: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 999px;
-      overflow: hidden;
-      background: rgba(2, 6, 23, 0.9);
+    .reason-chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .reason-chip:active { transform: scale(0.93); }
+    .reason-chip:has(input:checked) { color: #93c5fd; background: rgba(59, 130, 246, 0.16); border-color: rgba(96, 165, 250, 0.5); }
+    .reason-chip:has(input:focus-visible) { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .btn-save {
+      width: 100%; padding: 0.85rem; border: 0; border-radius: 0.85rem; background: linear-gradient(to right, #2563eb, #4f46e5); color: #fff;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer; box-shadow: 0 8px 20px -8px rgba(59, 130, 246, 0.6);
+      transition: transform 0.3s var(--ease-spring), filter 0.3s;
     }
-    .probability-fill {
-      width: 0;
-      height: 100%;
-      border-radius: inherit;
-      transition: width 850ms cubic-bezier(.2,.8,.2,1);
-      background-size: 200% 100%;
-      animation: title-spectrum 3s linear infinite;
+    .btn-save:active { transform: scale(0.97); }
+    @media (hover: hover) { .btn-save:hover { filter: brightness(1.12); } }
+
+    /* Empty state */
+    #empty-state { animation: hero-enter 0.8s 0.18s both; }
+
+    /* ============================================================
+       ALUR ANALISIS
+       ============================================================ */
+    .flow summary, .fgroup summary { list-style: none; cursor: pointer; }
+    .flow summary::-webkit-details-marker, .fgroup summary::-webkit-details-marker { display: none; }
+    .flow summary { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0.9rem; transition: background-color 0.2s; }
+    .flow summary:hover { background: rgba(30, 41, 59, 0.3); }
+    @media (min-width: 768px) { .flow summary { padding: 1.25rem 1.5rem; } }
+    .flow .f-icon { display: grid; place-items: center; flex: 0 0 auto; width: 2.4rem; height: 2.4rem; border-radius: 0.8rem; border: 1px solid rgba(6, 182, 212, 0.4); background: rgba(6, 182, 212, 0.1); color: #67e8f9; }
+    .flow .f-icon svg { width: 1.15rem; height: 1.15rem; }
+    .flow .f-eyebrow { margin: 0; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #94a3b8; }
+    .flow .f-title { margin: 0; font-size: 1rem; font-weight: 700; color: #fff; }
+    @media (min-width: 768px) { .flow .f-title { font-size: 1.25rem; } }
+    .flow summary::after, .fgroup summary::after {
+      content: ''; width: 0.5rem; height: 0.5rem; margin-left: auto; border-right: 2px solid #60a5fa; border-bottom: 2px solid #60a5fa;
+      transform: rotate(45deg); transition: transform 0.3s var(--ease-out); flex: 0 0 auto;
     }
-    .probability-fill-green {
-      background-image: linear-gradient(90deg, #047857, #22c55e, #a3e635, #22c55e);
-      box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+    .flow[open] summary::after, .fgroup[open] summary::after { transform: rotate(225deg); }
+    .flow::details-content, .fgroup::details-content { block-size: 0; overflow: clip; transition: block-size 0.4s var(--ease-out), content-visibility 0.4s allow-discrete; }
+    .flow[open]::details-content, .fgroup[open]::details-content { block-size: auto; }
+    .steps {
+      display: flex; gap: 0.6rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+      margin-inline: 0; padding: 0 0.9rem 0.9rem;
     }
-    .probability-fill-red {
-      background-image: linear-gradient(90deg, #b91c1c, #ef4444, #fb7185, #ef4444);
-      box-shadow: 0 0 16px rgba(239, 68, 68, 0.5);
+    .steps::-webkit-scrollbar { display: none; }
+    .step { flex: 0 0 82%; scroll-snap-align: start; padding: 0.9rem; border-radius: 0.9rem; border: 1px solid #334155; background: rgba(2, 6, 23, 0.6); }
+    .step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+    .step-tag { display: inline-flex; align-items: center; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; border: 1px solid; }
+    .step-top svg { width: 1rem; height: 1rem; }
+    .step h3 { margin: 0 0 0.4rem; font-size: 0.95rem; font-weight: 600; color: #fff; }
+    .step p { margin: 0; font-size: 0.8125rem; line-height: 1.65; color: #94a3b8; }
+    @media (min-width: 768px) {
+      .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; overflow: visible; padding: 0 1.5rem 1.5rem; }
+      .step { flex: none; padding: 1.1rem; }
+      .step p { font-size: 0.875rem; }
     }
-    .probability-bias {
-      padding-top: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      color: #94a3b8;
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-align: center;
-      text-transform: uppercase;
-    }
-    .probability-bias strong {
-      margin-left: 5px;
-      color: #e2e8f0;
-    }
-    @media (max-width: 767px) {
-      .probability-panel {
-        width: 100%;
-        max-width: 420px;
-      }
-    }
-    @media (min-width: 768px) and (max-width: 1023px) {
-      #day-detail-container {
-        display: grid;
-        grid-template-columns: minmax(150px, 0.7fr) minmax(260px, 1.3fr);
-        gap: 2.5rem;
-        padding: 2rem;
-      }
-      .probability-panel {
-        grid-column: 1;
-        grid-row: 2;
-      }
-      #day-detail-container > div:last-child {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-      }
-    }
-    #empty-state { animation: hero-enter 800ms 180ms both; }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
     footer { position: relative; overflow: hidden; }
     footer::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 40%;
-      height: 1px;
+      content: ""; position: absolute; top: 0; left: 0; width: 40%; height: 1px;
       background: linear-gradient(90deg, transparent, rgb(var(--neon-cyan)), rgb(var(--neon-violet)), transparent);
       animation: footer-sweep 8s ease-in-out infinite;
     }
-
-    /* Custom glow for traffic lights */
-    .glow-green { box-shadow: 0 0 20px 4px rgba(34, 197, 94, 0.6); }
-    .glow-yellow { box-shadow: 0 0 20px 4px rgba(234, 179, 8, 0.6); }
-    .glow-red { box-shadow: 0 0 20px 4px rgba(239, 68, 68, 0.6); }
-
-    .bulb { transition: all 0.4s ease; }
-    @keyframes lampBlink {
-      0%, 100% { opacity: 0.55; transform: scale(0.96); filter: brightness(0.85); }
-      50% { opacity: 1; transform: scale(1.06); filter: brightness(1.35); }
-    }
-    .bulb.active-light { animation: lampBlink 1s ease-in-out infinite; }
-    
-    /* Scrollbar for horizontal calendar */
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .fade-in { animation: fadeIn 0.4s ease forwards; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .fgroup summary { display: flex; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #1e293b; color: #fff; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+    .flinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem 1rem; padding: 0.8rem 0 0.4rem; }
+    .flinks a { color: #94a3b8; font-size: 0.8125rem; transition: color 0.2s; }
+    .flinks a:hover { color: #60a5fa; }
+    @media (min-width: 768px) {
+      .fgroup summary { pointer-events: none; cursor: default; border-bottom: 0; padding: 0 0 0.25rem; }
+      .fgroup summary::after { display: none; }
+      .fgroup::details-content { content-visibility: visible; block-size: auto; }
+      .flinks { grid-template-columns: 1fr; gap: 0.75rem; padding-top: 0.5rem; }
+      .flinks a { font-size: 0.875rem; }
     }
 
-    .watermark {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      grid-auto-rows: 130px;
-      overflow: hidden;
-      pointer-events: none;
-      user-select: none;
+    /* ============================================================
+       TOAST & MODAL
+       ============================================================ */
+    #toast-container {
+      position: fixed; top: calc(4.4rem + env(safe-area-inset-top)); left: 1rem; right: 1rem; z-index: 100;
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem; pointer-events: none;
     }
-    .watermark span {
-      display: grid;
-      place-items: center;
-      color: rgba(255, 255, 255, 0.16);
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      white-space: nowrap;
-      transform: rotate(-25deg);
+    @media (min-width: 768px) { #toast-container { top: 1.25rem; left: auto; right: 1.25rem; align-items: flex-end; } }
+    .toast {
+      max-width: 100%; padding: 0.7rem 1rem; border-radius: 0.9rem; font-size: 0.8125rem; font-weight: 500; color: #fff;
+      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.6); opacity: 0; transform: translateY(-12px) scale(0.96);
+      transition: opacity 0.3s var(--ease-out), transform 0.4s var(--ease-spring);
     }
+    .toast.show { opacity: 1; transform: none; }
+    .toast-info { background: #2563eb; }
+    .toast-success { background: #16a34a; }
+    .toast-error { background: #dc2626; }
+
+    .modal {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+      padding: 0; background: rgba(2, 6, 23, 0.8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      transition: opacity 0.3s;
+    }
+    .modal.opacity-0 { opacity: 0; }
+    .sheet {
+      width: 100%; max-height: 92dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem;
+      padding: 1.1rem 1.1rem calc(1.4rem + env(safe-area-inset-bottom)); background: #0f172a; border: 1px solid #334155; border-bottom: 0;
+      border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s var(--ease-out); transform: none;
+    }
+    .sheet.scale-95 { transform: translateY(100%); }
+    .sheet::before { content: ''; display: block; width: 2.5rem; height: 4px; margin: -0.3rem auto 0; border-radius: 4px; background: #334155; }
+    @media (min-width: 640px) {
+      .modal { align-items: center; padding: 1rem; }
+      .sheet { max-width: 28rem; border-bottom: 1px solid #334155; border-radius: 1.25rem; padding: 1.5rem; }
+      .sheet.scale-95 { transform: scale(0.95) translateY(8px); }
+      .sheet::before { display: none; }
+      #login-modal .sheet { max-width: 20rem; }
+    }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.75rem; border-bottom: 1px solid #334155; }
+    .sheet-head h3 { margin: 0; font-size: 1.05rem; font-weight: 700; color: #fff; }
+    .sheet-close { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 0.7rem; border: 0; background: transparent; color: #94a3b8; font-size: 1.6rem; line-height: 1; cursor: pointer; transition: color 0.2s, background-color 0.2s, transform 0.3s var(--ease-spring); }
+    .sheet-close:hover { color: #fff; background: #1e293b; }
+    .sheet-close:active { transform: scale(0.88); }
+    .sheet-actions { display: flex; justify-content: flex-end; }
+    .sheet-actions button { width: 100%; padding: 0.8rem 1.25rem; border: 0; border-radius: 0.85rem; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; transition: background-color 0.25s, transform 0.3s var(--ease-spring); }
+    .sheet-actions button:hover { background: #3b82f6; }
+    .sheet-actions button:active { transform: scale(0.96); }
+    @media (min-width: 640px) { .sheet-actions button { width: auto; } }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-300 font-sans selection:bg-blue-500/30 overflow-x-hidden antialiased">
+<body class="bg-slate-950 text-slate-300 font-sans selection:bg-blue-500/30 overflow-x-hidden antialiased min-h-screen flex flex-col">
 
   <!-- BACKGROUND ORBS -->
   <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-    <div class="orb-blue absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-900/20 blur-[120px] mix-blend-screen"></div>
-    <div class="orb-purple absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/20 blur-[120px] mix-blend-screen"></div>
-    <div class="orb-forest absolute top-[28%] left-[16%] w-[42%] h-[38%] rounded-full bg-green-950/35 blur-[130px] mix-blend-screen"></div>
-    <div class="orb-ash absolute top-[38%] right-[8%] w-[38%] h-[34%] rounded-full bg-slate-500/20 blur-[145px] mix-blend-screen"></div>
-    <div class="orb-earth absolute bottom-[4%] left-[38%] w-[40%] h-[36%] rounded-full bg-amber-950/30 blur-[140px] mix-blend-screen"></div>
+    <div class="orb orb-blue top-[-20%] left-[-10%] w-[60%] h-[50%] md:w-[50%] bg-blue-900/20 blur-[70px] md:blur-[120px]"></div>
+    <div class="orb orb-purple bottom-[-20%] right-[-10%] w-[60%] h-[50%] md:w-[50%] bg-purple-900/20 blur-[70px] md:blur-[120px]"></div>
+    <div class="orb orb-forest top-[28%] left-[16%] w-[50%] h-[34%] md:w-[42%] md:h-[38%] bg-green-950/35 blur-[80px] md:blur-[130px]"></div>
+    <div class="orb orb-ash top-[38%] right-[8%] w-[46%] h-[30%] md:w-[38%] md:h-[34%] bg-slate-500/20 blur-[90px] md:blur-[145px]"></div>
+    <div class="orb orb-earth bottom-[4%] left-[38%] w-[48%] h-[32%] md:w-[40%] md:h-[36%] bg-amber-950/30 blur-[90px] md:blur-[140px]"></div>
   </div>
   <div class="market-grid" aria-hidden="true"></div>
   <div class="meteor-shower" aria-hidden="true">
@@ -553,142 +572,94 @@
     <span class="meteor" style="--meteor-top: 88%; --meteor-left: 58%; --meteor-length: 120px; --meteor-duration: 12s; --meteor-delay: -5s"></span>
   </div>
 
-  <div class="watermark" aria-hidden="true">
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-    <span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span><span>astrotess.my.id</span>
-  </div>
+  <div class="watermark" aria-hidden="true"></div>
 
-  <nav id="navbar" class="fixed w-full z-40 transition-all duration-300 bg-transparent py-6">
-    <div class="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
+  <nav id="navbar" class="fixed w-full z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex justify-between items-center">
       <a href="index.html" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
-        <i data-lucide="activity" class="text-blue-400 w-8 h-8"></i>
-        <span class="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 tracking-wide">AKADEMI TROPHAGE</span>
+        <i data-lucide="activity" class="text-blue-400 w-6 h-6 md:w-8 md:h-8"></i>
+        <span class="text-base md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 tracking-wide">AKADEMI TROPHAGE</span>
       </a>
       <div class="hidden md:flex items-center gap-5">
         <div class="flex gap-4">
-          <a href="index.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
-          <a href="monitor.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
-          <a href="predik.html" class="text-sm font-medium text-blue-400 transition-colors">Prediksi Pasar</a>
-          <a href="bilik_baca.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
-          <a href="bot-monitor.html" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bot Monitor</a>
+          <a href="index.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
+          <a href="monitor.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
+          <a href="predik.html" aria-current="page" class="nav-link text-sm font-medium text-blue-400 transition-colors">Prediksi Pasar</a>
+          <a href="bilik_baca.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
+          <a href="bot-monitor.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bot Monitor</a>
         </div>
       </div>
-      <button id="mobile-menu-btn" class="md:hidden text-slate-300 focus:outline-none">
-        <i data-lucide="menu" id="menu-icon" class="w-6 h-6 block"></i>
-        <i data-lucide="x" id="close-icon" class="w-6 h-6 hidden"></i>
+      <button id="mobile-menu-btn" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden grid h-10 w-10 place-items-center rounded-xl border border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white focus:outline-none transition-colors active:scale-90">
+        <i data-lucide="menu" id="menu-icon" class="w-5 h-5 block"></i>
+        <i data-lucide="x" id="close-icon" class="w-5 h-5 hidden"></i>
       </button>
     </div>
-    
-    <div id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-slate-900 border-b border-slate-800 py-4 px-6 flex-col gap-4 shadow-xl">
-      <a href="index.html" class="text-base font-medium text-slate-300 py-2">Beranda</a>
-      <a href="monitor.html" class="text-base font-medium text-slate-300 py-2">Live Trade</a>
-      <a href="predik.html" class="text-base font-medium text-blue-400 py-2">Prediksi Pasar</a>
+
+    <div id="mobile-menu" class="mobile-menu md:hidden">
+      <div class="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-2xl backdrop-blur-xl">
+        <a href="index.html" style="--i:0" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
+        <a href="monitor.html" style="--i:1" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
+        <a href="predik.html" aria-current="page" style="--i:2" class="mobile-link rounded-xl bg-blue-600/15 border border-blue-500/30 px-3 py-2.5 text-sm font-medium text-blue-400">Prediksi Pasar</a>
+        <a href="bilik_baca.html" style="--i:3" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
+        <a href="bot-monitor.html" style="--i:4" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bot Monitor</a>
+        <a href="portal.html" style="--i:5" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Portal</a>
+      </div>
     </div>
   </nav>
 
-  <main class="relative z-10 max-w-7xl mx-auto px-6 md:px-12 pt-32 pb-16 min-h-screen flex flex-col">
-    
+  <main class="pg">
+
     <!-- HEADER & KONTROL ADMIN -->
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-5 border-b border-slate-800 pb-8 mb-8">
+    <header class="page-head">
       <div>
-        <p class="text-blue-400 text-sm font-semibold uppercase tracking-widest mb-2">Proyeksi 7 Hari</p>
-        <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">IHSG Traffic Light</h1>
-        <p class="text-slate-400 text-sm md:text-base">Pilih tanggal di bawah untuk melihat kecenderungan arah pasar.</p>
+        <p class="eyebrow">Proyeksi 7 Hari</p>
+        <h1>IHSG Traffic Light</h1>
+        <p class="sub">Pilih tanggal di bawah untuk melihat kecenderungan arah pasar.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-2.5 rounded-lg text-xs text-slate-400 shadow-sm">
-          <i data-lucide="eye" class="w-4 h-4 text-blue-400"></i>
-          <span>Penonton Hari Ini: <strong id="today-views-count" class="text-white font-bold">...</strong></span>
+      <div class="tools">
+        <div class="tool-chip">
+          <i data-lucide="eye"></i>
+          <span>Penonton<span class="hidden sm:inline"> Hari Ini</span>: <strong id="today-views-count">...</strong></span>
         </div>
-        <button onclick="openSettingsModal()" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 px-4 py-2.5 rounded-lg flex items-center gap-2 border border-slate-700 transition-colors">
-          <i data-lucide="settings" class="w-4 h-4"></i> Setup Worker
+        <button onclick="openSettingsModal()" class="tool-btn" aria-label="Setup Worker">
+          <i data-lucide="settings"></i><span>Setup<span class="hidden sm:inline"> Worker</span></span>
         </button>
-        <button id="btn-login-admin" onclick="openLoginModal()" class="text-xs bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 border border-blue-500/30 px-4 py-2.5 rounded-lg flex items-center gap-2 transition-colors">
-          <i data-lucide="lock" class="w-4 h-4"></i> Admin
+        <button id="btn-login-admin" onclick="openLoginModal()" class="tool-btn accent">
+          <i data-lucide="lock"></i><span>Admin</span>
         </button>
-        <button id="btn-logout-admin" onclick="logoutAdmin()" class="hidden text-xs bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-500/30 px-4 py-2.5 rounded-lg items-center gap-2 transition-colors">
-          <i data-lucide="unlock" class="w-4 h-4"></i> Logout
+        <button id="btn-logout-admin" onclick="logoutAdmin()" class="hidden tool-btn danger">
+          <i data-lucide="unlock"></i><span>Logout</span>
         </button>
       </div>
     </header>
 
-    <section class="mb-10 rounded-2xl border border-slate-800 bg-slate-900/50 p-5 md:p-6 shadow-[0_20px_50px_rgba(2,6,23,0.4)]">
-      <div class="flex items-center gap-3 mb-5">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300">
-          <i data-lucide="route" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">Alur analisis</p>
-          <h2 class="text-xl font-bold text-white">Bagaimana sinyal terbentuk</h2>
-        </div>
-      </div>
+    <aside class="note-box" aria-label="Disclaimer prediksi">
+      <i data-lucide="triangle-alert"></i>
+      <p><strong>Disclaimer:</strong> Prediksi ini bukan kepastian dan tidak selalu terjadi 100%. Sinyal menunjukkan probabilitas atau kecenderungan berdasarkan analisis yang tersedia; kondisi pasar dapat berubah dan hasil aktual bisa berbeda.</p>
+    </aside>
 
-      <div class="grid gap-4 md:grid-cols-3">
-        <div class="rounded-xl border border-slate-700 bg-slate-950/60 p-4">
-          <div class="mb-3 flex items-center justify-between">
-            <span class="inline-flex items-center rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">Tahap 1</span>
-            <i data-lucide="moon-star" class="w-4 h-4 text-violet-300"></i>
-          </div>
-          <h3 class="text-base font-semibold text-white mb-2">Astrologi murni</h3>
-          <p class="text-sm leading-6 text-slate-400">Pada awal siklus, analisis dibangun dari pola astrologi, momentum pasar, dan gejala temporal secara dominan. Fokus utamanya adalah membaca arah energi dan kemungkinan kecenderungan umum.</p>
-        </div>
-
-        <div class="rounded-xl border border-slate-700 bg-slate-950/60 p-4">
-          <div class="mb-3 flex items-center justify-between">
-            <span class="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Tahap 2</span>
-            <i data-lucide="timer-reset" class="w-4 h-4 text-amber-300"></i>
-          </div>
-          <h3 class="text-base font-semibold text-white mb-2">Pendekatan mendekati momen</h3>
-          <p class="text-sm leading-6 text-slate-400">Saat hari makin dekat, evaluasi dilakukan ulang dengan memperhatikan perkembangan real-time. Ada penyesuaian terhadap probabilitas karena konteks pasar mulai lebih jelas dan lebih dekat dengan titik keputusan.</p>
-        </div>
-
-        <div class="rounded-xl border border-slate-700 bg-slate-950/60 p-4">
-          <div class="mb-3 flex items-center justify-between">
-            <span class="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">Tahap 3</span>
-            <i data-lucide="chart-no-axes-combined" class="w-4 h-4 text-emerald-300"></i>
-          </div>
-          <h3 class="text-base font-semibold text-white mb-2">Astrologi + price</h3>
-          <p class="text-sm leading-6 text-slate-400">Pada fase akhir, analisis digabungkan antara astrologi dan price action. Tujuannya agar sinyal tidak hanya peka terhadap energi makro, tetapi juga relevan dengan kondisi pasar yang sedang terjadi di lapangan.</p>
-        </div>
+    <!-- KALENDER 7 HARI -->
+    <section aria-label="Pilih tanggal prediksi">
+      <div class="cal-head"><h2>Pilih tanggal</h2><span>geser untuk melihat hari lain →</span></div>
+      <div id="weekly-calendar" class="weekly">
+        <!-- Rendered via JS -->
       </div>
     </section>
 
-    <aside class="mb-8 flex items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-4 py-4 md:px-5" aria-label="Disclaimer prediksi">
-      <i data-lucide="triangle-alert" class="mt-0.5 h-5 w-5 shrink-0 text-amber-300"></i>
-      <p class="text-sm leading-6 text-slate-300">
-        <strong class="text-amber-200">Disclaimer:</strong> Prediksi ini bukan kepastian dan tidak selalu terjadi 100%. Sinyal menunjukkan probabilitas atau kecenderungan berdasarkan analisis yang tersedia; kondisi pasar dapat berubah dan hasil aktual bisa berbeda.
-      </p>
-    </aside>
+    <!-- DETAIL HARI -->
+    <div id="day-detail-container" class="hidden">
 
-    <!-- HORIZONTAL CALENDAR SCROLLER -->
-    <div class="relative w-full mb-10">
-      <div class="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-slate-950 to-transparent z-10 pointer-events-none"></div>
-      <div class="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-slate-950 to-transparent z-10 pointer-events-none"></div>
-      
-      <div id="weekly-calendar" class="flex gap-4 overflow-x-auto hide-scrollbar pb-4 snap-x snap-mandatory px-4 md:px-0">
-        <!-- Rendered via JS -->
+      <div class="dd-head">
+        <h2 id="detail-date">Tanggal</h2>
+        <p id="detail-status-text">Pilih hari untuk melihat status pasar.</p>
       </div>
-    </div>
 
-    <!-- DAY DETAIL CONTAINER -->
-    <div id="day-detail-container" class="hidden grid grid-cols-1 gap-10 md:gap-12 bg-slate-900/40 border border-slate-800 rounded-2xl p-6 md:p-10 backdrop-blur-sm flex-1 items-center">
-      
-      <!-- LEFT: VISUAL TRAFFIC LIGHT -->
-      <div class="flex flex-col items-center justify-center">
-        <div class="bg-slate-950 border-4 border-slate-800 p-4 rounded-full flex flex-col gap-4 shadow-2xl">
-          <div id="detail-light-red" class="bulb w-12 h-12 md:w-16 md:h-16 rounded-full bg-red-950/40 border border-red-900/50"></div>
-          <div id="detail-light-yellow" class="bulb w-12 h-12 md:w-16 md:h-16 rounded-full bg-yellow-950/40 border border-yellow-900/50"></div>
-          <div id="detail-light-green" class="bulb w-12 h-12 md:w-16 md:h-16 rounded-full bg-green-950/40 border border-green-900/50"></div>
+      <!-- Lampu lalu lintas -->
+      <div class="dd-light">
+        <div class="signal-light" role="img" aria-label="Lampu sinyal pasar">
+          <div id="detail-light-red" class="bulb bulb-red"></div>
+          <div id="detail-light-yellow" class="bulb bulb-yellow"></div>
+          <div id="detail-light-green" class="bulb bulb-green"></div>
         </div>
       </div>
 
@@ -717,177 +688,200 @@
         <div class="probability-bias">Arah dominan: <strong id="probability-bias">Netral</strong></div>
       </section>
 
-      <!-- RIGHT: INFORMASI & ADMIN PANEL -->
-      <div class="flex-1 flex flex-col justify-center">
-        <div class="mb-6 border-b border-slate-800 pb-4">
-          <h2 id="detail-date" class="text-2xl md:text-3xl font-bold text-white mb-2">Tanggal</h2>
-          <p id="detail-status-text" class="text-slate-400 text-lg">Pilih hari untuk melihat status pasar.</p>
-        </div>
-
+      <!-- INFORMASI & ADMIN PANEL -->
+      <div class="dd-info">
         <!-- PUBLIC VIEW -->
-        <div id="public-detail-view" class="space-y-6">
-          <div>
-            <p class="text-xs text-slate-500 uppercase tracking-widest mb-2">Faktor Teknis & Sentimen</p>
-            <div id="detail-reasons" class="flex flex-wrap gap-2">
-              <!-- Reasons Badge -->
-            </div>
+        <div id="public-detail-view">
+          <p class="sec-label">Faktor Teknis &amp; Sentimen</p>
+          <div id="detail-reasons" class="flex flex-wrap gap-2">
+            <!-- Reasons Badge -->
           </div>
         </div>
 
         <!-- ADMIN EDITOR (HIDDEN BY DEFAULT) -->
-        <div id="admin-editor-view" class="hidden mt-6 bg-slate-950/60 p-6 rounded-xl border border-blue-900/50 relative overflow-hidden">
-          <div class="absolute top-0 right-0 bg-blue-600 text-[10px] uppercase font-bold px-3 py-1 rounded-bl-lg text-white">Mode Edit Admin</div>
-          
-          <h3 class="text-white font-bold mb-4 flex items-center gap-2">
-            <i data-lucide="settings-2" class="w-5 h-5 text-blue-400"></i> Konfigurasi Sinyal
-          </h3>
-          
+        <div id="admin-editor-view" class="hidden">
+          <span class="admin-tag">Mode Edit Admin</span>
+          <h3 class="admin-title"><i data-lucide="settings-2"></i> Konfigurasi Sinyal</h3>
+
           <div class="space-y-4">
-            <!-- Lamp Selector -->
             <div>
-              <label class="block text-xs text-slate-400 mb-2">Warna Lampu Utama</label>
-              <div class="grid grid-cols-3 gap-3">
-                <button onclick="adminSelectColor('green')" id="btn-set-green" class="py-2.5 rounded-lg border border-slate-700 text-slate-400 hover:border-green-500 transition-colors flex flex-col items-center gap-1">
-                  <div class="w-3 h-3 rounded-full bg-green-500"></div> <span class="text-xs">Hijau</span>
-                </button>
-                <button onclick="adminSelectColor('yellow')" id="btn-set-yellow" class="py-2.5 rounded-lg border border-slate-700 text-slate-400 hover:border-yellow-400 transition-colors flex flex-col items-center gap-1">
-                  <div class="w-3 h-3 rounded-full bg-yellow-400"></div> <span class="text-xs">Kuning</span>
-                </button>
-                <button onclick="adminSelectColor('red')" id="btn-set-red" class="py-2.5 rounded-lg border border-slate-700 text-slate-400 hover:border-red-500 transition-colors flex flex-col items-center gap-1">
-                  <div class="w-3 h-3 rounded-full bg-red-500"></div> <span class="text-xs">Merah</span>
-                </button>
+              <span class="a-label">Warna Lampu Utama</span>
+              <div class="color-pick">
+                <button onclick="adminSelectColor('green')" id="btn-set-green"><i class="bg-green-500"></i><span>Hijau</span></button>
+                <button onclick="adminSelectColor('yellow')" id="btn-set-yellow"><i class="bg-yellow-400"></i><span>Kuning</span></button>
+                <button onclick="adminSelectColor('red')" id="btn-set-red"><i class="bg-red-500"></i><span>Merah</span></button>
               </div>
             </div>
 
-            <div class="flex gap-4">
-              <div class="w-1/2">
-                <label class="block text-xs text-slate-400 mb-1">Probabilitas Hijau (%)</label>
-                <input type="number" id="admin-prob-green" class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg p-2.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="admin-prob-green" class="a-label">Probabilitas Hijau (%)</label>
+                <input type="number" id="admin-prob-green" class="a-input" inputmode="numeric" min="0" max="100">
               </div>
-              <div class="w-1/2">
-                <label class="block text-xs text-slate-400 mb-1">Probabilitas Merah (%)</label>
-                <input type="number" id="admin-prob-red" class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg p-2.5">
+              <div>
+                <label for="admin-prob-red" class="a-label">Probabilitas Merah (%)</label>
+                <input type="number" id="admin-prob-red" class="a-input" inputmode="numeric" min="0" max="100">
               </div>
             </div>
 
             <div>
-              <label class="block text-xs text-slate-400 mb-2">Faktor Analisa</label>
-              <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs" id="admin-reasons">
-                <label class="flex items-center gap-2"><input type="checkbox" value="Support Kuat" class="admin-cb"> Support Kuat</label>
-                <label class="flex items-center gap-2"><input type="checkbox" value="Resistance Kuat" class="admin-cb"> Resistance Kuat</label>
-                <label class="flex items-center gap-2"><input type="checkbox" value="Breakout" class="admin-cb"> Breakout</label>
-                <label class="flex items-center gap-2"><input type="checkbox" value="Oversold (RSI)" class="admin-cb"> Oversold (RSI)</label>
-                <label class="flex items-center gap-2"><input type="checkbox" value="Overbought (RSI)" class="admin-cb"> Overbought</label>
-                <label class="flex items-center gap-2"><input type="checkbox" value="News Positif" class="admin-cb"> News Positif</label>
-                <label class="flex items-center gap-2"><input type="checkbox" value="News Negatif" class="admin-cb"> News Negatif</label>
-                <label class="flex items-center gap-2"><input type="checkbox" value="Rejeksi MA" class="admin-cb"> Rejeksi MA</label>
-                <label class="flex items-center gap-2"><input type="checkbox" value="Volume Spike" class="admin-cb"> Volume Spike</label>
+              <span class="a-label">Faktor Analisa</span>
+              <div class="reason-grid" id="admin-reasons">
+                <label class="reason-chip"><input type="checkbox" value="Support Kuat" class="admin-cb"><span>Support Kuat</span></label>
+                <label class="reason-chip"><input type="checkbox" value="Resistance Kuat" class="admin-cb"><span>Resistance Kuat</span></label>
+                <label class="reason-chip"><input type="checkbox" value="Breakout" class="admin-cb"><span>Breakout</span></label>
+                <label class="reason-chip"><input type="checkbox" value="Oversold (RSI)" class="admin-cb"><span>Oversold (RSI)</span></label>
+                <label class="reason-chip"><input type="checkbox" value="Overbought (RSI)" class="admin-cb"><span>Overbought</span></label>
+                <label class="reason-chip"><input type="checkbox" value="News Positif" class="admin-cb"><span>News Positif</span></label>
+                <label class="reason-chip"><input type="checkbox" value="News Negatif" class="admin-cb"><span>News Negatif</span></label>
+                <label class="reason-chip"><input type="checkbox" value="Rejeksi MA" class="admin-cb"><span>Rejeksi MA</span></label>
+                <label class="reason-chip"><input type="checkbox" value="Volume Spike" class="admin-cb"><span>Volume Spike</span></label>
               </div>
             </div>
 
             <div>
-              <label for="admin-technical-note" class="block text-xs text-slate-400 mb-2">Catatan Teknis Tambahan</label>
-              <textarea id="admin-technical-note" rows="5" placeholder="Ketik keterangan analisis secara bebas..." class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg p-3 text-sm resize-y focus:outline-none focus:border-blue-500"></textarea>
+              <label for="admin-technical-note" class="a-label">Catatan Teknis Tambahan</label>
+              <textarea id="admin-technical-note" rows="5" placeholder="Ketik keterangan analisis secara bebas..." class="a-input resize-y"></textarea>
             </div>
-            
-            <button onclick="savePredictionToDatabase()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg transition-colors mt-2">Simpan ke Database</button>
+
+            <button onclick="savePredictionToDatabase()" class="btn-save">Simpan ke Database</button>
           </div>
         </div>
-
       </div>
     </div>
-    
+
     <!-- Empty State Prompt -->
-    <div id="empty-state" class="flex-1 flex items-center justify-center text-slate-500 text-center py-20">
+    <div id="empty-state" class="hidden flex-1 flex items-center justify-center text-slate-500 text-center py-16">
       <div class="flex flex-col items-center gap-4">
         <i data-lucide="calendar-days" class="w-12 h-12 opacity-50"></i>
         <p>Silakan klik salah satu tanggal di atas<br>untuk melihat proyeksi lampu pasar.</p>
       </div>
     </div>
+
+    <!-- ALUR ANALISIS -->
+    <details class="glass flow" data-open-desktop>
+      <summary>
+        <span class="f-icon"><i data-lucide="route"></i></span>
+        <span>
+          <p class="f-eyebrow">Alur analisis</p>
+          <h2 class="f-title">Bagaimana sinyal terbentuk</h2>
+        </span>
+      </summary>
+      <div class="steps">
+        <div class="step">
+          <div class="step-top">
+            <span class="step-tag border-violet-500/30 bg-violet-500/10 text-violet-300">Tahap 1</span>
+            <i data-lucide="moon-star" class="text-violet-300"></i>
+          </div>
+          <h3>Astrologi murni</h3>
+          <p>Pada awal siklus, analisis dibangun dari pola astrologi, momentum pasar, dan gejala temporal secara dominan. Fokus utamanya adalah membaca arah energi dan kemungkinan kecenderungan umum.</p>
+        </div>
+        <div class="step">
+          <div class="step-top">
+            <span class="step-tag border-amber-500/30 bg-amber-500/10 text-amber-300">Tahap 2</span>
+            <i data-lucide="timer-reset" class="text-amber-300"></i>
+          </div>
+          <h3>Pendekatan mendekati momen</h3>
+          <p>Saat hari makin dekat, evaluasi dilakukan ulang dengan memperhatikan perkembangan real-time. Ada penyesuaian terhadap probabilitas karena konteks pasar mulai lebih jelas dan lebih dekat dengan titik keputusan.</p>
+        </div>
+        <div class="step">
+          <div class="step-top">
+            <span class="step-tag border-emerald-500/30 bg-emerald-500/10 text-emerald-300">Tahap 3</span>
+            <i data-lucide="chart-no-axes-combined" class="text-emerald-300"></i>
+          </div>
+          <h3>Astrologi + price</h3>
+          <p>Pada fase akhir, analisis digabungkan antara astrologi dan price action. Tujuannya agar sinyal tidak hanya peka terhadap energi makro, tetapi juga relevan dengan kondisi pasar yang sedang terjadi di lapangan.</p>
+        </div>
+      </div>
+    </details>
   </main>
 
-  <footer class="relative z-10 border-t border-slate-800 bg-slate-950 pt-12 pb-8">
-    <div class="max-w-7xl mx-auto px-6 md:px-12">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
+  <footer class="relative z-10 border-t border-slate-800 bg-slate-950/90 pt-8 pb-6 md:pt-12 md:pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-10 mb-6 md:mb-10">
         <div>
-          <a href="index.html" class="flex items-center gap-2 mb-4 hover:opacity-80 transition-opacity">
+          <a href="index.html" class="flex items-center gap-2 mb-3 hover:opacity-80 transition-opacity">
             <i data-lucide="activity" class="text-blue-500 w-6 h-6"></i>
             <span class="text-lg font-bold text-white">AKADEMI TROPHAGE</span>
           </a>
           <p class="text-slate-500 text-sm">Pusat edukasi pasar, keuangan, dan interpretasi siklus finansial.</p>
         </div>
 
-        <div class="flex flex-col gap-3">
-          <h2 class="text-white font-semibold text-sm tracking-wider uppercase mb-1">Navigasi Utama</h2>
-          <a href="index.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Beranda</a>
-          <a href="monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Live Trade</a>
-          <a href="predik.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Prediksi Pasar</a>
-          <a href="bilik_baca.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bilik Baca</a>
-          <a href="bot-monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bot Monitor</a>
-          <!--<a href="trade.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Trade</a>-->
-        </div>
+        <details class="fgroup" data-open-desktop>
+          <summary>Navigasi Utama</summary>
+          <div class="flinks">
+            <a href="index.html">Beranda</a>
+            <a href="monitor.html">Live Trade</a>
+            <a href="predik.html">Prediksi Pasar</a>
+            <a href="bilik_baca.html">Bilik Baca</a>
+            <a href="bot-monitor.html">Bot Monitor</a>
+          </div>
+        </details>
 
-        <div class="flex flex-col gap-3">
-          <h2 class="text-white font-semibold text-sm tracking-wider uppercase mb-1">Belajar & Analisis</h2>
-          <a href="ilmu.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Ilmu Finansial</a>
-          <a href="astrologi-finansial.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Astrologi Finansial</a>
-          <a href="glosarium-astrologi-finansial.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Glosarium Astrologi Finansial</a>
-          <a href="kamus-investasi.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Kamus Investasi</a>
-          <a href="analis.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Analisis</a>
-          <a href="data.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Data</a>
-          <a href="ceritadunia.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Cerita Dunia</a>
-          <a href="planet-finansial.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Planet Finansial</a>
-          <a href="struktur-market.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Struktur Market</a>
-          <!--<a href="time_engine_1tahun.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Time Engine 1 Tahun</a>-->
-        </div>
+        <details class="fgroup" data-open-desktop>
+          <summary>Belajar &amp; Analisis</summary>
+          <div class="flinks">
+            <a href="ilmu.html">Ilmu Finansial</a>
+            <a href="astrologi-finansial.html">Astrologi Finansial</a>
+            <a href="glosarium-astrologi-finansial.html">Glosarium Astrologi Finansial</a>
+            <a href="kamus-investasi.html">Kamus Investasi</a>
+            <a href="analis.html">Analisis</a>
+            <a href="data.html">Data</a>
+            <a href="ceritadunia.html">Cerita Dunia</a>
+            <a href="planet-finansial.html">Planet Finansial</a>
+            <a href="struktur-market.html">Struktur Market</a>
+          </div>
+        </details>
 
-        <div class="flex flex-col gap-3">
-          <h2 class="text-white font-semibold text-sm tracking-wider uppercase mb-1">Informasi</h2>
-          <a href="portal.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Portal</a>
-          <a href="produk.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Produk</a>
-          <a href="tentang-kami.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Tentang Kami</a>
-          <a href="kontak.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Kontak</a>
-          <a href="kebijakan-privasi.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Kebijakan Privasi</a>
-          <a href="disclaimer.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Disclaimer</a>
-          <a href="register.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Registrasi</a>
-        </div>
+        <details class="fgroup" data-open-desktop>
+          <summary>Informasi</summary>
+          <div class="flinks">
+            <a href="portal.html">Portal</a>
+            <a href="produk.html">Produk</a>
+            <a href="tentang-kami.html">Tentang Kami</a>
+            <a href="kontak.html">Kontak</a>
+            <a href="kebijakan-privasi.html">Kebijakan Privasi</a>
+            <a href="disclaimer.html">Disclaimer</a>
+            <a href="register.html">Registrasi</a>
+          </div>
+        </details>
       </div>
 
-      <div class="border-t border-slate-800 pt-6 text-slate-500 text-sm">
+      <div class="border-t border-slate-800 pt-5 text-slate-500 text-xs md:text-sm">
         <p>&copy; Akademi Trophage. Semua hak dilindungi.</p>
       </div>
     </div>
   </footer>
 
   <!-- TOASTS & MODALS -->
-  <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container"></div>
 
-  <div id="settings-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 opacity-0 transition-opacity">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 transform scale-95 transition-transform">
-      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
-        <h3 class="font-bold text-white text-lg">⚙️ URL Cloudflare Worker</h3>
-        <button onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-white">&times;</button>
+  <div id="settings-modal" class="modal hidden opacity-0">
+    <div class="sheet scale-95">
+      <div class="sheet-head">
+        <h3>⚙️ URL Cloudflare Worker</h3>
+        <button onclick="closeModal('settings-modal')" class="sheet-close" aria-label="Tutup">&times;</button>
       </div>
-      <input type="text" id="modal-worker-url" placeholder="https://..." class="w-full bg-slate-950 text-white border border-slate-700 rounded-lg p-2.5 text-sm">
-      <div class="flex justify-end gap-2"><button onclick="saveWorkerUrl()" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Simpan</button></div>
+      <input type="url" id="modal-worker-url" placeholder="https://..." class="a-input" autocomplete="url" autocapitalize="none" spellcheck="false" inputmode="url" enterkeyhint="done">
+      <div class="sheet-actions"><button onclick="saveWorkerUrl()">Simpan</button></div>
     </div>
   </div>
 
-  <div id="login-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 opacity-0 transition-opacity">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-6 space-y-4 transform scale-95 transition-transform">
-      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
-        <h3 class="font-bold text-white text-lg">Akses Admin</h3>
-        <button onclick="closeModal('login-modal')" class="text-slate-400 hover:text-white">&times;</button>
+  <div id="login-modal" class="modal hidden opacity-0">
+    <div class="sheet scale-95">
+      <div class="sheet-head">
+        <h3>Akses Admin</h3>
+        <button onclick="closeModal('login-modal')" class="sheet-close" aria-label="Tutup">&times;</button>
       </div>
-      <input type="password" id="admin-pwd" placeholder="Password..." class="w-full bg-slate-950 text-white border border-slate-700 rounded-lg p-2.5 text-sm">
-      <div class="flex justify-end gap-2"><button onclick="processLogin()" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Login</button></div>
+      <input type="password" id="admin-pwd" placeholder="Password..." class="a-input" autocomplete="current-password" enterkeyhint="go">
+      <div class="sheet-actions"><button onclick="processLogin()">Login</button></div>
     </div>
   </div>
 
   <script>
     lucide.createIcons();
 
-    const SUPABASE_URL = 'https://blobtwzuuqjhrqwqnezx.supabase.co'; 
+    const SUPABASE_URL = 'https://blobtwzuuqjhrqwqnezx.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsb2J0d3p1dXFqaHJxd3FuZXp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxMzAyODUsImV4cCI6MjEwMDcwNjI4NX0.cTaIAhvHxgqg1AZTGKqV63ZaUBUj8DO6_Z9rOO8u_QE';
 
     let weeklyData = {}; // Format: { "YYYY-MM-DD": { color, green_prob, red_prob, reasons } }
@@ -895,19 +889,29 @@
     let selectedDateStr = null;
     let adminPassword = null;
     let selectedAdminColor = null;
+    let dataLoaded = false;
+    let calendarDays = [];
+
+    // Tanggal lokal (YYYY-MM-DD). toISOString() memakai UTC sehingga di WIB
+    // pukul 00.00-07.00 tanggalnya mundur satu hari.
+    function toLocalDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     // UI Utilities
     function showToast(msg, type='info') {
       const c = document.getElementById('toast-container');
       const t = document.createElement('div');
-      const bg = type==='error'?'bg-red-600':type==='success'?'bg-green-600':'bg-blue-600';
-      t.className = `px-4 py-3 rounded-xl shadow-lg text-sm text-white transform translate-x-full opacity-0 transition-all duration-300 ${bg}`;
-      t.innerText = msg;
+      t.className = `toast toast-${type === 'error' || type === 'success' ? type : 'info'}`;
+      t.textContent = msg;
       c.appendChild(t);
-      requestAnimationFrame(() => t.classList.remove('translate-x-full', 'opacity-0'));
+      requestAnimationFrame(() => t.classList.add('show'));
       setTimeout(() => {
-        t.classList.add('translate-x-full', 'opacity-0');
-        setTimeout(() => t.remove(), 300);
+        t.classList.remove('show');
+        setTimeout(() => t.remove(), 350);
       }, 3000);
     }
     function openModal(id) {
@@ -927,20 +931,22 @@
     function generateCalendar() {
       const cal = document.getElementById('weekly-calendar');
       cal.innerHTML = '';
+      calendarDays = [];
       const today = new Date();
-      
+
       for(let i=0; i<7; i++) {
         const d = new Date();
         d.setDate(today.getDate() + i);
-        const dateStr = d.toISOString().split('T')[0]; // YYYY-MM-DD
-        
+        const dateStr = toLocalDateStr(d); // YYYY-MM-DD (tanggal lokal)
+
         const dayName = i === 0 ? 'Hari Ini' : daysArr[d.getDay()];
         const displayDate = `${d.getDate()} ${monthsArr[d.getMonth()]}`;
+        calendarDays.push({ dateStr, dayName, displayDate });
 
         // Create Card
         const card = document.createElement('div');
         card.id = `card-${dateStr}`;
-        card.className = "prediction-day-card snap-center shrink-0 w-28 md:w-32 bg-slate-900 border border-slate-800 rounded-2xl p-4 cursor-pointer hover:bg-slate-800 transition-colors flex flex-col items-center gap-3";
+        card.className = `prediction-day-card${i === 0 ? ' is-today' : ''}${dateStr === selectedDateStr ? ' is-active' : ''}`;
         card.style.animationDelay = `${i * 70}ms`;
         card.setAttribute('role', 'button');
         card.tabIndex = 0;
@@ -954,14 +960,13 @@
         };
 
         card.innerHTML = `
-          <div class="text-center">
-            <p class="text-xs text-slate-400 font-medium">${dayName}</p>
-            <p class="text-sm font-bold text-white">${displayDate}</p>
-          </div>
-          <div class="flex gap-1 bg-slate-950 p-1.5 rounded-full border border-slate-800">
-            <div id="mini-red-${dateStr}" class="w-3 h-3 rounded-full bg-slate-800 transition-colors"></div>
-            <div id="mini-yellow-${dateStr}" class="w-3 h-3 rounded-full bg-slate-800 transition-colors"></div>
-            <div id="mini-green-${dateStr}" class="w-3 h-3 rounded-full bg-slate-800 transition-colors"></div>
+          <span class="dc-name">${i === 0 ? 'Hari Ini' : dayName.slice(0, 3)}</span>
+          <span class="dc-num">${d.getDate()}</span>
+          <span class="dc-mon">${monthsArr[d.getMonth()]}</span>
+          <div class="lamps">
+            <div id="mini-red-${dateStr}" class="lamp lamp-red"></div>
+            <div id="mini-yellow-${dateStr}" class="lamp lamp-yellow"></div>
+            <div id="mini-green-${dateStr}" class="lamp lamp-green"></div>
           </div>
         `;
         cal.appendChild(card);
@@ -971,8 +976,8 @@
     // Fetch Data from Supabase
     async function loadDatabaseData() {
       try {
-        const todayStr = new Date().toISOString().split('T')[0];
-        
+        const todayStr = toLocalDateStr(new Date());
+
         // Asumsi tabel bernama `daily_traffic_lights` sesuai skema baru.
         // Jika nama tabel berbeda, sesuaikan nama endpoint ini.
         const res = await fetch(`${SUPABASE_URL}/rest/v1/daily_traffic_lights?target_date=gte.${todayStr}`, {
@@ -982,7 +987,7 @@
             'Content-Type': 'application/json'
           }
         });
-        
+
         if(!res.ok) {
           // Fallback if table doesn't exist yet, just don't crash
           throw new Error("Tabel tidak ditemukan atau data kosong.");
@@ -996,19 +1001,20 @@
           const mr = document.getElementById(`mini-red-${item.target_date}`);
           const my = document.getElementById(`mini-yellow-${item.target_date}`);
           const mg = document.getElementById(`mini-green-${item.target_date}`);
-          
+
           if(mr && my && mg) {
-            if(item.light_color === 'red') mr.className = "w-3 h-3 rounded-full bg-red-500 glow-red";
-            if(item.light_color === 'yellow') my.className = "w-3 h-3 rounded-full bg-yellow-400 glow-yellow";
-            if(item.light_color === 'green') mg.className = "w-3 h-3 rounded-full bg-green-500 glow-green";
+            if(item.light_color === 'red') mr.className = "lamp lamp-red on";
+            if(item.light_color === 'yellow') my.className = "lamp lamp-yellow on";
+            if(item.light_color === 'green') mg.className = "lamp lamp-green on";
           }
         });
 
-        // Re-render selection if a date is already selected
-        if(selectedDateStr) selectDay(selectedDateStr, null, null, true);
-
       } catch (err) {
         console.warn("DB Load Error:", err.message);
+      } finally {
+        dataLoaded = true;
+        // Re-render selection if a date is already selected
+        if(selectedDateStr) selectDay(selectedDateStr, null, null, true);
       }
     }
 
@@ -1038,19 +1044,33 @@
       }
     }
 
+    function centerCalendarCard(card) {
+      const cal = document.getElementById('weekly-calendar');
+      if (!card || cal.scrollWidth <= cal.clientWidth + 1) return;
+      const left = card.offsetLeft - (cal.clientWidth - card.offsetWidth) / 2;
+      cal.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+
     function selectDay(dateStr, dayName, displayDate, isRefresh = false) {
       selectedDateStr = dateStr;
       document.getElementById('empty-state').classList.add('hidden');
       const detailContainer = document.getElementById('day-detail-container');
       detailContainer.classList.remove('hidden');
-      
-      if(!isRefresh) detailContainer.classList.add('fade-in');
-      setTimeout(() => detailContainer.classList.remove('fade-in'), 400);
+
+      if(!isRefresh) {
+        detailContainer.classList.remove('fade-in');
+        void detailContainer.offsetWidth;
+        detailContainer.classList.add('fade-in');
+      }
+      setTimeout(() => detailContainer.classList.remove('fade-in'), 450);
 
       // Highlight Card
-      document.querySelectorAll('[id^="card-"]').forEach(c => c.classList.remove('ring-2', 'ring-blue-500', 'bg-slate-800'));
+      document.querySelectorAll('.prediction-day-card').forEach(c => c.classList.remove('is-active'));
       const activeCard = document.getElementById(`card-${dateStr}`);
-      if(activeCard) activeCard.classList.add('ring-2', 'ring-blue-500', 'bg-slate-800');
+      if(activeCard) {
+        activeCard.classList.add('is-active');
+        if (!isRefresh) centerCalendarCard(activeCard);
+      }
 
       // Set Text (Keep old text if refresh)
       if(dayName) document.getElementById('detail-date').innerText = `${dayName}, ${displayDate}`;
@@ -1061,11 +1081,12 @@
       const lRed = document.getElementById('detail-light-red');
       const lYel = document.getElementById('detail-light-yellow');
       const lGrn = document.getElementById('detail-light-green');
-      
-      lRed.className = "bulb w-12 h-12 md:w-16 md:h-16 rounded-full bg-red-950/40 border border-red-900/50";
-      lYel.className = "bulb w-12 h-12 md:w-16 md:h-16 rounded-full bg-yellow-950/40 border border-yellow-900/50";
-      lGrn.className = "bulb w-12 h-12 md:w-16 md:h-16 rounded-full bg-green-950/40 border border-green-900/50";
+
+      lRed.className = "bulb bulb-red";
+      lYel.className = "bulb bulb-yellow";
+      lGrn.className = "bulb bulb-green";
       updateProbabilityComparison(0, 0);
+      void document.getElementById('compare-green-bar').offsetWidth; // paksa reflow agar bar tumbuh dari 0
 
       const publicView = document.getElementById('public-detail-view');
 
@@ -1075,24 +1096,25 @@
         const redProbability = Number(data.red_prob) || 0;
         document.getElementById('detail-status-text').innerText = "Prediksi pasar telah dianalisa.";
         updateProbabilityComparison(greenProbability, redProbability);
-        
-        if (data.light_color === 'red') lRed.className = "bulb active-light w-12 h-12 md:w-16 md:h-16 rounded-full bg-red-500 glow-red border-transparent";
-        if (data.light_color === 'yellow') lYel.className = "bulb active-light w-12 h-12 md:w-16 md:h-16 rounded-full bg-yellow-400 glow-yellow border-transparent";
-        if (data.light_color === 'green') lGrn.className = "bulb active-light w-12 h-12 md:w-16 md:h-16 rounded-full bg-green-500 glow-green border-transparent";
+
+        if (data.light_color === 'red') lRed.className = "bulb bulb-red is-on";
+        if (data.light_color === 'yellow') lYel.className = "bulb bulb-yellow is-on";
+        if (data.light_color === 'green') lGrn.className = "bulb bulb-green is-on";
 
         const reasonsContainer = document.getElementById('detail-reasons');
         reasonsContainer.replaceChildren();
         const reasons = Array.isArray(data.reasons) ? data.reasons : [];
-        reasons.forEach(reason => {
+        reasons.forEach((reason, index) => {
           const reasonText = String(reason);
           if (reasonText.startsWith(TECHNICAL_NOTE_PREFIX)) {
             const note = document.createElement('p');
-            note.className = 'w-full rounded-lg border border-slate-700/50 bg-slate-800/50 px-4 py-3 text-sm text-slate-300 whitespace-pre-wrap break-words';
+            note.className = 'reason-note';
             note.textContent = reasonText.slice(TECHNICAL_NOTE_PREFIX.length);
             reasonsContainer.appendChild(note);
           } else {
             const badge = document.createElement('span');
-            badge.className = 'bg-slate-800/80 px-3 py-1 rounded text-xs text-slate-300 border border-slate-700/50';
+            badge.className = 'reason-badge';
+            badge.style.animationDelay = `${index * 50}ms`;
             badge.textContent = reasonText;
             reasonsContainer.appendChild(badge);
           }
@@ -1106,7 +1128,9 @@
         publicView.classList.remove('hidden');
       } else {
         // No Data
-        document.getElementById('detail-status-text').innerText = "Belum ada prediksi untuk tanggal ini.";
+        document.getElementById('detail-status-text').innerText = dataLoaded
+          ? "Belum ada prediksi untuk tanggal ini."
+          : "Memuat prediksi…";
         publicView.classList.add('hidden');
       }
 
@@ -1116,15 +1140,15 @@
 
     function syncAdminEditor(data) {
       if (!adminPassword) return;
-      
+
       document.getElementById('admin-editor-view').classList.remove('hidden');
-      
+
       // Reset Editor
-      document.querySelectorAll('[id^="btn-set-"]').forEach(btn => btn.classList.remove('bg-slate-800', 'border-slate-500'));
+      document.querySelectorAll('[id^="btn-set-"]').forEach(btn => btn.classList.remove('is-selected'));
       document.getElementById('admin-prob-green').value = data ? data.green_prob : '';
       document.getElementById('admin-prob-red').value = data ? data.red_prob : '';
       document.getElementById('admin-technical-note').value = '';
-      
+
       document.querySelectorAll('.admin-cb').forEach(cb => cb.checked = false);
 
       if (data) {
@@ -1145,8 +1169,8 @@
 
     function adminSelectColor(color, autoFill = true) {
       selectedAdminColor = color;
-      document.querySelectorAll('[id^="btn-set-"]').forEach(btn => btn.classList.remove('bg-slate-800', 'border-slate-500'));
-      document.getElementById(`btn-set-${color}`).classList.add('bg-slate-800', 'border-slate-500');
+      document.querySelectorAll('[id^="btn-set-"]').forEach(btn => btn.classList.remove('is-selected'));
+      document.getElementById(`btn-set-${color}`).classList.add('is-selected');
 
       if (autoFill) {
         if(color === 'green') { document.getElementById('admin-prob-green').value = 75; document.getElementById('admin-prob-red').value = 25; }
@@ -1160,9 +1184,9 @@
       let url = localStorage.getItem('workerUrl');
       return url ? url.trim().replace(/\/+$/, '') : null;
     }
-    function openSettingsModal() { 
+    function openSettingsModal() {
       document.getElementById('modal-worker-url').value = getCleanWorkerUrl() || '';
-      openModal('settings-modal'); 
+      openModal('settings-modal');
     }
     function saveWorkerUrl() {
       const url = document.getElementById('modal-worker-url').value;
@@ -1183,7 +1207,7 @@
       try {
         const res = await fetch(`${getCleanWorkerUrl()}/api/verify`, { headers: { 'X-Admin-Password': pwd } });
         if (res.status === 401) return showToast("Password Salah!", "error");
-        
+
         adminPassword = pwd;
         showToast("Login Admin Berhasil", "success");
         document.getElementById('btn-login-admin').classList.add('hidden');
@@ -1204,7 +1228,7 @@
 
     async function savePredictionToDatabase() {
       if(!selectedDateStr || !selectedAdminColor) return showToast("Pilih tanggal & warna lampu!", "error");
-      
+
       const gProb = parseInt(document.getElementById('admin-prob-green').value);
       const rProb = parseInt(document.getElementById('admin-prob-red').value);
       const reasons = Array.from(document.querySelectorAll('.admin-cb:checked')).map(cb => cb.value);
@@ -1287,9 +1311,66 @@
     // Init
     window.onload = () => {
       generateCalendar();
+      // Pilih "Hari Ini" otomatis supaya langsung ada isinya (tanpa perlu klik dulu)
+      const first = calendarDays[0];
+      if (first) selectDay(first.dateStr, first.dayName, first.displayDate);
       loadDatabaseData();
       trackDailyView();
     };
+
+    // -------------------------------------------------------------
+    // LAPISAN UI: navbar, menu, bagian yang bisa dilipat, modal
+    // -------------------------------------------------------------
+    const navbar = document.getElementById('navbar');
+    let navbarTicking = false;
+    function updateNavbar() {
+      navbar.classList.toggle('is-scrolled', window.scrollY > 20);
+      navbarTicking = false;
+    }
+    window.addEventListener('scroll', () => {
+      if (navbarTicking) return;
+      navbarTicking = true;
+      requestAnimationFrame(updateNavbar);
+    }, { passive: true });
+    updateNavbar();
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = document.getElementById('menu-icon');
+    const closeIcon = document.getElementById('close-icon');
+    function setMobileMenu(open) {
+      mobileMenu.classList.toggle('is-open', open);
+      mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      menuIcon.classList.toggle('hidden', open);
+      menuIcon.classList.toggle('block', !open);
+      closeIcon.classList.toggle('hidden', !open);
+      closeIcon.classList.toggle('block', open);
+    }
+    mobileMenuBtn.addEventListener('click', () => setMobileMenu(!mobileMenu.classList.contains('is-open')));
+    mobileMenu.addEventListener('click', event => { if (event.target.closest('a')) setMobileMenu(false); });
+    document.addEventListener('click', event => { if (!navbar.contains(event.target)) setMobileMenu(false); });
+
+    // Bagian <details>: terbuka di desktop, terlipat di HP
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    function syncResponsiveDetails() {
+      document.querySelectorAll('details[data-open-desktop]').forEach(item => { item.open = desktopQuery.matches; });
+    }
+    syncResponsiveDetails();
+    desktopQuery.addEventListener('change', syncResponsiveDetails);
+
+    // Klik latar modal untuk menutup, Enter untuk mengirim
+    ['settings-modal', 'login-modal'].forEach(id => {
+      const modal = document.getElementById(id);
+      modal.addEventListener('click', event => { if (event.target === modal) closeModal(id); });
+    });
+    document.getElementById('admin-pwd').addEventListener('keydown', event => { if (event.key === 'Enter') processLogin(); });
+    document.getElementById('modal-worker-url').addEventListener('keydown', event => { if (event.key === 'Enter') saveWorkerUrl(); });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      ['settings-modal', 'login-modal'].forEach(id => {
+        if (!document.getElementById(id).classList.contains('hidden')) closeModal(id);
+      });
+    });
   </script>
 </body>
 </html>
