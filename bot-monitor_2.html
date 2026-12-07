@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#020617">
+  <title>Akademi Trophage - Monitor Kosmis</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+      tailwind.config = {
+          theme: {
+              extend: {
+                  colors: {
+                      slate: {
+                          800: '#1e293b',
+                          900: '#0f172a',
+                          950: '#020617',
+                      }
+                  }
+              }
+          }
+      }
+  </script>
+
+  <style>
+      :root {
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+        interpolate-size: allow-keywords;
+      }
+
+      * { -webkit-tap-highlight-color: transparent; }
+      [hidden] { display: none !important; }
+      body { text-rendering: optimizeLegibility; }
+
+      /* ============================================================
+         KEYFRAMES
+         ============================================================ */
+      @keyframes drift-blue {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50% { transform: translate3d(7vw, 4vh, 0) scale(1.08); }
+      }
+      @keyframes drift-purple {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50% { transform: translate3d(-6vw, -5vh, 0) scale(1.1); }
+      }
+      @keyframes star-drift {
+        from { transform: translate3d(0, 0, 0); }
+        to { transform: translate3d(-24px, 18px, 0); }
+      }
+      @keyframes live-glow {
+        0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
+        50% { box-shadow: 0 0 18px rgba(34, 197, 94, 0.24); }
+      }
+      @keyframes open-pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.35); }
+        60% { box-shadow: 0 0 0 6px rgba(96, 165, 250, 0); }
+      }
+      @keyframes trade-enter {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes rise {
+        from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes panel-fwd { from { opacity: 0; transform: translate3d(22px, 0, 0); } }
+      @keyframes panel-back { from { opacity: 0; transform: translate3d(-22px, 0, 0); } }
+      @keyframes bar-grow { from { transform: scaleX(0); } }
+      @keyframes icon-pop {
+        from { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes badge-pop {
+        from { opacity: 0; transform: scale(0.3); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      @keyframes tabbar-in {
+        from { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.96); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes modal-in {
+        from { opacity: 0; transform: translate3d(0, 36px, 0) scale(0.98); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes pop-in {
+        from { opacity: 0; transform: translateY(8px) scale(0.96); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes toast-in {
+        from { opacity: 0; transform: translate(-50%, 14px) scale(0.96); }
+        to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      }
+
+      /* ============================================================
+         LATAR KOSMIS
+         ============================================================ */
+      .orb-blue { animation: drift-blue 18s ease-in-out infinite; will-change: transform; }
+      .orb-purple { animation: drift-purple 22s ease-in-out infinite; will-change: transform; }
+      .cosmic-stars {
+        background-image:
+          radial-gradient(1px 1px at 20px 30px, rgba(191, 219, 254, 0.55) 50%, transparent 100%),
+          radial-gradient(1px 1px at 100px 80px, rgba(196, 181, 253, 0.45) 50%, transparent 100%),
+          radial-gradient(2px 2px at 160px 40px, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+        background-size: 210px 130px;
+        animation: star-drift 28s linear infinite alternate;
+      }
+
+      /* ============================================================
+         PRIMITIF UMUM
+         ============================================================ */
+      .rise { animation: rise 0.7s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+
+      .glass-panel {
+        position: relative;
+        background-color: rgba(15, 23, 42, 0.58);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(30, 41, 59, 0.95);
+        transition: border-color 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+      }
+
+      /* Sorotan lembut mengikuti kursor (desktop) */
+      .spot::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(96, 165, 250, 0.14), transparent 45%);
+        transition: opacity 0.4s ease;
+      }
+      @media (hover: hover) {
+        .spot:hover::before { opacity: 1; }
+        .strategy-card:hover {
+          transform: translateY(-3px);
+          border-color: rgba(96, 165, 250, 0.4);
+          box-shadow: 0 18px 40px -20px rgba(59, 130, 246, 0.4);
+        }
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+      }
+      @media (min-width: 768px) { .panel-head { padding: 1rem 1.5rem; } }
+      .panel-title { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 700; color: #fff; min-width: 0; }
+      @media (min-width: 768px) { .panel-title { font-size: 1.125rem; } }
+      .count-pill {
+        flex: 0 0 auto;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        color: #94a3b8;
+        background: rgba(2, 6, 23, 0.7);
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        border: 1px solid rgba(30, 41, 59, 0.95);
+        white-space: nowrap;
+      }
+
+      .field {
+        width: 100%;
+        border-radius: 0.75rem;
+        border: 1px solid #334155;
+        background: #0f172a;
+        padding: 0.6rem 0.75rem;
+        color: #fff;
+        font-size: 16px;
+        outline: none;
+        transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+      }
+      .field::placeholder { color: #64748b; }
+      .field:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22); }
+      .field[readonly] { background: rgba(2, 6, 23, 0.7); border-color: #1e293b; color: #cbd5e1; }
+      @media (min-width: 768px) { .field { font-size: 0.9rem; padding: 0.7rem 0.9rem; } }
+      .field-label { display: block; margin-bottom: 0.3rem; font-size: 0.75rem; font-weight: 500; color: #94a3b8; }
+      @media (min-width: 640px) { .field-label { font-size: 0.8125rem; color: #cbd5e1; } }
+
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        height: 2.25rem;
+        min-width: 2.25rem;
+        padding: 0 0.65rem;
+        border-radius: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.3s var(--ease-spring);
+      }
+      .btn-ghost:active { transform: scale(0.9); }
+      @media (hover: hover) { .btn-ghost:hover { transform: translateY(-1px); } }
+      .btn-soft { color: #60a5fa; background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(59, 130, 246, 0.3); }
+      .btn-soft:hover { background: rgba(37, 99, 235, 0.38); }
+      .btn-outline { color: #94a3b8; border: 1px solid #334155; }
+      .btn-outline:hover { color: #fff; border-color: #64748b; }
+      .refresh-btn svg { transition: transform 0.5s var(--ease-spring); }
+      .refresh-btn:active svg { transform: rotate(180deg); }
+      header:has(#status-badge[class*="yellow"]) .refresh-btn svg { animation: spin 1s linear infinite; }
+
+      #status-badge { font-size: 0.6875rem; line-height: 1; white-space: nowrap; transition: background-color 0.4s, color 0.4s, border-color 0.4s; }
+      @media (max-width: 639px) { #status-badge { padding: 0.4rem 0.6rem; } }
+      #status-badge.live-indicator,
+      #open-trades-panel.has-open-trades { animation: live-glow 2.8s ease-in-out infinite; }
+      .open-status-pulse { animation: open-pulse 2s ease-out infinite; }
+
+      /* ============================================================
+         NAVBAR
+         ============================================================ */
+      #navbar {
+        padding-block: 0.75rem;
+        border-bottom: 1px solid transparent;
+        transition: padding 0.35s var(--ease-out), background-color 0.35s, border-color 0.35s, backdrop-filter 0.35s;
+      }
+      @media (min-width: 768px) { #navbar { padding-block: 1.25rem; } }
+      #navbar.is-scrolled {
+        padding-block: 0.6rem;
+        background-color: rgba(2, 6, 23, 0.78);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        border-bottom-color: #1e293b;
+      }
+      .nav-link { position: relative; }
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        left: 0; right: 0; bottom: -4px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #60a5fa, #a855f7);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.35s var(--ease-out);
+      }
+      .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+      #mobile-menu-btn svg:not(.hidden) { animation: icon-pop 0.35s var(--ease-spring); }
+      .mobile-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 0.5rem 1rem 0;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-8px) scale(0.98);
+        transform-origin: top;
+        transition: opacity 0.3s var(--ease-out), transform 0.4s var(--ease-out), visibility 0s linear 0.4s;
+      }
+      .mobile-menu.is-open {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+        transition-delay: 0s;
+      }
+      .mobile-menu.is-open .mobile-link { animation: rise 0.45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+
+      /* ============================================================
+         TAB NAVIGASI (bawah di HP, melayang di desktop)
+         ============================================================ */
+      #dashboard-content:not(.hidden):not([hidden]) { display: flex; flex-direction: column; gap: 0.75rem; }
+      @media (min-width: 768px) { #dashboard-content:not(.hidden):not([hidden]) { gap: 1.25rem; } }
+
+      .dash-navigation {
+        position: fixed;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        z-index: 60;
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(2.75rem, 1fr);
+        padding: 0.3rem;
+        border-radius: 1.4rem;
+        background: rgba(15, 23, 42, 0.82);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(51, 65, 85, 0.7);
+        box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        animation: tabbar-in 0.6s var(--ease-out) 0.15s backwards;
+      }
+      .dash-tabs {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .tab-indicator {
+        position: absolute;
+        z-index: 0;
+        top: 0.3rem;
+        bottom: 0.3rem;
+        left: 0;
+        width: 0;
+        border-radius: 1.1rem;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(168, 85, 247, 0.3));
+        border: 1px solid rgba(96, 165, 250, 0.35);
+        box-shadow: 0 0 20px rgba(96, 165, 250, 0.2);
+        transition: transform 0.5s var(--ease-spring), width 0.5s var(--ease-spring);
+      }
+      .dash-tab {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+        padding: 0.5rem 0.25rem;
+        border-radius: 1.1rem;
+        color: #94a3b8;
+        font-size: 0.625rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        -webkit-user-select: none;
+        user-select: none;
+        transition: color 0.3s, transform 0.3s var(--ease-spring);
+      }
+      .dash-live-link {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+        border-radius: 1.1rem;
+        color: #60a5fa;
+        font-size: 0.625rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-align: center;
+        transition: color 0.3s, transform 0.3s var(--ease-spring);
+      }
+      .dash-live-link:hover { color: #bfdbfe; }
+      .dash-live-link:active { transform: scale(0.93); }
+      .dash-live-link:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
+      .dash-live-link svg { width: 1.25rem; height: 1.25rem; }
+      .dash-tab svg { width: 1.25rem; height: 1.25rem; transition: transform 0.45s var(--ease-spring), color 0.3s; }
+      .dash-tab:active { transform: scale(0.93); }
+      .dash-tab[aria-selected="true"] { color: #fff; }
+      .dash-tab[aria-selected="true"] svg { transform: translateY(-1px) scale(1.12); color: #93c5fd; }
+      .dash-tab:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
+      .tab-badge {
+        position: absolute;
+        top: 0.15rem;
+        left: calc(50% + 0.3rem);
+        display: grid;
+        place-items: center;
+        min-width: 1rem;
+        height: 1rem;
+        padding: 0 0.25rem;
+        border-radius: 999px;
+        background: #3b82f6;
+        color: #fff;
+        font-size: 0.6rem;
+        font-weight: 700;
+        line-height: 1;
+        box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.95);
+        animation: badge-pop 0.4s var(--ease-spring);
+      }
+      @media (min-width: 768px) {
+        .dash-navigation {
+          position: sticky;
+          top: 4.1rem;
+          left: auto;
+          right: auto;
+          bottom: auto;
+          z-index: 40;
+          align-self: center;
+          width: fit-content;
+          display: flex;
+          gap: 0.25rem;
+          border-radius: 999px;
+          animation: rise 0.6s var(--ease-out) 0.1s backwards;
+        }
+        .dash-tabs {
+          grid-template-columns: repeat(5, auto);
+        }
+        .tab-indicator { border-radius: 999px; }
+        .dash-tab { flex-direction: row; gap: 0.5rem; padding: 0.55rem 1.1rem; font-size: 0.8125rem; border-radius: 999px; }
+        .dash-tab svg { width: 1rem; height: 1rem; }
+        .tab-badge { position: static; margin-left: 0.1rem; }
+        .dash-live-link { flex-direction: row; gap: 0.5rem; padding: 0.55rem 1rem; font-size: 0.8125rem; white-space: nowrap; }
+        .dash-live-link svg { width: 1rem; height: 1rem; }
+      }
+
+      .tab-panel { display: flex; flex-direction: column; gap: 0.75rem; }
+      @media (min-width: 768px) { .tab-panel { gap: 1.25rem; } }
+      .tab-panel.dir-forward { animation: panel-fwd 0.5s var(--ease-out) backwards; }
+      .tab-panel.dir-back { animation: panel-back 0.5s var(--ease-out) backwards; }
+
+      /* ============================================================
+         KARTU METRIK
+         ============================================================ */
+      #metrics-container {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 1rem;
+        margin-inline: -1rem;
+        padding: 0.25rem 1rem;
+        scrollbar-width: none;
+      }
+      #metrics-container::-webkit-scrollbar { display: none; }
+      #metrics-container > * { flex: 0 0 88%; scroll-snap-align: start; }
+      #metrics-container > *:only-child { flex-basis: 100%; }
+      @media (min-width: 640px) {
+        #metrics-container { margin-inline: -1.5rem; padding-inline: 1.5rem; scroll-padding-inline: 1.5rem; }
+      }
+      @media (min-width: 768px) {
+        #metrics-container {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.25rem;
+          overflow: visible;
+          margin: 0;
+          padding: 0;
+        }
+        #metrics-container > * { flex: none; }
+      }
+
+      .wr-bar { height: 4px; border-radius: 999px; background: rgba(51, 65, 85, 0.55); overflow: hidden; }
+      .wr-bar > span {
+        display: block;
+        height: 100%;
+        width: var(--w, 0%);
+        border-radius: inherit;
+        background: linear-gradient(90deg, #3b82f6, #a855f7);
+        transform-origin: left;
+        animation: bar-grow 1s var(--ease-out) 0.2s backwards;
+      }
+      .stat {
+        background: rgba(2, 6, 23, 0.45);
+        border: 1px solid rgba(30, 41, 59, 0.95);
+        border-radius: 0.8rem;
+        padding: 0.55rem 0.35rem;
+        text-align: center;
+      }
+      .stat-label { font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 0.2rem; }
+      .stat-value { font-size: 1rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+      @media (min-width: 768px) { .stat-value { font-size: 1.125rem; } }
+
+      /* <details> dengan animasi buka/tutup halus */
+      .sm-details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: background-color 0.2s ease; }
+      .sm-details > summary::-webkit-details-marker { display: none; }
+      .sm-details > summary:hover { background: rgba(30, 41, 59, 0.3); }
+      .sm-details > summary::after {
+        content: '';
+        width: 0.5rem;
+        height: 0.5rem;
+        margin-left: auto;
+        border-right: 2px solid #60a5fa;
+        border-bottom: 2px solid #60a5fa;
+        transform: rotate(45deg);
+        transition: transform 0.3s var(--ease-out);
+        flex: 0 0 auto;
+      }
+      .sm-details[open] > summary::after { transform: rotate(225deg); }
+      .sm-details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size 0.4s var(--ease-out), content-visibility 0.4s allow-discrete;
+      }
+      .sm-details[open]::details-content { block-size: auto; }
+
+      /* ============================================================
+         TABEL → KARTU DI HP
+         ============================================================ */
+      .tbl { width: 100%; border-collapse: collapse; font-size: 0.8125rem; text-align: left; }
+      .tbl thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 0.65rem 0.9rem;
+        background: rgba(15, 23, 42, 0.97);
+        color: #94a3b8;
+        text-transform: uppercase;
+        font-size: 0.6875rem;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #1e293b;
+        white-space: nowrap;
+      }
+      .tbl tbody > tr { border-bottom: 1px solid rgba(30, 41, 59, 0.5); }
+      .tbl tbody td { padding: 0.65rem 0.9rem; }
+      .tbl tbody td[colspan] { padding: 1.75rem 1rem; }
+      .trade-row, .smc-row { animation: trade-enter 0.45s var(--ease-out) backwards; }
+
+      .tbl-wrap { overflow-x: auto; }
+      .list-scroll {
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #334155 transparent;
+        max-height: 28rem;
+        max-height: max(14rem, calc(100dvh - 17rem));
+      }
+      @media (min-width: 768px) { .list-scroll { max-height: min(36rem, max(14rem, calc(100dvh - 20rem))); } }
+
+      @media (max-width: 767px) {
+        .tbl, .tbl tbody { display: block; }
+        .tbl thead { display: none; }
+        .tbl tbody { padding: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .tbl tbody > tr { border-bottom: 0; }
+        .tbl tbody > tr:not(.trade-row):not(.smc-row) { display: block; }
+        .tbl tbody td[colspan] { display: block; }
+
+        .tbl tr.trade-row, .tbl tr.smc-row {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.35rem 0.6rem;
+          padding: 0.7rem 0.8rem;
+          border-radius: 0.9rem;
+          background: rgba(15, 23, 42, 0.7);
+          border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+        .tbl tr.trade-row > td, .tbl tr.smc-row > td { padding: 0; }
+        .tbl tr.trade-row::before, .tbl tr.smc-row::before,
+        .tbl tr.smc-row::after { content: ''; flex-basis: 100%; height: 0; margin-bottom: -0.35rem; }
+        .tbl tr.trade-row::before, .tbl tr.smc-row::before { order: 5; }
+        .tbl tr.smc-row::after { order: 9; }
+
+        /* Trade: [aset tipe status ... pnl] / [waktu entry exit] */
+        .tbl-trades tr.trade-row > td:nth-child(2) { order: 1; font-size: 0.95rem; }
+        .tbl-trades tr.trade-row > td:nth-child(3) { order: 2; }
+        .tbl-trades tr.trade-row > td:nth-child(6) { order: 3; }
+        .tbl-trades tr.trade-row > td:nth-child(7) { order: 4; margin-left: auto; }
+        .tbl-trades tr.trade-row > td:nth-child(1) { order: 6; }
+        .tbl-trades tr.trade-row > td:nth-child(4) { order: 7; }
+        .tbl-trades tr.trade-row > td:nth-child(5) { order: 8; }
+
+        /* SMC: [symbol tf action ... kadaluarsa] / [entry sl tp] / [waktu lev margin] */
+        .tbl-smc tr.smc-row > td:nth-child(2) { order: 1; font-size: 0.95rem; }
+        .tbl-smc tr.smc-row > td:nth-child(3) { order: 2; }
+        .tbl-smc tr.smc-row > td:nth-child(4) { order: 3; }
+        .tbl-smc tr.smc-row > td:nth-child(10) {
+          order: 4;
+          margin-left: auto;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          line-height: 1.1;
+        }
+        .tbl-smc tr.smc-row > td:nth-child(10) > span:last-child { font-size: 0.625rem; margin-top: 0.2rem; }
+        .tbl-smc tr.smc-row > td:nth-child(5),
+        .tbl-smc tr.smc-row > td:nth-child(6),
+        .tbl-smc tr.smc-row > td:nth-child(7) {
+          flex: 1 1 0;
+          min-width: 0;
+          padding: 0.35rem 0.55rem;
+          background: rgba(2, 6, 23, 0.5);
+          border: 1px solid rgba(30, 41, 59, 0.95);
+          border-radius: 0.65rem;
+        }
+        .tbl-smc tr.smc-row > td:nth-child(5) { order: 6; }
+        .tbl-smc tr.smc-row > td:nth-child(6) { order: 7; }
+        .tbl-smc tr.smc-row > td:nth-child(7) { order: 8; }
+        .tbl-smc tr.smc-row > td:nth-child(1) { order: 10; }
+        .tbl-smc tr.smc-row > td:nth-child(8) { order: 11; }
+        .tbl-smc tr.smc-row > td:nth-child(9) { order: 12; }
+        .tbl-smc tr.smc-row > td:nth-child(11) { display: none; }
+
+        /* Label mini */
+        .tbl-trades tr.trade-row > td:nth-child(4)::before,
+        .tbl-trades tr.trade-row > td:nth-child(5)::before,
+        .tbl-smc tr.smc-row > td:nth-child(5)::before,
+        .tbl-smc tr.smc-row > td:nth-child(6)::before,
+        .tbl-smc tr.smc-row > td:nth-child(7)::before,
+        .tbl-smc tr.smc-row > td:nth-child(8)::before,
+        .tbl-smc tr.smc-row > td:nth-child(9)::before {
+          color: #64748b;
+          font-size: 0.625rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+        }
+        .tbl-trades tr.trade-row > td:nth-child(4)::before { content: 'Entry'; margin-right: 0.3rem; }
+        .tbl-trades tr.trade-row > td:nth-child(5)::before { content: 'Exit'; margin-right: 0.3rem; }
+        .tbl-smc tr.smc-row > td:nth-child(5)::before { content: 'Entry'; display: block; margin-bottom: 0.1rem; }
+        .tbl-smc tr.smc-row > td:nth-child(6)::before { content: 'Stop Loss'; display: block; margin-bottom: 0.1rem; }
+        .tbl-smc tr.smc-row > td:nth-child(7)::before { content: 'Take Profit'; display: block; margin-bottom: 0.1rem; }
+        .tbl-smc tr.smc-row > td:nth-child(8)::before { content: 'Lev'; margin-right: 0.3rem; }
+        .tbl-smc tr.smc-row > td:nth-child(9)::before { content: 'Margin'; margin-right: 0.3rem; }
+      }
+
+      /* ============================================================
+         KALKULATOR RISIKO
+         ============================================================ */
+      #risk-calculator-values.grid > * { animation: pop-in 0.45s var(--ease-out) backwards; }
+      #risk-calculator-values.grid > *:nth-child(2) { animation-delay: 0.05s; }
+      #risk-calculator-values.grid > *:nth-child(3) { animation-delay: 0.1s; }
+      #risk-calculator-values.grid > *:nth-child(4) { animation-delay: 0.15s; }
+      .result-label { font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
+      .result-value { margin-top: 0.2rem; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+
+      /* ============================================================
+         TOAST SALIN
+         ============================================================ */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        z-index: 70;
+        max-width: calc(100vw - 2rem);
+        padding: 0.55rem 1rem;
+        border-radius: 999px;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(71, 85, 105, 0.6);
+        box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.6);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        transform: translateX(-50%);
+        animation: toast-in 0.35s var(--ease-spring) backwards;
+      }
+      @media (min-width: 768px) { .toast { bottom: 1.5rem; } }
+
+      /* ============================================================
+         GATE & MODAL KUIS
+         ============================================================ */
+      .gate-icon {
+        display: grid;
+        place-items: center;
+        width: 3.25rem;
+        height: 3.25rem;
+        margin: 0 auto 0.9rem;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(168, 85, 247, 0.25));
+        border: 1px solid rgba(96, 165, 250, 0.3);
+        animation: float 4s ease-in-out infinite;
+      }
+      #access-key-quiz.flex { animation: fade-in 0.25s ease both; }
+      #access-key-quiz.flex > div { animation: modal-in 0.5s var(--ease-out) both; }
+      .quiz-opt {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        margin-top: 0.5rem;
+        padding: 0.55rem 0.7rem;
+        border-radius: 0.7rem;
+        border: 1px solid transparent;
+        background: rgba(15, 23, 42, 0.55);
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: background-color 0.2s, border-color 0.2s;
+      }
+      .quiz-opt:hover { background: rgba(30, 41, 59, 0.7); }
+      .quiz-opt:has(input:checked) { background: rgba(59, 130, 246, 0.14); border-color: rgba(96, 165, 250, 0.45); color: #fff; }
+
+      /* ============================================================
+         FOOTER / SPACING
+         ============================================================ */
+      @media (max-width: 767px) {
+        body:has(#dashboard-content:not([hidden])) footer { padding-bottom: 6.5rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-300 font-sans selection:bg-blue-500/30 overflow-x-hidden antialiased">
+
+  <!-- Animated Background Orbs -->
+  <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+      <div class="cosmic-stars absolute inset-0 opacity-40"></div>
+      <div class="orb-blue absolute top-[-20%] left-[-10%] w-[60%] h-[50%] md:w-[50%] rounded-full bg-blue-900/20 blur-[70px] md:blur-[120px] mix-blend-screen"></div>
+      <div class="orb-purple absolute bottom-[-20%] right-[-10%] w-[60%] h-[50%] md:w-[50%] rounded-full bg-purple-900/20 blur-[70px] md:blur-[120px] mix-blend-screen"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav id="navbar" class="fixed w-full z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex justify-between items-center">
+          
+          <!-- Logo -->
+          <a href="index.html#home" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <i data-lucide="activity" class="text-blue-400 w-6 h-6 md:w-8 md:h-8"></i>
+              <span class="text-base md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 tracking-wide">
+                  AKADEMI TROPHAGE
+              </span>
+          </a>
+
+          <!-- Desktop Nav -->
+          <div class="hidden md:flex items-center gap-5">
+              <div class="flex gap-5">
+                  <a href="index.html#home" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
+                  <a href="monitor.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
+                  <a href="predik.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Prediksi Pasar</a>
+                  <a href="bilik_baca.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
+                  <a href="bot-monitor.html" aria-current="page" class="nav-link text-sm font-medium text-blue-400 transition-colors">Bot Monitor</a>
+                  <a href="ilmu.html" class="nav-link text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Ilmu Finansial</a>
+              </div>
+              <a 
+                  href="portal.html" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-all border border-slate-700 hover:border-blue-500 hover:shadow-[0_0_18px_rgba(59,130,246,0.25)] rounded-full px-5 py-2"
+              >
+                  Akses Portal <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </a>
+          </div>
+
+          <!-- Mobile Menu Toggle Button -->
+          <button id="mobile-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden grid h-10 w-10 place-items-center rounded-xl border border-slate-800 bg-slate-900/60 text-slate-300 hover:text-white focus:outline-none transition-colors active:scale-90">
+              <i data-lucide="menu" id="menu-icon" class="w-5 h-5 block"></i>
+              <i data-lucide="x" id="close-icon" class="w-5 h-5 hidden"></i>
+          </button>
+      </div>
+
+      <!-- Mobile Nav Dropdown -->
+      <div id="mobile-menu" class="mobile-menu md:hidden">
+          <div class="grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-slate-900/95 p-3 shadow-2xl backdrop-blur-xl">
+              <a href="index.html#home" style="--i:0" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Beranda</a>
+              <a href="monitor.html" style="--i:1" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Live Trade</a>
+              <a href="predik.html" style="--i:2" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Prediksi Pasar</a>
+              <a href="bilik_baca.html" style="--i:3" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Bilik Baca</a>
+              <a href="bot-monitor.html" aria-current="page" style="--i:4" class="mobile-link rounded-xl bg-blue-600/15 border border-blue-500/30 px-3 py-2.5 text-sm font-medium text-blue-400 transition-colors">Bot Monitor</a>
+              <a href="ilmu.html" style="--i:5" class="mobile-link rounded-xl bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors">Ilmu Finansial</a>
+              <a 
+                  href="portal.html" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  style="--i:6"
+                  class="mobile-link col-span-2 flex items-center justify-center gap-2 text-sm font-medium text-white transition-colors border border-blue-500 bg-blue-600/20 rounded-xl px-5 py-2.5"
+              >
+                  Akses Portal <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </a>
+          </div>
+      </div>
+  </nav>
+
+  <!-- Main Content (Monitor Dashboard) -->
+  <main class="relative z-10 pt-[4.75rem] md:pt-28 pb-10 md:pb-16 min-h-screen">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
+
+        <!-- ======================= GATE KONEKSI ======================= -->
+        <section id="supabase-connection-gate" class="rise glass-panel spot max-w-md mx-auto mt-4 md:mt-8 p-5 md:p-8 rounded-2xl shadow-lg" aria-labelledby="supabase-connection-title">
+          <div class="text-center mb-5">
+            <div class="gate-icon"><i data-lucide="radio-tower" class="w-6 h-6 text-blue-300"></i></div>
+            <h1 id="supabase-connection-title" class="text-xl md:text-2xl font-bold text-white">Hubungkan Bot Monitor</h1>
+            <p class="text-xs md:text-sm text-slate-400 mt-1.5">Masukkan key akses sekali saja, lalu data akan terbuka otomatis.</p>
+          </div>
+          <form id="supabase-connection-form" class="space-y-3" onsubmit="event.preventDefault(); fetchDashboardData(true);">
+            <div>
+              <label for="supabase-anon-key-input" class="field-label">Key Akses</label>
+              <input id="supabase-anon-key-input" type="password" autocomplete="off" required
+                class="field"
+                placeholder="Masukkan key akses">
+            </div>
+            <p id="supabase-connection-error" class="hidden text-sm text-red-400" role="alert"></p>
+            <button id="supabase-connect-submit" type="submit" class="btn-ghost btn-soft w-full !h-11 !text-sm">
+              <i data-lucide="plug-zap" class="w-4 h-4"></i> Masuk
+            </button>
+          </form>
+          <div class="my-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-500">
+            <span class="h-px flex-1 bg-slate-800"></span>
+            <span>Belum punya key?</span>
+            <span class="h-px flex-1 bg-slate-800"></span>
+          </div>
+          <button type="button" onclick="openAccessKeyQuiz()" class="btn-ghost w-full !h-11 !text-sm border border-emerald-500/30 bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/40">
+            <i data-lucide="key-round" class="w-4 h-4"></i> Beli Key Akses
+          </button>
+        </section>
+
+        <!-- ======================= DASHBOARD ======================= -->
+        <div id="dashboard-content" class="hidden" hidden>
+        
+          <!-- HEADER KONTEN -->
+          <header class="rise glass-panel spot flex items-center justify-between gap-3 rounded-2xl px-4 py-3 md:px-6 md:py-5 shadow-lg" style="--i:0">
+            <div class="min-w-0">
+              <h1 class="flex items-center gap-2 text-base md:text-2xl font-bold text-white">
+                <i data-lucide="bar-chart-2" class="text-blue-400 w-5 h-5 md:w-6 md:h-6 shrink-0"></i>
+                <span class="truncate"><span class="sm:hidden">Bot Monitor</span><span class="hidden sm:inline">Automated Trading Monitor</span></span>
+              </h1>
+              <p class="hidden md:block text-sm text-slate-400 mt-1">Real-time performance metrics & trade history</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="status-badge" class="px-3 py-1 text-xs font-semibold rounded-full bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 flex items-center gap-2">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-yellow-500"></span>
+                </span>
+                Syncing...
+              </span>
+              <button onclick="fetchDashboardData()" aria-label="Refresh Data" title="Refresh Data" class="refresh-btn btn-ghost btn-soft">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Refresh Data</span>
+              </button>
+              <button onclick="disconnectDashboard()" aria-label="Putuskan koneksi" title="Putuskan koneksi" class="btn-ghost btn-outline !px-0 w-9">
+                <i data-lucide="unplug" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </header>
+
+          <!-- TAB NAVIGASI -->
+          <div class="dash-navigation">
+            <nav id="dash-tabs" class="dash-tabs" role="tablist" aria-label="Bagian dashboard">
+              <span class="tab-indicator" aria-hidden="true"></span>
+              <button type="button" role="tab" id="tab-overview" class="dash-tab" data-tab="overview" aria-selected="true" aria-controls="panel-overview">
+                <i data-lucide="layout-dashboard"></i><span>Ringkasan</span>
+              </button>
+              <button type="button" role="tab" id="tab-open" class="dash-tab" data-tab="open" aria-selected="false" aria-controls="panel-open" tabindex="-1">
+                <i data-lucide="activity"></i><span>Posisi</span><span id="badge-open" class="tab-badge" hidden></span>
+              </button>
+              <button type="button" role="tab" id="tab-signals" class="dash-tab" data-tab="signals" aria-selected="false" aria-controls="panel-signals" tabindex="-1">
+                <i data-lucide="scan-line"></i><span>Sinyal</span><span id="badge-signals" class="tab-badge" hidden></span>
+              </button>
+              <button type="button" role="tab" id="tab-risk" class="dash-tab" data-tab="risk" aria-selected="false" aria-controls="panel-risk" tabindex="-1">
+                <i data-lucide="shield-check"></i><span>Risiko</span>
+              </button>
+              <button type="button" role="tab" id="tab-history" class="dash-tab" data-tab="history" aria-selected="false" aria-controls="panel-history" tabindex="-1">
+                <i data-lucide="history"></i><span>Riwayat</span>
+              </button>
+            </nav>
+            <a href="monitor.html" class="dash-live-link" aria-label="Pindah ke Live Trade">
+              <i data-lucide="arrow-up-right"></i><span class="sm:hidden">Live</span><span class="hidden sm:inline">Live Trade</span>
+            </a>
+          </div>
+
+          <!-- ============ PANEL: RINGKASAN ============ -->
+          <section id="panel-overview" class="tab-panel" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
+<!-- BEGIN AADS AD UNIT 2456035 -->
+
+<div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 1;">
+          <iframe data-aa='2456035' src='//acceptable.a-ads.com/2456035/?size=Adaptive'
+                            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        </div>
+
+<!-- END AADS AD UNIT 2456035 -->
+            <!-- RINGKASAN METRIK PER STRATEGI (CARDS) -->
+            <div id="metrics-container">
+              <!-- Kartu XRPUSDT SMC dan aset lain yang memiliki riwayat trade dirender dinamis -->
+            </div>
+
+            <!-- GRAFIK EQUITY CURVE -->
+            <div class="rise glass-panel spot p-4 md:p-6 rounded-2xl shadow-lg" style="--i:2">
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <h2 class="panel-title">
+                  <i data-lucide="trending-up" class="w-4 h-4 md:w-5 md:h-5 text-purple-400 shrink-0"></i>
+                  <span class="truncate"><span class="sm:hidden">Pertumbuhan PnL ($)</span><span class="hidden sm:inline">Pertumbuhan Accumulative PnL ($)</span></span>
+                </h2>
+                <div class="flex items-center gap-2 shrink-0">
+                  <label for="equity-strategy-filter" class="sr-only sm:not-sr-only text-sm text-slate-400">Strategi grafik</label>
+                  <select id="equity-strategy-filter" class="field !w-auto max-w-[9.5rem] sm:max-w-xs !py-1.5 !text-xs sm:!text-sm">
+                    <option value="all">Semua Strategi</option>
+                  </select>
+                </div>
+              </div>
+              <div class="relative h-44 sm:h-56 md:h-64 w-full">
+                <canvas id="equityChart"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ PANEL: POSISI OPEN ============ -->
+          <section id="panel-open" class="tab-panel" data-panel="open" role="tabpanel" aria-labelledby="tab-open" hidden>
+            <!-- POSISI TRADE YANG MASIH OPEN -->
+            <div id="open-trades-panel" class="rise glass-panel rounded-2xl shadow-lg overflow-hidden transition-shadow duration-500">
+              <div class="panel-head">
+                <h2 class="panel-title">
+                  <i data-lucide="activity" class="w-4 h-4 md:w-5 md:h-5 text-blue-400 shrink-0"></i> <span class="truncate">Posisi Open / Menunggu Entry</span>
+                </h2>
+                <span id="open-trades-count" class="count-pill">0 Posisi</span>
+              </div>
+              <div class="tbl-wrap">
+                <table class="tbl tbl-trades">
+                  <thead>
+                    <tr>
+                      <th>Waktu</th>
+                      <th>Aset</th>
+                      <th>Tipe</th>
+                      <th>Entry Price</th>
+                      <th>Exit Price</th>
+                      <th>Status</th>
+                      <th class="text-right">PnL (USDT)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="open-trades-body" class="text-slate-300">
+                    <tr><td colspan="7" class="text-center text-slate-500">Memuat posisi...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ PANEL: SINYAL SMC ============ -->
+          <section id="panel-signals" class="tab-panel" data-panel="signals" role="tabpanel" aria-labelledby="tab-signals" hidden>
+            <!-- SINYAL SMC -->
+            <div id="smc-signals-details" class="rise glass-panel rounded-2xl shadow-lg overflow-hidden">
+              <div class="panel-head">
+                <h2 class="panel-title">
+                  <i data-lucide="scan-line" class="w-4 h-4 md:w-5 md:h-5 text-purple-400 shrink-0"></i> <span class="truncate">Sinyal SMC</span>
+                </h2>
+                <span id="smc-signals-count" class="count-pill">0 Sinyal</span>
+              </div>
+              <div class="tbl-wrap list-scroll">
+                <table class="tbl tbl-smc">
+                  <thead>
+                    <tr>
+                      <th>Waktu</th>
+                      <th>Symbol</th>
+                      <th>Timeframe</th>
+                      <th>Action</th>
+                      <th>Entry</th>
+                      <th>Stop Loss</th>
+                      <th>Take Profit</th>
+                      <th>Leverage</th>
+                      <th>Margin</th>
+                      <th>Kadaluarsa</th>
+                      <th>OB Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody id="smc-signals-body" class="text-slate-300">
+                    <tr><td colspan="11" class="text-center text-slate-500">Memuat sinyal SMC...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ PANEL: RISIKO ============ -->
+          <section id="panel-risk" class="tab-panel" data-panel="risk" role="tabpanel" aria-labelledby="tab-risk" hidden>
+            <div id="risk-management-panel" class="rise glass-panel spot p-4 md:p-6 rounded-2xl shadow-lg space-y-4" aria-labelledby="risk-management-title">
+              <div>
+                <h2 id="risk-management-title" class="panel-title">
+                  <i data-lucide="shield-check" class="w-4 h-4 md:w-5 md:h-5 text-emerald-400 shrink-0"></i> <span>Manajemen Risiko & Rekomendasi Leverage</span>
+                </h2>
+                <p class="mt-1 text-xs md:text-sm text-slate-400">Atur modal dan batas risiko. Entry serta stop loss mengikuti sinyal SMC yang dipilih.</p>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                <div>
+                  <label for="risk-total-capital" class="field-label"><span class="sm:hidden">Modal (USDT)</span><span class="hidden sm:inline">Total modal (USDT)</span></label>
+                  <input id="risk-total-capital" type="number" min="0.01" step="any" inputmode="decimal"
+                    class="field"
+                    placeholder="1000">
+                </div>
+                <div>
+                  <label for="risk-per-trade" class="field-label"><span class="sm:hidden">Risiko (%)</span><span class="hidden sm:inline">Risiko per trade (% modal)</span></label>
+                  <input id="risk-per-trade" type="number" min="0.01" max="100" step="any" inputmode="decimal"
+                    class="field"
+                    placeholder="1">
+                </div>
+                <div>
+                  <label for="risk-margin" class="field-label"><span class="sm:hidden">Margin (USDT)</span><span class="hidden sm:inline">Batas margin per posisi (USDT)</span></label>
+                  <input id="risk-margin" type="number" min="0.01" step="any" inputmode="decimal"
+                    class="field"
+                    placeholder="100">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div class="md:col-span-1">
+                  <label for="risk-signal-select" class="field-label">Pilih sinyal SMC</label>
+                  <select id="risk-signal-select" class="field">
+                    <option value="">Menunggu data sinyal...</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2 sm:gap-4 md:col-span-2">
+                  <div>
+                    <label for="risk-entry-price" class="field-label"><span class="sm:hidden">Entry otomatis</span><span class="hidden sm:inline">Harga entry otomatis</span></label>
+                    <input id="risk-entry-price" type="text" readonly
+                      class="field" placeholder="Pilih sinyal">
+                  </div>
+                  <div>
+                    <label for="risk-stop-price" class="field-label"><span class="sm:hidden">Stop loss otomatis</span><span class="hidden sm:inline">Harga stop loss otomatis</span></label>
+                    <input id="risk-stop-price" type="text" readonly
+                      class="field" placeholder="Pilih sinyal">
+                  </div>
+                </div>
+              </div>
+
+              <div id="risk-calculator-result" class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 md:p-4" aria-live="polite">
+                <p id="risk-calculator-message" class="text-xs md:text-sm text-slate-400">Isi modal, risiko, margin, dan hubungkan sinyal untuk menghitung rekomendasi.</p>
+                <div id="risk-calculator-values" class="mt-3 hidden grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div>
+                    <p class="result-label">Risiko maksimum</p>
+                    <p id="risk-result-amount" class="result-value">—</p>
+                  </div>
+                  <div>
+                    <p class="result-label">Jarak stop loss</p>
+                    <p id="risk-result-distance" class="result-value">—</p>
+                  </div>
+                  <div>
+                    <p class="result-label">Ukuran posisi</p>
+                    <p id="risk-result-position" class="result-value">—</p>
+                  </div>
+                  <div class="col-span-2 order-first rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 sm:order-none sm:col-span-1 sm:border-0 sm:bg-transparent sm:p-0">
+                    <p class="result-label">Rekomendasi leverage</p>
+                    <p id="risk-result-leverage" class="mt-1 text-2xl sm:text-xl font-bold text-emerald-300">—</p>
+                    <p id="risk-result-margin-used" class="mt-1 text-xs text-slate-400"></p>
+                  </div>
+                </div>
+                <details class="sm-details mt-3 border-t border-slate-800 pt-2">
+                  <summary class="text-[11px] font-medium text-slate-500">Catatan estimasi</summary>
+                  <p class="mt-2 text-[11px] leading-relaxed text-slate-500">
+                    Estimasi tidak mencakup biaya, funding, slippage, atau aturan leverage bursa. Leverage dibulatkan ke atas; sesuaikan ukuran posisi ke nilai yang dihitung agar risiko tidak melampaui batas.
+                  </p>
+                </details>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ PANEL: RIWAYAT ============ -->
+          <section id="panel-history" class="tab-panel" data-panel="history" role="tabpanel" aria-labelledby="tab-history" hidden>
+            <!-- RIWAYAT TRADE SELESAI -->
+            <div id="trade-history-details" class="rise glass-panel rounded-2xl shadow-lg overflow-hidden">
+              <div class="panel-head">
+                <h2 class="panel-title">
+                  <i data-lucide="list" class="w-4 h-4 md:w-5 md:h-5 text-blue-400 shrink-0"></i> <span class="truncate">Riwayat Trade Selesai</span>
+                </h2>
+                <span id="total-trades-count" class="count-pill">Total: 0 Trades</span>
+              </div>
+              <div class="tbl-wrap list-scroll">
+                <table class="tbl tbl-trades">
+                  <thead>
+                    <tr>
+                      <th>Waktu</th>
+                      <th>Aset</th>
+                      <th>Tipe</th>
+                      <th>Entry Price</th>
+                      <th>Exit Price</th>
+                      <th>Status</th>
+                      <th class="text-right">PnL (USDT)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trade-history-body" class="text-slate-300">
+                    <tr><td colspan="7" class="text-center text-slate-500">Memuat riwayat trade...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+  </main>
+
+  <!-- Toast salin harga SMC -->
+  <p id="smc-copy-status" class="toast hidden" role="status" aria-live="polite"></p>
+
+  <!-- Modal kuis key akses -->
+  <div id="access-key-quiz" class="fixed inset-0 z-[100] hidden items-end sm:items-center justify-center bg-slate-950/90 sm:p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="access-key-quiz-title">
+    <div class="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-slate-700 bg-slate-900 p-4 sm:p-6 md:p-8 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-400 mb-1.5">Cek Kesiapan</p>
+          <h2 id="access-key-quiz-title" class="text-lg md:text-2xl font-bold text-white">Kuis Psikologi & Risiko Trading</h2>
+          <p class="text-xs md:text-sm text-slate-400 mt-1.5">Jawab semua pertanyaan dengan benar untuk membuka tautan pembelian. Kuis ini bersifat edukasi, bukan penilaian kelayakan finansial.</p>
+        </div>
+        <button type="button" onclick="closeAccessKeyQuiz()" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-2xl leading-none text-slate-400 hover:bg-slate-800 hover:text-white transition-colors active:scale-90" aria-label="Tutup kuis">&times;</button>
+      </div>
+      <form id="access-key-quiz-form" onsubmit="submitAccessKeyQuiz(event)" class="space-y-3">
+        <fieldset class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+          <legend class="px-1 text-[13px] font-semibold text-white">1. Posisi Anda terkena stop loss. Bagaimana respons yang terkendali?</legend>
+          <label class="quiz-opt"><input type="radio" name="risk1" value="a" required class="mt-0.5 accent-blue-500"> <span>Langsung masuk lagi dengan ukuran lebih besar untuk membalas kerugian.</span></label>
+          <label class="quiz-opt"><input type="radio" name="risk1" value="b" class="mt-0.5 accent-blue-500"> <span>Terima hasil, evaluasi rencana, dan jeda bila emosi belum stabil.</span></label>
+          <label class="quiz-opt"><input type="radio" name="risk1" value="c" class="mt-0.5 accent-blue-500"> <span>Hapus stop loss agar posisi punya waktu untuk pulih.</span></label>
+        </fieldset>
+        <fieldset class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+          <legend class="px-1 text-[13px] font-semibold text-white">2. Harga bergerak cepat dan Anda takut tertinggal. Apa yang dilakukan?</legend>
+          <label class="quiz-opt"><input type="radio" name="risk2" value="a" required class="mt-0.5 accent-blue-500"> <span>Kejar harga segera sebelum bergerak lebih jauh.</span></label>
+          <label class="quiz-opt"><input type="radio" name="risk2" value="b" class="mt-0.5 accent-blue-500"> <span>Ikuti rencana; jika setup terlewat, tunggu peluang berikutnya.</span></label>
+          <label class="quiz-opt"><input type="radio" name="risk2" value="c" class="mt-0.5 accent-blue-500"> <span>Naikkan leverage supaya keterlambatan tertutupi.</span></label>
+        </fieldset>
+        <fieldset class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+          <legend class="px-1 text-[13px] font-semibold text-white">3. Setelah beberapa kali profit, Anda ingin menggandakan risiko. Apa pilihan terbaik?</legend>
+          <label class="quiz-opt"><input type="radio" name="risk3" value="a" required class="mt-0.5 accent-blue-500"> <span>Pertahankan batas risiko yang ditetapkan sebelum trading.</span></label>
+          <label class="quiz-opt"><input type="radio" name="risk3" value="b" class="mt-0.5 accent-blue-500"> <span>Tambah risiko selama merasa sedang beruntung.</span></label>
+          <label class="quiz-opt"><input type="radio" name="risk3" value="c" class="mt-0.5 accent-blue-500"> <span>Gunakan seluruh profit sebagai modal satu trade.</span></label>
+        </fieldset>
+        <fieldset class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+          <legend class="px-1 text-[13px] font-semibold text-white">4. Anda sedang marah atau lelah, tetapi ada sinyal baru. Apa keputusan bijak?</legend>
+          <label class="quiz-opt"><input type="radio" name="risk4" value="a" required class="mt-0.5 accent-blue-500"> <span>Tetap entry karena sinyal lebih penting dari kondisi diri.</span></label>
+          <label class="quiz-opt"><input type="radio" name="risk4" value="b" class="mt-0.5 accent-blue-500"> <span>Berhenti sejenak dan trading hanya saat mampu mengikuti rencana.</span></label>
+          <label class="quiz-opt"><input type="radio" name="risk4" value="c" class="mt-0.5 accent-blue-500"> <span>Minta orang lain memilih arah posisi untuk Anda.</span></label>
+        </fieldset>
+        <p id="access-key-quiz-feedback" role="status" class="hidden text-sm text-rose-400"></p>
+        <div id="access-key-quiz-pass" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+          <p class="font-semibold text-emerald-300">Kuis lulus. Anda dapat melanjutkan ke halaman pembelian key akses.</p>
+          <a href="https://lynk.id/kehidupan_bumi_official/k8ggdg71rry7" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-500 transition-colors active:scale-95">Lanjut Beli Key Akses <i data-lucide="external-link" class="h-4 w-4"></i></a>
+        </div>
+        <div id="access-key-quiz-actions" class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
+          <button type="button" onclick="closeAccessKeyQuiz()" class="px-5 py-3 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 transition-colors active:scale-95">Batal</button>
+          <button type="submit" class="px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500 transition-colors active:scale-95">Periksa Jawaban</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-slate-800 bg-slate-950/90 pt-8 pb-6 md:pt-14 md:pb-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
+          <div class="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-8">
+              
+              <!-- Footer Logo -->
+              <div class="flex items-center gap-2">
+                  <i data-lucide="activity" class="text-blue-500 w-6 h-6"></i>
+                  <span class="text-lg md:text-xl font-bold text-white">AKADEMI TROPHAGE</span>
+              </div>
+
+              <!-- Internal Navigation -->
+              <nav class="flex flex-wrap justify-center md:justify-end gap-x-5 gap-y-2" aria-label="Navigasi footer">
+                  <a href="index.html#home" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Beranda</a>
+                  <a href="monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Live Trade</a>
+                  <a href="predik.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Prediksi Pasar</a>
+                  <a href="bilik_baca.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bilik Baca</a>
+                  <a href="bot-monitor.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Bot Monitor</a>
+                  <a href="ilmu.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Ilmu Finansial</a>
+                  <a href="data.html" class="text-slate-400 hover:text-blue-400 text-sm transition-colors">Data Vault</a>
+              </nav>
+          </div>
+
+          <!-- Disclaimer -->
+          <div class="mt-6 md:mt-10 bg-slate-900/50 border border-slate-800 rounded-xl p-4 md:p-6 flex gap-3 md:gap-4 items-start">
+              <i data-lucide="shield-alert" class="text-yellow-600 w-5 h-5 md:w-6 md:h-6 flex-shrink-0 mt-0.5"></i>
+              <p class="text-[11px] md:text-sm text-slate-500 leading-relaxed font-mono">
+                  <strong class="text-yellow-600/80">Disclaimer:</strong> Semua konten di website dan saluran ini bersifat edukasi dan berbagi informasi futuristik. Bukan ajakan atau penasihat keuangan legal. Lakukan riset Anda sendiri (DYOR - Do Your Own Research) sebelum melakukan lompatan kuantum di pasar modal.
+              </p>
+          </div>
+      </div>
+  </footer>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Inisialisasi Icon Lucide
+    lucide.createIcons();
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Logika Navbar Scroll
+    const navbar = document.getElementById('navbar');
+    let navbarTicking = false;
+    function updateNavbar() {
+        navbar.classList.toggle('is-scrolled', window.scrollY > 20);
+        navbarTicking = false;
+    }
+    window.addEventListener('scroll', () => {
+        if (navbarTicking) return;
+        navbarTicking = true;
+        requestAnimationFrame(updateNavbar);
+    }, { passive: true });
+    updateNavbar();
+
+    // Logika Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = document.getElementById('menu-icon');
+    const closeIcon = document.getElementById('close-icon');
+
+    function setMobileMenu(open) {
+        mobileMenu.classList.toggle('is-open', open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        menuIcon.classList.toggle('hidden', open);
+        menuIcon.classList.toggle('block', !open);
+        closeIcon.classList.toggle('hidden', !open);
+        closeIcon.classList.toggle('block', open);
+    }
+
+    mobileMenuBtn.addEventListener('click', () => {
+        setMobileMenu(!mobileMenu.classList.contains('is-open'));
+    });
+    mobileMenu.addEventListener('click', event => {
+        if (event.target.closest('a')) setMobileMenu(false);
+    });
+    document.addEventListener('click', event => {
+        if (!navbar.contains(event.target)) setMobileMenu(false);
+    });
+
+    const SUPABASE_URL = 'https://blobtwzuuqjhrqwqnezx.supabase.co';
+    const STORAGE_KEY = 'bot-monitor-access-key';
+    const RISK_SETTINGS_KEY = 'bot-monitor-risk-settings';
+    const supabaseAnonKeyInput = document.getElementById('supabase-anon-key-input');
+    const supabaseConnectSubmit = document.getElementById('supabase-connect-submit');
+    const supabaseConnectionError = document.getElementById('supabase-connection-error');
+    const supabaseConnectionGate = document.getElementById('supabase-connection-gate');
+    const dashboardContent = document.getElementById('dashboard-content');
+    let equityChartInstance = null;
+    let dashboardTrades = [];
+    let smcSignals = [];
+    const STRATEGY_LABELS = {
+      XRPUSDT: 'SMC Order Block + FVG (15m)'
+    };
+
+    function getStrategyLabel(asset) {
+      if (String(asset).endsWith(' (SMC)')) {
+        return 'SMC Jaring Order (Limit OB + FVG)';
+      }
+      return STRATEGY_LABELS[asset] || asset;
+    }
+
+    function getStrategyParameters(asset, trades) {
+      if (asset === 'XRPUSDT') {
+        return {
+          leverage: 'Dinamis (risiko 2%)',
+          margin: '5 USDT',
+          position: 'Berdasarkan jarak SL',
+          stopLoss: 'Level ekstrem candle Order Block',
+          takeProfit: '2x risiko',
+          entry: 'Order Block + displacement + FVG pada candle tertutup 15m',
+          source: 'Konfigurasi strategi aktif'
+        };
+      }
+
+      const latestTrade = trades
+        .filter(trade => trade.asset === asset)
+        .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
+      if (!latestTrade) {
+        return {
+          leverage: '—',
+          margin: '—',
+          position: '—',
+          stopLoss: '—',
+          takeProfit: '—',
+          entry: 'Parameter belum tersedia',
+          source: 'Belum ada data trade'
+        };
+      }
+
+      const entryPrice = Number(latestTrade.price);
+      const stopLossPercent = entryPrice > 0
+        ? Math.abs((entryPrice - Number(latestTrade.sl)) / entryPrice * 100)
+        : NaN;
+      const takeProfitPercent = entryPrice > 0
+        ? Math.abs((Number(latestTrade.tp) - entryPrice) / entryPrice * 100)
+        : NaN;
+      const margin = Number(latestTrade.margin);
+      const leverage = Number(latestTrade.leverage);
+      const amount = Number(latestTrade.amount);
+      const positionSize = Number.isFinite(amount) && entryPrice > 0
+        ? amount * entryPrice
+        : margin * leverage;
+      const formatPercent = value => Number.isFinite(value) ? `${value.toFixed(2)}%` : '—';
+      const isSmc = String(asset).endsWith(' (SMC)');
+
+      return {
+        leverage: Number.isFinite(leverage) ? `${leverage}x` : '—',
+        margin: Number.isFinite(margin) ? `${margin.toFixed(2)} USDT` : '—',
+        position: Number.isFinite(positionSize) ? `${positionSize.toFixed(2)} USDT` : '—',
+        stopLoss: formatPercent(stopLossPercent),
+        takeProfit: formatPercent(takeProfitPercent),
+        entry: isSmc
+          ? `Jaring limit order (${latestTrade.timeframe || 'SMC'}) mengikuti sinyal aktif`
+          : 'Mengikuti parameter pada posisi yang tercatat',
+        source: isSmc ? 'Simulasi jaring order SMC' : 'Berdasarkan trade terakhir tersimpan'
+      };
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    function openAccessKeyQuiz() {
+      const quiz = document.getElementById('access-key-quiz');
+      quiz.classList.remove('hidden');
+      quiz.classList.add('flex');
+      document.getElementById('access-key-quiz-form').reset();
+      document.getElementById('access-key-quiz-feedback').classList.add('hidden');
+      document.getElementById('access-key-quiz-pass').classList.add('hidden');
+      document.getElementById('access-key-quiz-actions').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAccessKeyQuiz() {
+      const quiz = document.getElementById('access-key-quiz');
+      quiz.classList.add('hidden');
+      quiz.classList.remove('flex');
+    }
+
+    function submitAccessKeyQuiz(event) {
+      event.preventDefault();
+      const form = document.getElementById('access-key-quiz-form');
+      if (!form.reportValidity()) return;
+
+      const answers = new FormData(form);
+      const correctAnswers = { risk1: 'b', risk2: 'b', risk3: 'a', risk4: 'b' };
+      const passed = Object.entries(correctAnswers).every(([question, answer]) => answers.get(question) === answer);
+      const feedback = document.getElementById('access-key-quiz-feedback');
+
+      if (!passed) {
+        feedback.textContent = 'Masih ada jawaban yang belum tepat. Tinjau kembali prinsip pengelolaan risiko dan coba lagi.';
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      feedback.classList.add('hidden');
+      document.getElementById('access-key-quiz-pass').classList.remove('hidden');
+      document.getElementById('access-key-quiz-actions').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function getAccessKey() {
+      return (supabaseAnonKeyInput?.value || '').trim();
+    }
+
+    function getSavedAccessKey() {
+      return localStorage.getItem(STORAGE_KEY) || '';
+    }
+
+    function saveAccessKey(key) {
+      if (!key) {
+        localStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, key);
+    }
+
+    function loadSavedAccessKey() {
+      const savedKey = getSavedAccessKey();
+      if (savedKey) {
+        supabaseAnonKeyInput.value = savedKey;
+      }
+      return savedKey;
+    }
+
+    function disconnectDashboard() {
+      saveAccessKey('');
+      supabaseAnonKeyInput.value = '';
+      dashboardContent.hidden = true;
+      dashboardContent.classList.add('hidden');
+      supabaseConnectionGate.classList.remove('hidden');
+      supabaseConnectionError.classList.add('hidden');
+      document.getElementById('metrics-container').innerHTML = '';
+      document.getElementById('open-trades-body').innerHTML = '';
+      document.getElementById('open-trades-count').innerText = '0 Posisi';
+      document.getElementById('trade-history-body').innerHTML = '';
+      document.getElementById('total-trades-count').innerText = 'Total: 0 Trades';
+      document.getElementById('trade-history-details').open = false;
+      document.getElementById('smc-signals-body').innerHTML = '';
+      document.getElementById('smc-signals-count').innerText = '0 Sinyal';
+      document.getElementById('smc-signals-details').open = false;
+      populateRiskSignalSelector([]);
+      dashboardTrades = [];
+      document.getElementById('equity-strategy-filter').value = 'all';
+      if (equityChartInstance) {
+        equityChartInstance.destroy();
+        equityChartInstance = null;
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 2. AMBIL DATA LANGSUNG DARI DATABASE
+    // -------------------------------------------------------------
+    function renderSmcSignalsMessage(message, count = '0 Sinyal') {
+      const body = document.getElementById('smc-signals-body');
+      smcSignals = [];
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 11;
+      cell.className = 'text-center text-slate-500';
+      cell.textContent = message;
+      row.appendChild(cell);
+      body.replaceChildren(row);
+      document.getElementById('smc-signals-count').textContent = count;
+      populateRiskSignalSelector([]);
+    }
+
+    function formatSmcDate(value) {
+      const timestamp = Date.parse(value);
+      return Number.isNaN(timestamp)
+        ? (value ? escapeHtml(value) : '-')
+        : escapeHtml(new Date(timestamp).toLocaleString('id-ID', {
+            year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+          }));
+    }
+
+    function formatSmcNumber(value) {
+      if (value == null || value === '') return '-';
+      const number = Number(value);
+      return Number.isFinite(number)
+        ? escapeHtml(number.toLocaleString('id-ID', { maximumFractionDigits: 8 }))
+        : escapeHtml(value);
+    }
+
+    function renderSmcCopyPrice(value, colorClass = 'text-white') {
+      if (value == null || value === '') return '-';
+      return `
+        $<button type="button" class="smc-copy-price cursor-copy rounded px-1 font-medium underline decoration-dotted underline-offset-4 transition-colors hover:bg-slate-700/60 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400 ${colorClass}"
+          data-copy-value="${escapeHtml(value)}" title="Klik untuk menyalin ${escapeHtml(value)}">${formatSmcNumber(value)}</button>
+      `;
+    }
+
+    let copyStatusTimer = null;
+    function scheduleCopyStatusHide(status) {
+      clearTimeout(copyStatusTimer);
+      copyStatusTimer = setTimeout(() => status.classList.add('hidden'), 2400);
+    }
+
+    async function copySmcPrice(value) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const copyInput = document.createElement('textarea');
+          copyInput.value = value;
+          copyInput.setAttribute('readonly', '');
+          copyInput.style.position = 'fixed';
+          copyInput.style.opacity = '0';
+          document.body.appendChild(copyInput);
+          copyInput.select();
+          const copied = document.execCommand('copy');
+          copyInput.remove();
+          if (!copied) throw new Error('Browser tidak mengizinkan akses clipboard.');
+        }
+
+        const status = document.getElementById('smc-copy-status');
+        status.textContent = `Tersalin: ${value}`;
+        status.classList.remove('hidden', 'text-red-300');
+        status.classList.add('text-emerald-300');
+        scheduleCopyStatusHide(status);
+      } catch (error) {
+        console.error('Error copying SMC price:', error);
+        const status = document.getElementById('smc-copy-status');
+        status.textContent = 'Gagal menyalin angka. Periksa izin clipboard browser.';
+        status.classList.remove('hidden', 'text-emerald-300');
+        status.classList.add('text-red-300');
+        scheduleCopyStatusHide(status);
+      }
+    }
+
+    function renderSmcSignals(signals) {
+      const body = document.getElementById('smc-signals-body');
+      populateRiskSignalSelector(signals);
+      document.getElementById('smc-signals-count').textContent = `${signals.length} Sinyal`;
+      if (signals.length === 0) {
+        renderSmcSignalsMessage('Belum ada sinyal SMC.', '0 Sinyal');
+        return;
+      }
+
+      body.innerHTML = signals.map((signal, index) => {
+        const action = String(signal.action || '').toUpperCase();
+        const actionClass = action === 'BUY'
+          ? 'bg-green-500/20 text-green-400 border-green-500/30'
+          : action === 'SELL'
+            ? 'bg-red-500/20 text-red-400 border-red-500/30'
+            : 'bg-slate-800 text-slate-300 border-slate-700';
+        const expiryTimestamp = Date.parse(signal.kadaluarsa_sampai);
+        const isExpired = Number.isFinite(expiryTimestamp) && expiryTimestamp < Date.now();
+        const expiryClass = isExpired
+          ? 'bg-slate-800 text-slate-400 border-slate-700'
+          : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20';
+        const expiryStatus = Number.isNaN(expiryTimestamp)
+          ? 'Tidak diketahui'
+          : isExpired ? 'Kadaluarsa' : 'Aktif';
+
+        return `
+          <tr class="smc-row hover:bg-slate-800/40 transition-colors" style="animation-delay: ${Math.min(index * 45, 360)}ms">
+            <td class="text-xs text-slate-400 whitespace-nowrap">${formatSmcDate(signal.created_at)}</td>
+            <td class="font-bold text-white whitespace-nowrap">${escapeHtml(signal.symbol || '-')}</td>
+            <td class="whitespace-nowrap">${escapeHtml(signal.timeframe || '-')}</td>
+            <td><span class="px-2 py-1 text-[10px] font-bold rounded border ${actionClass}">${escapeHtml(action || '-')}</span></td>
+            <td class="whitespace-nowrap">${renderSmcCopyPrice(signal.entry_jaring)}</td>
+            <td class="whitespace-nowrap">${renderSmcCopyPrice(signal.sl_price, 'text-red-300')}</td>
+            <td class="whitespace-nowrap">${renderSmcCopyPrice(signal.tp_price, 'text-green-300')}</td>
+            <td class="whitespace-nowrap">${formatSmcNumber(signal.leverage)}x</td>
+            <td class="whitespace-nowrap">$${formatSmcNumber(signal.margin_usd)}</td>
+            <td class="whitespace-nowrap">
+              <span class="px-2 py-1 text-[10px] font-semibold rounded border ${expiryClass}">${expiryStatus}</span>
+              <span class="mt-1 block text-xs text-slate-400">${formatSmcDate(signal.kadaluarsa_sampai)}</span>
+            </td>
+            <td class="text-xs text-slate-400 whitespace-nowrap">${escapeHtml(signal.ob_timestamp || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getRiskSignalKey(signal) {
+      return String(signal.id ?? `${signal.symbol}|${signal.created_at}|${signal.entry_jaring}|${signal.sl_price}`);
+    }
+
+    function isRiskSignalValid(signal) {
+      const entry = Number(signal.entry_jaring);
+      const stop = Number(signal.sl_price);
+      const action = String(signal.action || '').toUpperCase();
+      return Number.isFinite(entry) && entry > 0 && Number.isFinite(stop) && stop > 0
+        && ((action === 'BUY' && stop < entry) || (action === 'SELL' && stop > entry));
+    }
+
+    function isRiskSignalActive(signal) {
+      const expiry = Date.parse(signal.kadaluarsa_sampai);
+      return Number.isFinite(expiry) && expiry >= Date.now();
+    }
+
+    function populateRiskSignalSelector(signals) {
+      const selector = document.getElementById('risk-signal-select');
+      const previousIndex = selector.value === '' ? -1 : Number(selector.value);
+      const previousSignal = Number.isInteger(previousIndex) && previousIndex >= 0
+        ? smcSignals[previousIndex]
+        : null;
+      const previousKey = previousSignal ? getRiskSignalKey(previousSignal) : '';
+      smcSignals = signals.filter(isRiskSignalActive);
+      selector.replaceChildren(new Option(smcSignals.length ? 'Pilih sinyal...' : 'Tidak ada sinyal aktif', ''));
+
+      smcSignals.forEach((signal, index) => {
+        const details = [
+          signal.symbol || 'Tanpa simbol',
+          String(signal.action || 'UNKNOWN').toUpperCase(),
+          signal.timeframe || '-',
+          formatSmcNumber(signal.entry_jaring)
+        ].filter(Boolean);
+        selector.add(new Option(details.join(' · '), String(index)));
+      });
+
+      let selectedIndex = previousKey
+        ? smcSignals.findIndex(signal => getRiskSignalKey(signal) === previousKey)
+        : -1;
+      if (selectedIndex < 0) {
+        selectedIndex = smcSignals.findIndex(isRiskSignalValid);
+      }
+      selector.value = selectedIndex >= 0 ? String(selectedIndex) : '';
+      updateRiskSignalPrices();
+    }
+
+    function formatRiskCurrency(value) {
+      return `${value.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+    }
+
+    function updateRiskSignalPrices() {
+      const selector = document.getElementById('risk-signal-select');
+      const index = selector.value === '' ? -1 : Number(selector.value);
+      const signal = Number.isInteger(index) && index >= 0 ? smcSignals[index] : null;
+      document.getElementById('risk-entry-price').value = signal && signal.entry_jaring != null
+        ? String(signal.entry_jaring)
+        : '';
+      document.getElementById('risk-stop-price').value = signal && signal.sl_price != null
+        ? String(signal.sl_price)
+        : '';
+      calculateRiskRecommendation();
+    }
+
+    function calculateRiskRecommendation() {
+      const message = document.getElementById('risk-calculator-message');
+      const values = document.getElementById('risk-calculator-values');
+      const showMessage = text => {
+        message.textContent = text;
+        values.classList.add('hidden');
+        values.classList.remove('grid');
+      };
+      const capital = Number(document.getElementById('risk-total-capital').value);
+      const riskPercent = Number(document.getElementById('risk-per-trade').value);
+      const margin = Number(document.getElementById('risk-margin').value);
+      const selectedSignal = document.getElementById('risk-signal-select').value;
+      const index = selectedSignal === '' ? -1 : Number(selectedSignal);
+      const signal = Number.isInteger(index) && index >= 0 ? smcSignals[index] : null;
+
+      if (!(capital > 0) || !(riskPercent > 0) || !(margin > 0)) {
+        showMessage('Isi total modal, risiko per trade, dan batas margin dengan angka lebih dari 0.');
+        return;
+      }
+      if (riskPercent > 100) {
+        showMessage('Risiko per trade tidak boleh lebih dari 100% modal.');
+        return;
+      }
+      if (margin > capital) {
+        showMessage('Batas margin per posisi tidak boleh lebih besar dari total modal.');
+        return;
+      }
+      if (!signal) {
+        showMessage('Tidak ada sinyal aktif. Tunggu sinyal SMC yang masih berlaku.');
+        return;
+      }
+      if (!isRiskSignalActive(signal)) {
+        showMessage('Sinyal sudah kedaluwarsa. Pilih sinyal aktif lainnya.');
+        return;
+      }
+      if (!isRiskSignalValid(signal)) {
+        showMessage('Sinyal tidak valid: BUY harus memiliki stop loss di bawah entry, sedangkan SELL harus di atas entry.');
+        return;
+      }
+
+      const entry = Number(signal.entry_jaring);
+      const stop = Number(signal.sl_price);
+      const stopDistancePercent = Math.abs(entry - stop) / entry * 100;
+      const riskAmount = capital * riskPercent / 100;
+      const positionSize = riskAmount / (stopDistancePercent / 100);
+      const leverage = Math.max(1, Math.ceil(positionSize / margin - 1e-10));
+      const usedMargin = positionSize / leverage;
+      if (![stopDistancePercent, riskAmount, positionSize, leverage, usedMargin].every(Number.isFinite)) {
+        showMessage('Hasil perhitungan di luar rentang angka yang dapat diproses. Periksa kembali nilai yang dimasukkan.');
+        return;
+      }
+
+      document.getElementById('risk-result-amount').textContent = formatRiskCurrency(riskAmount).trim();
+      document.getElementById('risk-result-distance').textContent = `${stopDistancePercent.toLocaleString('id-ID', { maximumFractionDigits: 4 })}%`;
+      document.getElementById('risk-result-position').textContent = formatRiskCurrency(positionSize).trim();
+      document.getElementById('risk-result-leverage').textContent = `${leverage.toLocaleString('id-ID')}x`;
+      document.getElementById('risk-result-margin-used').textContent = `Estimasi margin: ${formatRiskCurrency(usedMargin).trim()}`;
+
+      message.textContent = `Risiko maksimum dihitung sebesar ${riskPercent}% dari modal.`;
+      values.classList.remove('hidden');
+      values.classList.add('grid');
+    }
+
+    function initializeRiskCalculator() {
+      const capitalInput = document.getElementById('risk-total-capital');
+      const riskInput = document.getElementById('risk-per-trade');
+      const marginInput = document.getElementById('risk-margin');
+      capitalInput.value = localStorage.getItem(`${RISK_SETTINGS_KEY}-capital`) || '';
+      riskInput.value = localStorage.getItem(`${RISK_SETTINGS_KEY}-risk`) || '';
+      marginInput.value = localStorage.getItem(`${RISK_SETTINGS_KEY}-margin`) || '';
+
+      [capitalInput, riskInput, marginInput].forEach(input => {
+        input.addEventListener('input', () => {
+          localStorage.setItem(`${RISK_SETTINGS_KEY}-capital`, capitalInput.value);
+          localStorage.setItem(`${RISK_SETTINGS_KEY}-risk`, riskInput.value);
+          localStorage.setItem(`${RISK_SETTINGS_KEY}-margin`, marginInput.value);
+          calculateRiskRecommendation();
+        });
+      });
+      document.getElementById('risk-signal-select').addEventListener('change', updateRiskSignalPrices);
+      calculateRiskRecommendation();
+    }
+
+    document.getElementById('smc-signals-body').addEventListener('click', event => {
+      const button = event.target.closest('.smc-copy-price');
+      if (button) copySmcPrice(button.dataset.copyValue);
+    });
+
+    async function fetchSmcSignals(anonKey) {
+      try {
+        const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
+        const response = await fetch(
+          `${baseUrl}/rest/v1/smc_signals?select=id,created_at,symbol,timeframe,action,entry_jaring,sl_price,tp_price,leverage,margin_usd,kadaluarsa_sampai,ob_timestamp&order=created_at.desc&limit=100`,
+          {
+            cache: 'no-store',
+            headers: {
+              apikey: anonKey,
+              Authorization: `Bearer ${anonKey}`
+            }
+          }
+        );
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.message || result.error || 'Data sinyal SMC gagal dimuat.');
+        }
+        if (!Array.isArray(result)) {
+          throw new Error('Format data sinyal SMC tidak valid.');
+        }
+        renderSmcSignals(result);
+      } catch (err) {
+        console.error('Error fetching SMC signals:', err);
+        const message = err instanceof TypeError
+          ? 'Koneksi gagal saat memuat sinyal SMC.'
+          : `Gagal memuat sinyal SMC: ${err.message}`;
+        renderSmcSignalsMessage(message, 'Error');
+      }
+    }
+
+    async function fetchDashboardData(isConnecting = false) {
+      const badge = document.getElementById('status-badge');
+      supabaseConnectSubmit.disabled = true;
+      supabaseConnectSubmit.textContent = 'Menghubungkan...';
+      supabaseConnectionError.classList.add('hidden');
+      badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 flex items-center gap-2';
+      badge.innerHTML = `
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-yellow-500"></span>
+        </span>
+        Syncing...
+      `;
+
+      try {
+        const anonKey = getAccessKey();
+        if (!anonKey) {
+          throw new Error('Key akses belum dimasukkan. Masukkan key di kolom di atas.');
+        }
+
+        saveAccessKey(anonKey);
+
+        const baseUrl = SUPABASE_URL.replace(/\/+$/, '');
+        const authHeaders = {
+          apikey: anonKey,
+          Authorization: `Bearer ${anonKey}`
+        };
+
+        const [tradesRes, smcTradesRes] = await Promise.all([
+          fetch(`${baseUrl}/rest/v1/trades?select=*&order=created_at.asc`, {
+            cache: 'no-store',
+            headers: authHeaders
+          }),
+          fetch(`${baseUrl}/rest/v1/smc_trades?select=*&order=created_at.asc`, {
+            cache: 'no-store',
+            headers: authHeaders
+          })
+        ]);
+
+        const resultTrades = await tradesRes.json();
+        const resultSmcTrades = await smcTradesRes.json();
+
+        if (!tradesRes.ok) throw new Error(resultTrades.message || resultTrades.error || 'Data trades gagal dimuat.');
+        if (!smcTradesRes.ok) throw new Error(resultSmcTrades.message || resultSmcTrades.error || 'Data smc_trades gagal dimuat.');
+        if (!Array.isArray(resultTrades) || !Array.isArray(resultSmcTrades)) {
+          throw new Error('Format data tidak valid.');
+        }
+
+        if (isConnecting) {
+          supabaseConnectionGate.classList.add('hidden');
+          dashboardContent.hidden = false;
+          dashboardContent.classList.remove('hidden');
+        }
+
+        const formattedSmcTrades = resultSmcTrades.map(trade => ({
+          ...trade,
+          asset: `${trade.asset} (SMC)`
+        }));
+        const trades = [...resultTrades, ...formattedSmcTrades].sort(
+          (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)
+        );
+        dashboardTrades = trades;
+        renderStrategyFilter(trades);
+        renderStrategyCards(trades);
+        renderOpenTrades(trades);
+        renderTradeHistory(trades);
+        renderEquityChart(trades);
+        await fetchSmcSignals(anonKey);
+
+        badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-green-500/10 text-green-500 border border-green-500/20 flex items-center gap-2';
+        badge.innerHTML = `
+          <span class="relative flex h-2 w-2">
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+          </span>
+          Live / Terhubung
+        `;
+        badge.classList.add('live-indicator');
+      } catch (err) {
+        console.error('Error fetching data:', err);
+        if (isConnecting) {
+          dashboardContent.hidden = true;
+          dashboardContent.classList.add('hidden');
+          supabaseConnectionGate.classList.remove('hidden');
+          supabaseConnectionError.textContent = err instanceof TypeError
+            ? 'Koneksi gagal. Periksa key akses, URL project, dan izin baca data.'
+            : err.message;
+          supabaseConnectionError.classList.remove('hidden');
+        }
+        badge.className = 'px-3 py-1 text-xs font-semibold rounded-full bg-red-500/10 text-red-500 border border-red-500/20 flex items-center gap-2';
+        badge.innerHTML = `
+          <span class="relative flex h-2 w-2">
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+          </span>
+          Error Connection
+        `;
+      } finally {
+        supabaseConnectSubmit.disabled = false;
+        supabaseConnectSubmit.innerHTML = '<i data-lucide="plug-zap" class="w-4 h-4"></i> Coba Hubungkan';
+        lucide.createIcons();
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 3. RENDER METRIK PER STRATEGI
+    // -------------------------------------------------------------
+    function renderStrategyFilter(trades) {
+      const filter = document.getElementById('equity-strategy-filter');
+      const selectedAsset = filter.value;
+      const assets = [...new Set([
+        'XRPUSDT',
+        ...trades.map(trade => trade.asset).filter(Boolean)
+      ])];
+
+      filter.replaceChildren(new Option('Semua Strategi', 'all'));
+      assets.forEach(asset => {
+        filter.add(new Option(`${asset} - ${getStrategyLabel(asset)}`, asset));
+      });
+      filter.value = assets.includes(selectedAsset) ? selectedAsset : 'all';
+    }
+
+    // Animasi hitung naik untuk Total PnL (mulai dari nilai sebelumnya)
+    const pnlPrevious = {};
+    function animateCount(element) {
+      const target = Number(element.dataset.count);
+      if (!Number.isFinite(target)) return;
+      const key = element.dataset.asset || '';
+      const from = Number.isFinite(pnlPrevious[key]) ? pnlPrevious[key] : 0;
+      pnlPrevious[key] = target;
+      if (prefersReducedMotion || from === target) return;
+
+      const duration = 900;
+      const startedAt = performance.now();
+      const step = now => {
+        const progress = Math.min(1, (now - startedAt) / duration);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const value = from + (target - from) * eased;
+        element.textContent = `${value >= 0 ? '+' : ''}${value.toFixed(2)} $`;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      element.textContent = `${from >= 0 ? '+' : ''}${from.toFixed(2)} $`;
+      requestAnimationFrame(step);
+    }
+
+    function renderStrategyCards(trades) {
+      const assets = [...new Set([
+        'XRPUSDT',
+        ...trades.map(trade => trade.asset).filter(Boolean)
+      ])];
+      const container = document.getElementById('metrics-container');
+      container.innerHTML = '';
+
+      assets.forEach((asset, index) => {
+        const assetTrades = trades.filter(t => t.asset === asset && t.status === 'CLOSED');
+        const totalTrades = assetTrades.length;
+        const wins = assetTrades.filter(t => t.profit_loss > 0).length;
+        const losses = assetTrades.filter(t => t.profit_loss < 0).length;
+        const totalPnl = assetTrades.reduce((acc, t) => acc + (Number(t.profit_loss) || 0), 0);
+        const winrate = totalTrades > 0 ? ((wins / totalTrades) * 100).toFixed(1) : '0.0';
+        const parameters = getStrategyParameters(asset, trades);
+
+        const cardHtml = `
+          <article class="strategy-card rise glass-panel spot p-4 md:p-5 rounded-2xl space-y-3" style="--i:${index + 1}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h3 class="text-lg font-bold leading-tight text-white">
+                  ${escapeHtml(asset)}
+                </h3>
+                <span class="block truncate text-[11px] text-slate-400">Strategi ${escapeHtml(getStrategyLabel(asset))}</span>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold ${winrate >= 50 ? 'bg-green-500/20 text-green-400 border border-green-500/20' : 'bg-red-500/20 text-red-400 border border-red-500/20'}">
+                WR: ${winrate}%
+              </span>
+            </div>
+
+            <div class="wr-bar" aria-hidden="true"><span style="--w:${winrate}%"></span></div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div class="stat">
+                <p class="stat-label">Total Trades</p>
+                <p class="stat-value">${totalTrades}</p>
+              </div>
+              <div class="stat">
+                <p class="stat-label">Win / Loss</p>
+                <p class="stat-value"><span class="text-green-400">${wins}</span> <span class="text-slate-600">/</span> <span class="text-red-400">${losses}</span></p>
+              </div>
+              <div class="stat">
+                <p class="stat-label">Total PnL</p>
+                <p class="stat-value ${totalPnl >= 0 ? 'text-green-400' : 'text-red-400'}" data-asset="${escapeHtml(asset)}" data-count="${totalPnl.toFixed(2)}">
+                  ${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)} $
+                </p>
+              </div>
+            </div>
+
+            <details class="sm-details strategy-parameters-details rounded-xl border border-slate-800 bg-slate-900/60 overflow-hidden">
+              <summary class="px-3 py-2.5">
+                <span class="text-[13px] font-semibold text-slate-200">Parameter Strategi</span>
+                <span class="hidden sm:inline text-[11px] text-slate-500">${escapeHtml(parameters.source)}</span>
+              </summary>
+              <div class="px-3 pb-3">
+                <div class="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-3">
+                  <div>
+                    <p class="result-label">Leverage</p>
+                    <p class="mt-0.5 text-[13px] font-semibold text-white">${escapeHtml(parameters.leverage)}</p>
+                  </div>
+                  <div>
+                    <p class="result-label">Margin / Posisi</p>
+                    <p class="mt-0.5 text-[13px] font-semibold text-white">${escapeHtml(parameters.margin)} / ${escapeHtml(parameters.position)}</p>
+                  </div>
+                  <div>
+                    <p class="result-label">Stop Loss</p>
+                    <p class="mt-0.5 text-[13px] font-semibold text-red-300">${escapeHtml(parameters.stopLoss)}</p>
+                  </div>
+                  <div>
+                    <p class="result-label">Take Profit</p>
+                    <p class="mt-0.5 text-[13px] font-semibold text-green-300">${escapeHtml(parameters.takeProfit)}</p>
+                  </div>
+                  <div class="col-span-2 sm:col-span-2">
+                    <p class="result-label">Setup Entry</p>
+                    <p class="mt-0.5 text-[13px] text-slate-300">${escapeHtml(parameters.entry)}</p>
+                  </div>
+                </div>
+                <p class="mt-3 border-t border-slate-800 pt-2.5 text-[11px] leading-relaxed text-slate-500">
+                  Jarak SL/TP dihitung dari harga entry; harga aktual mengikuti entry setiap posisi. Ukuran posisi adalah estimasi margin × leverage dan belum memperhitungkan biaya atau slippage.
+                </p>
+              </div>
+            </details>
+          </article>
+        `;
+        container.insertAdjacentHTML('beforeend', cardHtml);
+      });
+
+      container.querySelectorAll('[data-count]').forEach(animateCount);
+    }
+
+    // -------------------------------------------------------------
+    // 4. RENDER TABEL HISTORI TRANSAKSI
+    // -------------------------------------------------------------
+    function renderTradeRows(trades) {
+      return [...trades].reverse().map((trade, index) => {
+        const status = String(trade.status || '').toUpperCase();
+        const profitLoss = Number(trade.profit_loss);
+        const hasProfitLoss = Number.isFinite(profitLoss);
+        const pnlText = status === 'CLOSED' && hasProfitLoss
+          ? `<span class="font-bold ${profitLoss >= 0 ? 'text-green-400' : 'text-red-400'}">${profitLoss > 0 ? '+' : ''}${profitLoss} USDT</span>`
+          : status === 'PENDING'
+            ? '<span class="text-amber-400 italic font-medium">Menunggu entry</span>'
+          : status === 'OPEN'
+            ? `<span class="text-blue-400 italic font-medium">Berjalan</span>`
+            : '<span class="text-slate-500">-</span>';
+        const type = String(trade.type || '').toUpperCase();
+        const typeBadge = type === 'LONG'
+          ? '<span class="px-2 py-1 text-[10px] font-bold bg-green-500/20 text-green-400 rounded border border-green-500/20 tracking-wider">LONG</span>'
+          : '<span class="px-2 py-1 text-[10px] font-bold bg-red-500/20 text-red-400 rounded border border-red-500/20 tracking-wider">SHORT</span>';
+        const timestamp = Date.parse(trade.created_at);
+        const dateFormatted = Number.isNaN(timestamp)
+          ? '-'
+          : new Date(timestamp).toLocaleString('id-ID', {
+              month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+        const entryPrice = trade.price == null ? '-' : `$${escapeHtml(trade.price)}`;
+        const exitPrice = trade.close_price == null || trade.close_price === ''
+          ? '-'
+          : `$${escapeHtml(trade.close_price)}`;
+        const statusClasses = status === 'OPEN'
+          ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+          : status === 'PENDING'
+            ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+            : 'bg-slate-800 text-slate-400 border border-slate-700';
+
+        return `
+          <tr class="trade-row hover:bg-slate-800/40 transition-colors" style="animation-delay: ${Math.min(index * 60, 420)}ms">
+            <td class="text-xs text-slate-400 whitespace-nowrap">${escapeHtml(dateFormatted)}</td>
+            <td class="font-bold text-white">${escapeHtml(trade.asset || '-')}</td>
+            <td>${typeBadge}</td>
+            <td class="font-medium">${entryPrice}</td>
+            <td class="font-medium">${exitPrice}</td>
+            <td>
+              <span class="px-2 py-1 text-[10px] font-semibold rounded-full tracking-wider whitespace-nowrap ${statusClasses} ${status === 'OPEN' ? 'open-status-pulse' : ''}">${escapeHtml(status === 'PENDING' ? 'MENUNGGU ENTRY' : status || '-')}</span>
+            </td>
+            <td class="text-right">${pnlText}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderOpenTrades(trades) {
+      const activeTrades = trades.filter(trade =>
+        ['OPEN', 'PENDING'].includes(String(trade.status || '').toUpperCase())
+      );
+      const openCount = activeTrades.filter(trade =>
+        String(trade.status || '').toUpperCase() === 'OPEN'
+      ).length;
+      const pendingCount = activeTrades.length - openCount;
+      const tbody = document.getElementById('open-trades-body');
+      document.getElementById('open-trades-panel').classList.toggle('has-open-trades', activeTrades.length > 0);
+      document.getElementById('open-trades-count').innerText = `${openCount} Open • ${pendingCount} Menunggu`;
+      tbody.innerHTML = activeTrades.length
+        ? renderTradeRows(activeTrades)
+        : '<tr><td colspan="7" class="text-center text-slate-500">Tidak ada posisi open atau setup yang menunggu entry.</td></tr>';
+    }
+
+    function renderTradeHistory(trades) {
+      const closedTrades = trades.filter(trade => String(trade.status || '').toUpperCase() === 'CLOSED');
+      const tbody = document.getElementById('trade-history-body');
+      document.getElementById('total-trades-count').innerText = `Total: ${closedTrades.length} Trades`;
+      tbody.innerHTML = closedTrades.length
+        ? renderTradeRows(closedTrades)
+        : '<tr><td colspan="7" class="text-center text-slate-500">Belum ada trade yang selesai.</td></tr>';
+    }
+
+    // -------------------------------------------------------------
+    // 5. RENDER GRAFIK EQUITY CURVE (CHART.JS)
+    // -------------------------------------------------------------
+    function renderEquityChart(trades) {
+      const selectedAsset = document.getElementById('equity-strategy-filter').value;
+      const closedTrades = trades
+        .filter(t => t.status === 'CLOSED' && (selectedAsset === 'all' || t.asset === selectedAsset))
+        .sort((a, b) => new Date(a.closed_at || a.created_at) - new Date(b.closed_at || b.created_at));
+      
+      let runningPnl = 0;
+      const labels = [];
+      const dataPoints = [];
+
+      closedTrades.forEach(t => {
+        runningPnl += Number(t.profit_loss) || 0;
+        const time = new Date(t.closed_at || t.created_at).toLocaleString('id-ID', {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        labels.push(time);
+        dataPoints.push(parseFloat(runningPnl.toFixed(2)));
+      });
+
+      const ctx = document.getElementById('equityChart').getContext('2d');
+
+      if (equityChartInstance) {
+        equityChartInstance.destroy();
+      }
+
+      // Gradien untuk grafik
+      let gradient = ctx.createLinearGradient(0, 0, 0, ctx.canvas.clientHeight || 260);
+      gradient.addColorStop(0, 'rgba(168, 85, 247, 0.4)'); // Purple-500
+      gradient.addColorStop(1, 'rgba(168, 85, 247, 0)');
+
+      equityChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `Accumulated PnL - ${selectedAsset === 'all' ? 'Semua Strategi' : getStrategyLabel(selectedAsset)} ($)`,
+            data: dataPoints,
+            borderColor: '#a855f7', // Purple-500
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: '#a855f7',
+            pointHoverBorderWidth: 2,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: prefersReducedMotion ? 0 : 1000, easing: 'easeOutQuart' },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                titleColor: '#f8fafc',
+                bodyColor: '#cbd5e1',
+                borderColor: '#334155',
+                borderWidth: 1,
+                padding: 10,
+                displayColors: false,
+                callbacks: {
+                    label: function(context) {
+                        return 'PnL: $' + context.parsed.y;
+                    }
+                }
+            }
+          },
+          scales: {
+            x: { 
+                grid: { color: 'rgba(51, 65, 85, 0.5)', borderDash: [5, 5] }, 
+                ticks: { color: '#64748b', font: { size: 10, family: 'Inter' }, maxTicksLimit: 6, maxRotation: 0 } 
+            },
+            y: { 
+                grid: { color: 'rgba(51, 65, 85, 0.5)', borderDash: [5, 5] }, 
+                ticks: { color: '#64748b', font: { size: 10, family: 'Inter' }, maxTicksLimit: 6, callback: function(value) { return '$' + value; } } 
+            }
+          },
+          interaction: {
+            intersect: false,
+            mode: 'index',
+          },
+        }
+      });
+    }
+
+    document.getElementById('equity-strategy-filter').addEventListener('change', () => {
+      renderEquityChart(dashboardTrades);
+    });
+
+    // -------------------------------------------------------------
+    // 6. LAPISAN UI: TAB, INDIKATOR, BADGE, SOROTAN KURSOR
+    // -------------------------------------------------------------
+    const TAB_STORAGE_KEY = 'bot-monitor-active-tab';
+    const tabNav = document.getElementById('dash-tabs');
+    const tabIndicator = tabNav.querySelector('.tab-indicator');
+    const tabButtons = Array.from(tabNav.querySelectorAll('[role="tab"]'));
+    const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
+    let activeTabIndex = 0;
+    let tabIndicatorReady = false;
+
+    function positionTabIndicator() {
+      const button = tabButtons[activeTabIndex];
+      if (!button || !button.offsetWidth) return;
+      if (!tabIndicatorReady) tabIndicator.style.transition = 'none';
+      tabIndicator.style.width = `${button.offsetWidth}px`;
+      tabIndicator.style.transform = `translateX(${button.offsetLeft}px)`;
+      if (!tabIndicatorReady) {
+        tabIndicator.getBoundingClientRect();
+        tabIndicator.style.transition = '';
+        tabIndicatorReady = true;
+      }
+    }
+
+    function setActiveTab(name, { scroll = false, save = true } = {}) {
+      const nextIndex = tabButtons.findIndex(button => button.dataset.tab === name);
+      if (nextIndex < 0) return;
+      const changed = nextIndex !== activeTabIndex;
+      const direction = nextIndex >= activeTabIndex ? 'dir-forward' : 'dir-back';
+      activeTabIndex = nextIndex;
+
+      tabButtons.forEach((button, index) => {
+        const isActive = index === nextIndex;
+        button.setAttribute('aria-selected', String(isActive));
+        button.tabIndex = isActive ? 0 : -1;
+      });
+      tabPanels.forEach(panel => {
+        const isActive = panel.dataset.panel === name;
+        panel.classList.remove('dir-forward', 'dir-back');
+        if (isActive && changed) panel.classList.add(direction);
+        panel.hidden = !isActive;
+      });
+
+      positionTabIndicator();
+      if (save) {
+        try { localStorage.setItem(TAB_STORAGE_KEY, name); } catch (error) { /* abaikan */ }
+      }
+      if (changed) {
+        if (name === 'overview' && equityChartInstance) equityChartInstance.resize();
+        if (scroll) {
+          const top = dashboardContent.getBoundingClientRect().top + window.scrollY - 72;
+          if (window.scrollY > top) {
+            window.scrollTo({ top, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+          }
+        }
+      }
+    }
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => setActiveTab(button.dataset.tab, { scroll: true }));
+    });
+    tabNav.addEventListener('keydown', event => {
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      let next = activeTabIndex;
+      if (event.key === 'ArrowRight') next = (activeTabIndex + 1) % tabButtons.length;
+      if (event.key === 'ArrowLeft') next = (activeTabIndex - 1 + tabButtons.length) % tabButtons.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabButtons.length - 1;
+      setActiveTab(tabButtons[next].dataset.tab);
+      tabButtons[next].focus();
+    });
+
+    if ('ResizeObserver' in window) new ResizeObserver(positionTabIndicator).observe(tabNav);
+    window.addEventListener('resize', positionTabIndicator);
+
+    // Badge jumlah pada tab (membaca elemen yang sudah diisi logika data)
+    function bindTabBadge(sourceId, badgeId, readCount, mutationOptions) {
+      const source = document.getElementById(sourceId);
+      const badge = document.getElementById(badgeId);
+      const update = () => {
+        const count = readCount(source);
+        badge.textContent = count > 0 ? String(count) : '';
+        badge.hidden = !(count > 0);
+      };
+      new MutationObserver(update).observe(source, mutationOptions);
+      update();
+    }
+    bindTabBadge('open-trades-count', 'badge-open', source => {
+      const numbers = (source.textContent || '').match(/\d+/g) || [];
+      return numbers.slice(0, 2).reduce((total, value) => total + Number(value), 0);
+    }, { childList: true, characterData: true, subtree: true });
+    bindTabBadge('risk-signal-select', 'badge-signals', source =>
+      Array.from(source.options).filter(option => option.value !== '').length,
+    { childList: true });
+
+    // Sorotan lembut mengikuti kursor pada panel kaca
+    document.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse') return;
+      const panel = event.target.closest ? event.target.closest('.spot') : null;
+      if (!panel) return;
+      const rect = panel.getBoundingClientRect();
+      panel.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+      panel.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    }, { passive: true });
+
+    initializeRiskCalculator();
+    window.setInterval(() => populateRiskSignalSelector(smcSignals), 60000);
+
+    let initialTab = 'overview';
+    try { initialTab = localStorage.getItem(TAB_STORAGE_KEY) || 'overview'; } catch (error) { /* abaikan */ }
+    setActiveTab(initialTab, { save: false });
+
+    const savedKey = loadSavedAccessKey();
+    if (savedKey) {
+      fetchDashboardData(true);
+    }
+  </script>
+  <script type="text/javascript">
+var infolinks_pid = 3447906;
+var infolinks_wsid = 0;
+</script>
+<script type="text/javascript" src="https://resources.infolinks.com/js/infolinks_main.js"></script>
+ 
+</body>
+</html>
