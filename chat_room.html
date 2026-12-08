@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#060b12">
+  <title>Ruang Chat</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #060b12;
+      --panel: #0c1420;
+      --panel-2: #111c2b;
+      --line: rgba(148, 163, 184, .12);
+      --text: #e6edf6;
+      --muted: #7d8da1;
+      --gold: #e8c36a;
+      --gold-2: #b8913a;
+      --green: #19c37d;
+      --green-2: #0b8f5c;
+      --cyan: #53bdeb;
+      --red: #f0616d;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --spring: cubic-bezier(.34, 1.45, .64, 1);
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; color: var(--text); font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(900px 480px at 85% -10%, rgba(232, 195, 106, .10), transparent 60%),
+        radial-gradient(700px 420px at -10% 110%, rgba(25, 195, 125, .09), transparent 60%),
+        var(--bg);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Grid chart halus di belakang */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, .045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+      mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+    }
+    section, #adminModal { position: relative; z-index: 1; }
+
+    @keyframes fade-up { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 0 rgba(25, 195, 125, .55); } 50% { box-shadow: 0 0 0 6px rgba(25, 195, 125, 0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes sweep { 0%, 100% { transform: translateX(-120%); } 50% { transform: translateX(320%); } }
+    @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+
+    /* ---------- Logo / foto brand ---------- */
+    .logo {
+      position: relative; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden;
+      border-radius: 9999px; color: #1a1305;
+      background: conic-gradient(from 210deg, var(--gold), var(--gold-2), #fff3c9, var(--gold));
+      padding: 2px; box-shadow: 0 0 0 1px rgba(232, 195, 106, .35), 0 6px 20px -6px rgba(232, 195, 106, .5);
+    }
+    .logo > * { border-radius: inherit; width: 100%; height: 100%; }
+    .logo img { object-fit: cover; display: block; background: var(--panel); }
+    .logo .logo-fallback { display: grid; place-items: center; background: linear-gradient(145deg, #1a2433, #0b121c); color: var(--gold); }
+    .logo .logo-fallback svg { width: 55%; height: 55%; }
+    .logo.has-img .logo-fallback { display: none; }
+    .logo:not(.has-img) img { display: none; }
+
+    /* ---------- Login ---------- */
+    #login { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+    #loginForm {
+      width: 100%; max-width: 24rem; padding: 1.75rem 1.5rem; display: flex; flex-direction: column; gap: 1rem;
+      border-radius: 1.5rem; border: 1px solid var(--line);
+      background: linear-gradient(160deg, rgba(17, 28, 43, .9), rgba(8, 14, 22, .92));
+      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .05);
+      animation: fade-up .6s var(--ease) both; position: relative; overflow: hidden;
+    }
+    #loginForm::before { content: ""; position: absolute; top: 0; left: 0; width: 35%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); animation: sweep 6s ease-in-out infinite; }
+    #loginForm .logo { width: 4.5rem; height: 4.5rem; margin: 0 auto; }
+    #loginForm h1 { margin: .75rem 0 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; }
+    #loginForm p { margin: .25rem 0 0; font-size: .85rem; color: var(--muted); }
+
+    .field {
+      width: 100%; border-radius: .9rem; border: 1px solid var(--line); background: rgba(6, 11, 18, .7); color: var(--text);
+      padding: .85rem 1rem; font-size: 16px; font-family: inherit; outline: none;
+      transition: border-color .25s, box-shadow .25s, background-color .25s;
+    }
+    .field::placeholder { color: #55657a; }
+    .field:focus { border-color: rgba(232, 195, 106, .65); box-shadow: 0 0 0 3px rgba(232, 195, 106, .14); }
+    .btn-gold {
+      width: 100%; border: 0; border-radius: .9rem; padding: .85rem 1rem; cursor: pointer; font-weight: 700; font-size: .95rem;
+      color: #1a1305; background: linear-gradient(135deg, #f3d68a, var(--gold) 45%, var(--gold-2));
+      box-shadow: 0 10px 24px -10px rgba(232, 195, 106, .7); transition: transform .3s var(--spring), filter .25s;
+    }
+    .btn-gold:active { transform: scale(.97); }
+    @media (hover: hover) { .btn-gold:hover { filter: brightness(1.08); } }
+
+    /* ---------- Ruang chat ---------- */
+    #chat {
+      height: 100dvh; max-width: 56rem; margin: 0 auto; display: flex; flex-direction: column;
+      border-inline: 1px solid var(--line); background: rgba(6, 11, 18, .55);
+      -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    }
+    #chatHeader {
+      position: relative; display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem;
+      padding-top: max(.7rem, env(safe-area-inset-top));
+      background: linear-gradient(180deg, rgba(17, 28, 43, .95), rgba(12, 20, 32, .92));
+      border-bottom: 1px solid var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    }
+    #chatHeader::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 30%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); animation: sweep 8s ease-in-out infinite; }
+    #brand { display: flex; align-items: center; gap: .75rem; min-width: 0; user-select: none; -webkit-user-select: none; cursor: default; }
+    #brand .logo { width: 2.6rem; height: 2.6rem; }
+    #brand h1 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: .01em; line-height: 1.2; }
+    #statusLine { display: flex; align-items: center; gap: .4rem; margin-top: .1rem; font-size: .72rem; color: var(--muted); }
+    #statusDot { width: .45rem; height: .45rem; border-radius: 9999px; background: #6b7a8c; transition: background-color .3s; }
+    #chatHeader[data-state="online"] #statusDot { background: var(--green); animation: pulse-dot 2s infinite; }
+    #chatHeader[data-state="online"] #status { color: #7fe3b4; }
+    #chatHeader[data-state="retry"] #statusDot { background: var(--gold); }
+    #chatHeader[data-state="off"] #statusDot { background: var(--red); }
+    .live-chip {
+      margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .65rem; border-radius: 9999px;
+      font-size: .65rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--gold); border: 1px solid rgba(232, 195, 106, .3); background: rgba(232, 195, 106, .07);
+    }
+    .live-chip svg { width: .8rem; height: .8rem; }
+
+    #scroller { position: relative; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: .75rem .75rem 1rem; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #243246 transparent; }
+    @media (min-width: 640px) { #scroller { padding-inline: 1.25rem; } }
+    #olderBtn {
+      font-size: .75rem; padding: .4rem .9rem; border-radius: 9999px; cursor: pointer; color: var(--cyan);
+      background: rgba(83, 189, 235, .08); border: 1px solid rgba(83, 189, 235, .25); margin-bottom: .5rem; transition: background-color .2s, transform .3s var(--spring);
+    }
+    #olderBtn:active { transform: scale(.95); }
+    #list { display: flex; flex-direction: column; gap: .3rem; }
+
+    .row { display: flex; }
+    .row.live { animation: fade-up .38s var(--ease) both; }
+    .bubble {
+      position: relative; max-width: 86%; padding: .45rem .7rem .35rem; border-radius: 1rem; border: 1px solid var(--line);
+      background: linear-gradient(160deg, #142033, #0f1926); box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .8);
+      border-top-left-radius: .35rem;
+    }
+    @media (min-width: 640px) { .bubble { max-width: 66%; } }
+    .row.me { justify-content: flex-end; }
+    .row.me .bubble {
+      background: linear-gradient(150deg, #0e7a52, #0a5c3f); border-color: rgba(25, 195, 125, .28);
+      border-top-left-radius: 1rem; border-top-right-radius: .35rem;
+    }
+    .b-name { font-size: .72rem; font-weight: 700; letter-spacing: .01em; margin-bottom: .1rem; }
+    .b-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.45; }
+    .b-time { margin-top: .1rem; text-align: right; font-size: .66rem; color: rgba(230, 237, 246, .45); font-variant-numeric: tabular-nums; }
+    .bubble img, .bubble video { display: block; max-width: 100%; max-height: 20rem; border-radius: .7rem; margin: .2rem 0; background: #000; }
+    .date-sep {
+      align-self: center; margin: .6rem 0 .3rem; padding: .25rem .8rem; border-radius: 9999px; font-size: .68rem; letter-spacing: .06em;
+      color: var(--muted); background: rgba(17, 28, 43, .85); border: 1px solid var(--line);
+    }
+    #notices { display: flex; flex-direction: column; align-items: center; gap: .3rem; margin-top: .5rem; }
+    .notice {
+      max-width: 92%; padding: .5rem .8rem; border-radius: .8rem; text-align: center; white-space: pre-wrap; font-size: .75rem;
+      color: #f6dc9a; background: rgba(232, 195, 106, .08); border: 1px solid rgba(232, 195, 106, .25); animation: fade-up .35s var(--ease) both;
+    }
+
+    #toBottom {
+      position: absolute; right: 1rem; bottom: 5.4rem; z-index: 5; width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
+      border-radius: 9999px; border: 1px solid var(--line); background: rgba(17, 28, 43, .92); color: var(--gold); cursor: pointer;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .8); opacity: 0; transform: translateY(8px) scale(.9); pointer-events: none;
+      transition: opacity .25s, transform .35s var(--spring);
+    }
+    #toBottom.show { opacity: 1; transform: none; pointer-events: auto; }
+    #toBottom svg { width: 1.1rem; height: 1.1rem; }
+
+    #preview {
+      display: flex; align-items: center; gap: .75rem; padding: .55rem 1rem; background: var(--panel-2); border-top: 1px solid var(--line);
+      animation: fade-up .3s var(--ease) both;
+    }
+    #previewThumb { width: 3.5rem; height: 3.5rem; flex: 0 0 auto; border-radius: .7rem; overflow: hidden; background: #000; border: 1px solid var(--line); }
+    #previewName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+    #previewCancel { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border: 0; border-radius: .7rem; background: transparent; color: var(--muted); cursor: pointer; transition: background-color .2s, color .2s; }
+    #previewCancel:hover { background: rgba(240, 97, 109, .12); color: var(--red); }
+    #previewCancel svg { width: 1.1rem; height: 1.1rem; }
+
+    #composer {
+      display: flex; align-items: flex-end; gap: .5rem; padding: .6rem .75rem; padding-bottom: max(.6rem, env(safe-area-inset-bottom));
+      background: linear-gradient(0deg, rgba(12, 20, 32, .98), rgba(17, 28, 43, .95)); border-top: 1px solid var(--line);
+    }
+    .icon-btn {
+      position: relative; flex: 0 0 auto; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; cursor: pointer;
+      border-radius: 9999px; color: var(--muted); background: transparent; transition: color .2s, background-color .2s, transform .3s var(--spring);
+    }
+    .icon-btn:hover { color: var(--gold); background: rgba(232, 195, 106, .08); }
+    .icon-btn:active { transform: scale(.9); }
+    .icon-btn svg { width: 1.35rem; height: 1.35rem; }
+    #textInput {
+      flex: 1; min-width: 0; resize: none; max-height: 8rem; border-radius: 1.4rem; border: 1px solid var(--line); background: rgba(6, 11, 18, .75);
+      color: var(--text); padding: .7rem 1rem; font-size: 16px; line-height: 1.35; font-family: inherit; outline: none;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    #textInput::placeholder { color: #55657a; }
+    #textInput:focus { border-color: rgba(232, 195, 106, .5); box-shadow: 0 0 0 3px rgba(232, 195, 106, .1); }
+    #sendBtn {
+      flex: 0 0 auto; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; cursor: pointer; border-radius: 9999px;
+      color: #1a1305; background: linear-gradient(135deg, #f3d68a, var(--gold) 45%, var(--gold-2));
+      box-shadow: 0 8px 20px -8px rgba(232, 195, 106, .8); transition: transform .3s var(--spring), opacity .2s;
+    }
+    #sendBtn:active { transform: scale(.88); }
+    #sendBtn:disabled { opacity: .55; cursor: default; }
+    #sendBtn svg { width: 1.2rem; height: 1.2rem; }
+    #sendBtn .spin { display: none; width: 1.1rem; height: 1.1rem; border-radius: 9999px; border: 2px solid rgba(26, 19, 5, .3); border-top-color: #1a1305; animation: spin .7s linear infinite; }
+    #sendBtn[data-busy="1"] svg { display: none; }
+    #sendBtn[data-busy="1"] .spin { display: block; }
+
+    /* ---------- Modal admin ---------- */
+    #adminModal {
+      position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(2, 5, 9, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade-in .25s both;
+    }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    #adminForm {
+      width: 100%; max-height: 92dvh; overflow-y: auto; display: flex; flex-direction: column; gap: .8rem;
+      padding: 1.1rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom)); border: 1px solid var(--line); border-bottom: 0;
+      border-radius: 1.5rem 1.5rem 0 0; background: var(--panel); box-shadow: 0 -20px 50px rgba(0, 0, 0, .6); animation: sheet-up .4s var(--ease) both;
+    }
+    #adminForm::before { content: ""; align-self: center; width: 2.5rem; height: 4px; border-radius: 4px; background: #2a384c; margin-bottom: .2rem; }
+    @media (min-width: 640px) {
+      #adminModal { align-items: center; padding: 1rem; }
+      #adminForm { max-width: 26rem; border-bottom: 1px solid var(--line); border-radius: 1.25rem; }
+      #adminForm::before { display: none; }
+    }
+    #adminForm h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .sub-h { margin: .2rem 0 0; font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+    .hint { margin: 0; font-size: .74rem; line-height: 1.6; color: var(--muted); }
+    .hint code { padding: .05rem .35rem; border-radius: .35rem; background: rgba(148, 163, 184, .12); color: #cbd5e1; font-size: .72rem; }
+    .logo-row { display: flex; align-items: center; gap: .9rem; }
+    .logo-row .logo { width: 3.6rem; height: 3.6rem; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .6rem .9rem; border-radius: .8rem; cursor: pointer;
+      font-size: .82rem; font-weight: 600; color: var(--text); background: rgba(148, 163, 184, .08); border: 1px solid var(--line); transition: background-color .2s, transform .3s var(--spring);
+    }
+    .btn-ghost:active { transform: scale(.95); }
+    .btn-ghost:hover { background: rgba(148, 163, 184, .16); }
+    .btn-ghost svg { width: 1rem; height: 1rem; }
+    .admin-actions { display: flex; gap: .5rem; align-items: center; margin-top: .2rem; }
+    .admin-actions .btn-gold { width: auto; padding: .7rem 1.3rem; }
+    .btn-danger { margin-right: auto; border: 0; background: transparent; color: var(--red); font-size: .82rem; cursor: pointer; padding: .6rem .2rem; }
+    .btn-plain { border: 0; background: transparent; color: var(--muted); font-size: .85rem; cursor: pointer; padding: .6rem .8rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG ikon dipakai ulang -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21.85 12.5a.6.6 0 0 0 0-1.1L3.4 3.6a.6.6 0 0 0-.84.7L4.9 11l9.6 1-9.6 1-2.34 6.7a.6.6 0 0 0 .84.7Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  </svg>
+
+  <!-- Layar masuk -->
+  <section id="login" hidden>
+    <form id="loginForm">
+      <div style="text-align:center">
+        <div class="logo js-logo"><img alt="Logo" decoding="async"><div class="logo-fallback"><svg><use href="#i-chart"/></svg></div></div>
+        <h1 class="js-title">Ruang Chat</h1>
+        <p>Masukkan nama tampilan untuk mulai</p>
+      </div>
+      <input id="nameInput" class="field" maxlength="40" required autocomplete="nickname" placeholder="Nama tampilan">
+      <button class="btn-gold">Masuk</button>
+    </form>
+  </section>
+
+  <!-- Ruang chat -->
+  <section id="chat" hidden>
+    <header id="chatHeader" data-state="connecting">
+      <div id="brand">
+        <div class="logo js-logo"><img alt="Logo" decoding="async"><div class="logo-fallback"><svg><use href="#i-chart"/></svg></div></div>
+        <div style="min-width:0">
+          <h1 class="js-title">Ruang Chat</h1>
+          <div id="statusLine"><span id="statusDot"></span><span id="status">menghubungkan…</span></div>
+        </div>
+      </div>
+      <span class="live-chip"><svg><use href="#i-chart"/></svg>Live</span>
+    </header>
+
+    <main id="scroller">
+      <div style="text-align:center">
+        <button id="olderBtn" hidden>Muat pesan sebelumnya</button>
+      </div>
+      <div id="list"></div>
+      <div id="notices"></div>
+    </main>
+
+    <button id="toBottom" type="button" aria-label="Ke pesan terbaru"><svg><use href="#i-down"/></svg></button>
+
+    <div id="preview" hidden>
+      <div id="previewThumb"></div>
+      <span id="previewName"></span>
+      <button id="previewCancel" type="button" aria-label="Batalkan lampiran"><svg><use href="#i-x"/></svg></button>
+    </div>
+
+    <form id="composer">
+      <label class="icon-btn" title="Kirim foto/video">
+        <svg><use href="#i-clip"/></svg>
+        <input id="fileInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="sr-only">
+      </label>
+      <textarea id="textInput" rows="1" maxlength="4000" placeholder="Ketik pesan"></textarea>
+      <button id="sendBtn" aria-label="Kirim"><svg><use href="#i-send"/></svg><span class="spin"></span></button>
+    </form>
+  </section>
+
+  <!-- Panel admin (tersembunyi: klik logo/judul 5 kali) -->
+  <div id="adminModal" hidden>
+    <form id="adminForm">
+      <h2>Pengaturan Admin</h2>
+
+      <p class="sub-h">Foto / logo</p>
+      <div class="logo-row">
+        <div class="logo js-logo"><img alt="Logo" decoding="async"><div class="logo-fallback"><svg><use href="#i-chart"/></svg></div></div>
+      </div>
+      <p class="hint">Logo ini dimuat dari <code>BRAND_LOGO_URL</code> dan tampil untuk semua orang. Untuk menggantinya, tambahkan gambar ke repositori GitHub lalu ubah URL di konfigurasi file dan deploy ulang GitHub Pages.</p>
+
+      <p class="sub-h">Worker</p>
+      <input id="workerUrl" class="field" type="url" required placeholder="https://nama.akun.workers.dev" autocomplete="off">
+      <input id="workerToken" class="field" type="password" placeholder="Token admin (jika diset)" autocomplete="off">
+      <p class="hint">
+        Disimpan hanya di browser ini.<br>
+        <code>/delete 1 hari</code> : lebih tua dari 1 hari<br>
+        <code>/delete awal 1 hari</code> : 1 hari pertama riwayat<br>
+        <code>/delete 50 pesan</code> : 50 pesan terlama
+      </p>
+      <div class="admin-actions">
+        <button type="button" id="adminReset" class="btn-danger">Hapus URL</button>
+        <button type="button" id="adminClose" class="btn-plain">Tutup</button>
+        <button class="btn-gold">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+// ===================== KONFIGURASI (isi di sini) =====================
+const SUPABASE_URL      = "https://blobtwzuuqjhrqwqnezx.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsb2J0d3p1dXFqaHJxd3FuZXp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxMzAyODUsImV4cCI6MjEwMDcwNjI4NX0.cTaIAhvHxgqg1AZTGKqV63ZaUBUj8DO6_Z9rOO8u_QE"; // sb_publishable_... (JANGAN secret key!)
+const ROOM_ID           = "umum";                     // huruf kecil, angka, - atau _
+const ROOM_TITLE        = "Ruang Chat";               // judul yang tampil di header & layar masuk
+const BRAND_LOGO_URL    = "logo.jpg";             // file statis di GitHub Pages, tampil untuk SEMUA orang
+// =====================================================================
+
+const BUCKET = "chat-media";
+const PAGE = 100;
+const MAX_VIDEO = 15 * 1024 * 1024;
+
+const $ = (id) => document.getElementById(id);
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+
+const randomId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+let db, myName, mySession;
+const rendered = new Map(); // id -> elemen
+let pendingFile = null;
+let previewUrl = null;
+let busy = false;
+
+// ---------- Logo / foto brand ----------
+function applyBrand() {
+  document.title = ROOM_TITLE;
+  document.querySelectorAll(".js-title").forEach((n) => (n.textContent = ROOM_TITLE));
+  const src = BRAND_LOGO_URL;
+  document.querySelectorAll(".js-logo").forEach((box) => {
+    const img = box.querySelector("img");
+    if (!src) { box.classList.remove("has-img"); img.removeAttribute("src"); return; }
+    img.onload = () => box.classList.add("has-img");
+    img.onerror = () => box.classList.remove("has-img");
+    img.src = src;
+  });
+  // Favicon ikut foto
+  let link = document.querySelector('link[rel="icon"]');
+  if (src) {
+    if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.append(link); }
+    link.href = src;
+  } else if (link) link.remove();
+}
+
+// ---------- Masuk ----------
+function boot() {
+  applyBrand();
+  myName = store.get("chat_name");
+  mySession = store.get("chat_session_id");
+  if (myName) {
+    if (!mySession) { mySession = randomId(); store.set("chat_session_id", mySession); }
+    startChat();
+  } else {
+    $("login").hidden = false;
+  }
+}
+
+$("loginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("nameInput").value.trim();
+  if (!name) return;
+  myName = name;
+  mySession = randomId();
+  store.set("chat_name", myName);
+  store.set("chat_session_id", mySession);
+  startChat();
+});
+
+// ---------- Realtime & riwayat ----------
+function setState(state, text) {
+  $("chatHeader").dataset.state = state;
+  $("status").textContent = text;
+}
+
+function startChat() {
+  $("login").hidden = true;
+  $("chat").hidden = false;
+
+  if (!window.supabase || SUPABASE_URL.includes("PROJECT-ANDA")) {
+    notice(window.supabase ? "Isi SUPABASE_URL dan SUPABASE_ANON_KEY di index.html." : "Library Supabase gagal dimuat.");
+    setState("off", "belum terhubung");
+    $("sendBtn").disabled = true;
+    return;
+  }
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  db.channel(`room-${ROOM_ID}`)
+    .on("postgres_changes",
+      { event: "INSERT", schema: "public", table: "messagesss", filter: `room_id=eq.${ROOM_ID}` },
+      (p) => addMessage(p.new, true))
+    // Event DELETE tidak bisa difilter; hanya berisi id.
+    .on("postgres_changes",
+      { event: "DELETE", schema: "public", table: "messagesss" },
+      (p) => removeMessage(p.old.id))
+    .subscribe((state) => {
+      if (state === "SUBSCRIBED") setState("online", "online");
+      else setState("retry", "menyambung ulang…");
+      if (state === "SUBSCRIBED") reload(); // juga menambal pesan yang terlewat
+    });
+
+  reload();
+}
+
+async function fetchPage(beforeId) {
+  let q = db.from("messagesss").select("*").eq("room_id", ROOM_ID)
+    .order("id", { ascending: false }).limit(PAGE);
+  if (beforeId) q = q.lt("id", beforeId);
+  const { data, error } = await q;
+  if (error) throw error;
+  return data;
+}
+
+let reloadSeq = 0;
+async function reload() {
+  const seq = ++reloadSeq;
+  try {
+    const data = await fetchPage();
+    if (seq !== reloadSeq) return;
+    // Buang pesan yang sudah tidak ada di server (terhapus saat offline).
+    const ids = new Set(data.map((m) => m.id));
+    const oldest = data.length === PAGE ? data[data.length - 1].id : 0;
+    const newest = data.length ? data[0].id : Infinity;
+    for (const id of [...rendered.keys()]) {
+      if (id >= oldest && id <= newest && !ids.has(id)) removeMessage(id);
+    }
+    if (!data.length) for (const id of [...rendered.keys()]) removeMessage(id);
+    const first = rendered.size === 0;
+    data.reverse().forEach((m) => addMessage(m, false));
+    $("olderBtn").hidden = data.length < PAGE;
+    if (first) scrollBottom(true);
+  } catch (err) {
+    notice("Gagal memuat pesan: " + err.message);
+  }
+}
+
+$("olderBtn").addEventListener("click", async () => {
+  const oldest = Math.min(...rendered.keys());
+  const sc = $("scroller");
+  const fromBottom = sc.scrollHeight - sc.scrollTop;
+  try {
+    const data = await fetchPage(oldest);
+    data.forEach((m) => addMessage(m, false));
+    $("olderBtn").hidden = data.length < PAGE;
+    requestAnimationFrame(() => { sc.style.scrollBehavior = "auto"; sc.scrollTop = sc.scrollHeight - fromBottom; sc.style.scrollBehavior = ""; });
+  } catch (err) {
+    notice("Gagal memuat: " + err.message);
+  }
+});
+
+// ---------- Tampilan pesan ----------
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text; // textContent: aman dari XSS
+  return node;
+}
+
+function nameColor(s) {
+  let h = 0;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${h} 70% 70%)`;
+}
+
+function addMessage(m, live) {
+  if (rendered.has(m.id)) return;
+  const mine = m.sender_session_id === mySession;
+  const sc = $("scroller");
+  const nearBottom = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 150;
+
+  const row = el("div", `row ${mine ? "me" : "other"}${live ? " live" : ""}`);
+  row.dataset.id = m.id;
+  row.dataset.time = m.created_at;
+  const bubble = el("div", "bubble");
+
+  if (!mine) {
+    const name = el("div", "b-name", m.sender_name);
+    name.style.color = nameColor(m.sender_session_id);
+    bubble.append(name);
+  }
+
+  if (m.storage_path) {
+    // URL dibentuk dari storage_path, bukan memercayai media_url kiriman klien.
+    const url = db.storage.from(BUCKET).getPublicUrl(m.storage_path).data.publicUrl;
+    const media = el(m.media_type === "video" ? "video" : "img");
+    const stick = () => { if (nearBottom) scrollBottom(); };
+    if (m.media_type === "video") {
+      media.controls = true;
+      media.playsInline = true;
+      media.preload = "metadata";
+      media.onloadedmetadata = stick;
+      media.src = url;
+      bubble.append(media);
+    } else {
+      media.loading = "lazy";
+      media.alt = "Foto";
+      media.onload = stick;
+      media.src = url;
+      const a = el("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.append(media);
+      bubble.append(a);
+    }
+  }
+
+  if (m.content) bubble.append(el("div", "b-text", m.content));
+  bubble.append(el("div", "b-time",
+    new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })));
+  row.append(bubble);
+
+  const next = [...$("list").querySelectorAll("[data-id]")].find((n) => Number(n.dataset.id) > m.id);
+  $("list").insertBefore(row, next || null);
+  rendered.set(m.id, row);
+  scheduleDates();
+  if (live && (mine || nearBottom)) scrollBottom();
+}
+
+function removeMessage(id) {
+  const node = rendered.get(id);
+  if (!node) return;
+  node.remove();
+  rendered.delete(id);
+  scheduleDates();
+}
+
+let datesQueued = false;
+function scheduleDates() {
+  if (datesQueued) return;
+  datesQueued = true;
+  queueMicrotask(() => {
+    datesQueued = false;
+    $("list").querySelectorAll("[data-date]").forEach((n) => n.remove());
+    let last = "";
+    for (const row of $("list").querySelectorAll("[data-id]")) {
+      const day = new Date(row.dataset.time).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+      if (day === last) continue;
+      last = day;
+      const sep = el("div", "date-sep", day);
+      sep.dataset.date = day;
+      row.before(sep);
+    }
+  });
+}
+
+function scrollBottom(instant) {
+  requestAnimationFrame(() => {
+    const sc = $("scroller");
+    if (instant) { sc.style.scrollBehavior = "auto"; sc.scrollTop = sc.scrollHeight; sc.style.scrollBehavior = ""; }
+    else sc.scrollTop = sc.scrollHeight;
+  });
+}
+
+// Tombol "ke pesan terbaru"
+$("scroller").addEventListener("scroll", () => {
+  const sc = $("scroller");
+  $("toBottom").classList.toggle("show", sc.scrollHeight - sc.scrollTop - sc.clientHeight > 300);
+}, { passive: true });
+$("toBottom").addEventListener("click", () => scrollBottom());
+
+// Info lokal saja, tidak disimpan ke database.
+function notice(text) {
+  const n = el("div", "notice", text);
+  $("notices").append(n);
+  scrollBottom();
+  setTimeout(() => n.remove(), 12000);
+}
+
+// ---------- Lampiran ----------
+function clearAttachment() {
+  pendingFile = null;
+  $("fileInput").value = "";
+  $("preview").hidden = true;
+  $("previewThumb").replaceChildren();
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
+}
+
+$("fileInput").addEventListener("change", () => {
+  const file = $("fileInput").files[0];
+  clearAttachment();
+  if (!file) return;
+  const isImage = file.type.startsWith("image/");
+  const isVideo = ["video/mp4", "video/webm", "video/quicktime"].includes(file.type);
+  if (!isImage && !isVideo) return notice("Hanya foto, atau video MP4/WebM/MOV.");
+  if (isVideo && file.size > MAX_VIDEO) return notice("Video maksimal 15 MB.");
+
+  pendingFile = file;
+  previewUrl = URL.createObjectURL(file);
+  const thumb = el(isImage ? "img" : "video", "");
+  thumb.style.cssText = "width:100%;height:100%;object-fit:cover;display:block";
+  thumb.src = previewUrl;
+  $("previewThumb").append(thumb);
+  $("previewName").textContent = file.name;
+  $("preview").hidden = false;
+});
+$("previewCancel").addEventListener("click", clearAttachment);
+
+async function compressImage(file) {
+  if (file.type === "image/gif") { // dibiarkan agar animasi tidak hilang
+    if (file.size > MAX_VIDEO) throw new Error("GIF maksimal 15 MB.");
+    return file;
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode().catch(() => { throw new Error("Format foto tidak didukung browser ini."); });
+    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const toBlob = (type) => new Promise((ok) => canvas.toBlob(ok, type, 0.8));
+    let blob = await toBlob("image/webp");
+    if (!blob || blob.type !== "image/webp") { // browser tanpa encoder WebP
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      blob = await toBlob("image/jpeg");
+    }
+    if (!blob) throw new Error("Gagal mengompres foto.");
+    return blob;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function uploadMedia(file) {
+  const isImage = file.type.startsWith("image/");
+  const blob = isImage ? await compressImage(file) : file;
+  const ext = {
+    "image/webp": "webp", "image/jpeg": "jpg", "image/gif": "gif",
+    "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov",
+  }[blob.type];
+  const path = `${ROOM_ID}/${randomId()}.${ext}`;
+  const { error } = await db.storage.from(BUCKET)
+    .upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
+  if (error) throw error;
+  return {
+    storage_path: path,
+    media_url: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl,
+    media_type: isImage ? "image" : "video",
+  };
+}
+
+// ---------- Kirim ----------
+const input = $("textInput");
+const autoGrow = () => { input.style.height = "auto"; input.style.height = input.scrollHeight + "px"; };
+input.addEventListener("input", autoGrow);
+input.addEventListener("keydown", (e) => {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !touch) {
+    e.preventDefault();
+    $("composer").requestSubmit();
+  }
+});
+
+$("composer").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (busy || !db) return;
+  const text = input.value.trim();
+  if (!text && !pendingFile) return;
+
+  busy = true;
+  $("sendBtn").disabled = true;
+  $("sendBtn").dataset.busy = "1";
+  try {
+    // Apa pun yang diawali /delete TIDAK pernah dikirim sebagai pesan chat.
+    if (/^\/delete(\s|$)/i.test(text)) {
+      input.value = "";
+      autoGrow();
+      await runAdminCommand(text);
+      return;
+    }
+    const media = pendingFile ? await uploadMedia(pendingFile) : {};
+    const { data, error } = await db.from("messagesss").insert({
+      room_id: ROOM_ID,
+      sender_name: myName,
+      sender_session_id: mySession,
+      content: text || null,
+      ...media,
+    }).select().single();
+    if (error) throw error;
+    addMessage(data, true);
+    input.value = "";
+    autoGrow();
+    clearAttachment();
+  } catch (err) {
+    notice("Gagal: " + err.message);
+  } finally {
+    busy = false;
+    $("sendBtn").disabled = false;
+    delete $("sendBtn").dataset.busy;
+  }
+});
+
+// ---------- Admin ----------
+async function callWorker(url, token, payload) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(token ? { "X-Admin-Token": token } : {}) },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.ok) throw new Error(data?.error || `Worker menjawab ${res.status}`);
+  return data;
+}
+
+async function runAdminCommand(command) {
+  const url = store.get("chat_worker_url");
+  if (!url) return notice("Perintah admin tidak aktif.");
+  const token = store.get("chat_worker_token") || "";
+  const base = { command, roomId: ROOM_ID };
+
+  notice("Menghitung pesan…");
+  const plan = await callWorker(url, token, { ...base, dryRun: true });
+  if (!plan.messages) return notice("Tidak ada pesan yang cocok.");
+
+  const limitTime = new Date(plan.cutoff).toLocaleString("id-ID");
+  if (!confirm(`Hapus PERMANEN ${plan.messages} pesan (${plan.media} berisi media)?\nBatas waktu: sebelum ${limitTime}`)) {
+    return notice("Dibatalkan.");
+  }
+
+  let deletedMessages = 0, files = 0, remaining = null, result;
+  try {
+    do {
+      result = await callWorker(url, token, { ...base, dryRun: false, cutoff: plan.cutoff, remaining });
+      deletedMessages += result.deletedMessages;
+      files += result.deletedFiles;
+      remaining = result.remaining;
+    } while (result.hasMore && result.deletedMessages > 0);
+  } catch (err) {
+    throw new Error(`${err.message} (sudah terhapus: ${deletedMessages} pesan, ${files} file)`);
+  } finally {
+    await reload();
+  }
+  notice(`Selesai: ${deletedMessages} pesan dan ${files} file media terhapus.`);
+}
+
+// Ketuk logo/judul 5 kali dalam 3 detik untuk membuka panel admin
+let taps = [];
+function openAdmin() {
+  $("workerUrl").value = store.get("chat_worker_url") || "";
+  $("workerToken").value = store.get("chat_worker_token") || "";
+  $("adminModal").hidden = false;
+}
+function bindSecretTap(node) {
+  node.addEventListener("click", () => {
+    const now = Date.now();
+    taps = [...taps.filter((t) => now - t < 3000), now];
+    if (taps.length < 5) return;
+    taps = [];
+    openAdmin();
+  });
+}
+bindSecretTap($("brand"));
+bindSecretTap($("loginForm").querySelector(".logo")); // juga bisa dari layar masuk
+
+$("adminForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const url = $("workerUrl").value.trim();
+  if (!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:|\/))/.test(url)) return alert("URL harus https://");
+  store.set("chat_worker_url", url);
+  store.set("chat_worker_token", $("workerToken").value);
+  $("adminModal").hidden = true;
+  notice("Mode admin aktif di browser ini.");
+});
+$("adminClose").addEventListener("click", () => ($("adminModal").hidden = true));
+$("adminModal").addEventListener("click", (e) => { if (e.target === $("adminModal")) $("adminModal").hidden = true; });
+$("adminReset").addEventListener("click", () => {
+  store.del("chat_worker_url");
+  store.del("chat_worker_token");
+  $("workerUrl").value = $("workerToken").value = "";
+  $("adminModal").hidden = true;
+  notice("URL Worker dihapus.");
+});
+
+boot();
+</script>
+</body>
+</html>
