@@ -151,6 +151,11 @@
       border-top-left-radius: 1rem; border-top-right-radius: .35rem;
     }
     .b-name { font-size: .72rem; font-weight: 700; letter-spacing: .01em; margin-bottom: .1rem; }
+    .row.ai .bubble { border-color: rgba(83, 189, 235, .3); background: linear-gradient(160deg, #102637, #0d1b29); }
+    .ai-badge {
+      display: inline-block; margin-left: .35rem; padding: .05rem .35rem; border: 1px solid rgba(83, 189, 235, .35);
+      border-radius: 9999px; color: #8bd8f5; font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; vertical-align: .08rem;
+    }
     .b-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.45; }
     .b-time { margin-top: .1rem; text-align: right; font-size: .66rem; color: rgba(230, 237, 246, .45); font-variant-numeric: tabular-nums; }
     .bubble img, .bubble video { display: block; max-width: 100%; max-height: 20rem; border-radius: .7rem; margin: .2rem 0; background: #000; }
@@ -311,7 +316,7 @@
         <svg><use href="#i-clip"/></svg>
         <input id="fileInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="sr-only">
       </label>
-      <textarea id="textInput" rows="1" maxlength="4000" placeholder="Ketik pesan"></textarea>
+      <textarea id="textInput" rows="1" maxlength="4000" placeholder="Ketik pesan atau /ai pertanyaan"></textarea>
       <button id="sendBtn" aria-label="Kirim"><svg><use href="#i-send"/></svg><span class="spin"></span></button>
     </form>
   </section>
@@ -329,7 +334,7 @@
 
       <p class="sub-h">Worker</p>
       <input id="workerUrl" class="field" type="url" required placeholder="https://nama.akun.workers.dev" autocomplete="off">
-      <input id="workerToken" class="field" type="password" placeholder="Token admin (jika diset)" autocomplete="off">
+      <input id="workerToken" class="field" type="password" placeholder="Token admin (wajib untuk /delete)" autocomplete="off">
       <p class="hint">
         Disimpan hanya di browser ini.<br>
         <code>/delete 1 hari</code> : lebih tua dari 1 hari<br>
@@ -351,6 +356,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ROOM_ID           = "umum";                     // huruf kecil, angka, - atau _
 const ROOM_TITLE        = "Ruang Chat";               // judul yang tampil di header & layar masuk
 const BRAND_LOGO_URL    = "logo.jpg";             // file statis di GitHub Pages, tampil untuk SEMUA orang
+const CHAT_WORKER_URL   = "https://botmin2.astrotess.my.id"; // URL dasar Worker gabungan, mis. https://chat-ai.example.workers.dev
+const MAX_AI_PROMPT_LENGTH = 2000;
 // =====================================================================
 
 const BUCKET = "chat-media";
@@ -367,6 +374,10 @@ const store = {
 
 const randomId = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+function getChatWorkerUrl() {
+  return (store.get("chat_worker_url") || CHAT_WORKER_URL).replace(/\/+$/, "");
+}
 
 let db, myName, mySession;
 const rendered = new Map(); // id -> elemen
@@ -516,17 +527,19 @@ function nameColor(s) {
 function addMessage(m, live) {
   if (rendered.has(m.id)) return;
   const mine = m.sender_session_id === mySession;
+  const isAi = m.is_ai === true || m.role === "assistant";
   const sc = $("scroller");
   const nearBottom = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 150;
 
-  const row = el("div", `row ${mine ? "me" : "other"}${live ? " live" : ""}`);
+  const row = el("div", `row ${mine ? "me" : "other"}${isAi ? " ai" : ""}${live ? " live" : ""}`);
   row.dataset.id = m.id;
   row.dataset.time = m.created_at;
   const bubble = el("div", "bubble");
 
   if (!mine) {
-    const name = el("div", "b-name", m.sender_name);
-    name.style.color = nameColor(m.sender_session_id);
+    const name = el("div", "b-name", isAi ? "Trophage Asisten" : m.sender_name);
+    name.style.color = isAi ? "#8bd8f5" : nameColor(m.sender_session_id);
+    if (isAi) name.append(el("span", "ai-badge", "AI"));
     bubble.append(name);
   }
 
@@ -709,6 +722,38 @@ input.addEventListener("keydown", (e) => {
   }
 });
 
+async function runAiCommand(text, prompt) {
+  const { data, error } = await db.from("messagesss").insert({
+    room_id: ROOM_ID,
+    sender_name: myName,
+    sender_session_id: mySession,
+    content: text,
+    role: "user",
+    is_ai: false,
+  }).select().single();
+  if (error) throw error;
+
+  addMessage(data, true);
+  input.value = "";
+  autoGrow();
+
+  const response = await fetch(`${getChatWorkerUrl()}/api/chat/ai`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      roomId: ROOM_ID,
+      senderName: myName,
+      senderSessionId: mySession,
+      prompt,
+    }),
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.ok || !result.message) {
+    throw new Error(result?.error || `AI Worker menjawab ${response.status}`);
+  }
+  addMessage(result.message, true);
+}
+
 $("composer").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (busy || !db) return;
@@ -726,12 +771,23 @@ $("composer").addEventListener("submit", async (e) => {
       await runAdminCommand(text);
       return;
     }
+    if (/^\/ai(?:\s|$)/i.test(text)) {
+      const prompt = text.replace(/^\/ai\s*/i, "").trim();
+      if (!prompt) return notice("Tulis pertanyaan setelah /ai.");
+      if (prompt.length > MAX_AI_PROMPT_LENGTH) return notice(`Pertanyaan /ai maksimal ${MAX_AI_PROMPT_LENGTH} karakter.`);
+      if (pendingFile) return notice("Lampiran belum didukung untuk /ai. Kirim pesan tanpa lampiran.");
+      if (!getChatWorkerUrl()) return notice("AI belum aktif. Atur CHAT_WORKER_URL setelah Worker di-deploy.");
+      await runAiCommand(text, prompt);
+      return;
+    }
     const media = pendingFile ? await uploadMedia(pendingFile) : {};
     const { data, error } = await db.from("messagesss").insert({
       room_id: ROOM_ID,
       sender_name: myName,
       sender_session_id: mySession,
       content: text || null,
+      role: "user",
+      is_ai: false,
       ...media,
     }).select().single();
     if (error) throw error;
@@ -761,9 +817,10 @@ async function callWorker(url, token, payload) {
 }
 
 async function runAdminCommand(command) {
-  const url = store.get("chat_worker_url");
+  const url = getChatWorkerUrl();
   if (!url) return notice("Perintah admin tidak aktif.");
-  const token = store.get("chat_worker_token") || "";
+  const token = (store.get("chat_worker_token") || "").trim();
+  if (!token) return notice("Token admin wajib diatur untuk menjalankan /delete.");
   const base = { command, roomId: ROOM_ID };
 
   notice("Menghitung pesan…");
@@ -814,8 +871,10 @@ $("adminForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const url = $("workerUrl").value.trim();
   if (!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:|\/))/.test(url)) return alert("URL harus https://");
+  const token = $("workerToken").value.trim();
+  if (!token) return alert("Token admin wajib diisi untuk mengaktifkan /delete.");
   store.set("chat_worker_url", url);
-  store.set("chat_worker_token", $("workerToken").value);
+  store.set("chat_worker_token", token);
   $("adminModal").hidden = true;
   notice("Mode admin aktif di browser ini.");
 });
