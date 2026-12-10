@@ -519,6 +519,32 @@ function el(tag, cls, text) {
   return node;
 }
 
+function normalizeMessageText(content) {
+  return String(content).split("\n").map((line) => {
+    const bullet = line.match(/^(\s*)\*\s+/);
+    if (bullet) line = `${bullet[1]}- ${line.slice(bullet[0].length)}`;
+    return line.replace(/\*\*(.+?)\*\*/g, "$1");
+  }).join("\n");
+}
+
+function appendFormattedMessageText(node, content) {
+  const lines = String(content).split("\n");
+  lines.forEach((sourceLine, index) => {
+    let line = sourceLine;
+    const bullet = line.match(/^(\s*)\*\s+/);
+    if (bullet) line = `${bullet[1]}- ${line.slice(bullet[0].length)}`;
+
+    for (const part of line.split(/(\*\*.+?\*\*)/g)) {
+      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+        node.append(el("strong", null, part.slice(2, -2)));
+      } else if (part) {
+        node.append(document.createTextNode(part));
+      }
+    }
+    if (index < lines.length - 1) node.append(document.createTextNode("\n"));
+  });
+}
+
 function nameColor(s) {
   let h = 0;
   for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360;
@@ -571,16 +597,17 @@ function addMessage(m, live) {
   }
 
   if (m.content) {
-    const text = el("div", "b-text", m.content);
+    const text = el("div", "b-text");
+    appendFormattedMessageText(text, m.content);
     text.tabIndex = 0;
     text.setAttribute("role", "button");
     text.setAttribute("aria-label", "Salin isi pesan");
     text.title = "Klik untuk menyalin pesan";
-    text.addEventListener("click", () => copyMessageText(m.content));
+    text.addEventListener("click", () => copyMessageText(normalizeMessageText(m.content)));
     text.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
-      copyMessageText(m.content);
+      copyMessageText(normalizeMessageText(m.content));
     });
     bubble.append(text);
   }
