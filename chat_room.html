@@ -317,7 +317,7 @@
         <svg><use href="#i-clip"/></svg>
         <input id="fileInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="sr-only">
       </label>
-      <textarea id="textInput" rows="1" maxlength="4000" placeholder="Ketik pesan atau /ai pertanyaan"></textarea>
+      <textarea id="textInput" rows="1" maxlength="4000" placeholder="Ketik pesan, /ai pertanyaan, atau /siklus"></textarea>
       <button id="sendBtn" aria-label="Kirim"><svg><use href="#i-send"/></svg><span class="spin"></span></button>
     </form>
   </section>
@@ -779,6 +779,24 @@ async function runAiCommand(text, prompt, endpoint = "ai") {
   addMessage(result.message, true);
 }
 
+async function saveCycleReply(calendarUrl) {
+  const response = await fetch(`${getChatWorkerUrl()}/api/chat/siklus`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      roomId: ROOM_ID,
+      senderName: myName,
+      senderSessionId: mySession,
+      calendarUrl,
+    }),
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.ok || !result.message) {
+    throw new Error(result?.error || `Worker menjawab ${response.status}`);
+  }
+  addMessage(result.message, true);
+}
+
 $("composer").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (busy || !db) return;
@@ -794,6 +812,14 @@ $("composer").addEventListener("submit", async (e) => {
       input.value = "";
       autoGrow();
       await runAdminCommand(text);
+      return;
+    }
+    if (/^\/siklus(?:\s|$)/i.test(text)) {
+      if (text.trim().toLowerCase() !== "/siklus") return notice("Format: /siklus");
+      if (pendingFile) return notice("Lampiran belum didukung untuk /siklus. Kirim perintah tanpa lampiran.");
+      input.value = "";
+      autoGrow();
+      await saveCycleReply(new URL("./siklus.ics", window.location.href).href);
       return;
     }
     if (/^\/crypto(?:\s|$)/i.test(text)) {
