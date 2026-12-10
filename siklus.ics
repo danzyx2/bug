@@ -1,0 +1,761 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//BTCUSD Seasonality Analytics//ID
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Siklus Dominan BTCUSD (Lengkap)
+X-WR-TIMEZONE:Asia/Jakarta
+
+BEGIN:VEVENT
+UID:btc-cycle-0101@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 01 Jan (WR 80% | Med +1.4%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 80.00%, Median Return: +1.39%, EV: +1.79%.
+DTSTART;VALUE=DATE:20260101
+RRULE:FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0104@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 04 Jan (WR 73% | Med +0.6%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.6%.
+DTSTART;VALUE=DATE:20260104
+RRULE:FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=4
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0107@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 07 Jan (WR 33% | Med -0.0%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.0%.
+DTSTART;VALUE=DATE:20260107
+RRULE:FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=7
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0111@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 11 Jan (WR 33% | Med -0.1%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.1%.
+DTSTART;VALUE=DATE:20260111
+RRULE:FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=11
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0117@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 17 Jan (WR 33% | Med -0.5%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.5%.
+DTSTART;VALUE=DATE:20260117
+RRULE:FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=17
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0201@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 01 Feb & Awal Bulan Feb (WR 80% | Med +0.9%)
+DESCRIPTION:Dominan Hijau Historis. Tanggal 01 Feb: WR 80%, Med +0.90%. Seasonality Bulanan Februari: WR 66.67%, Med +11.06%.
+DTSTART;VALUE=DATE:20260201
+RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0204@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 04 Feb (WR 20% | Med -1.0%)
+DESCRIPTION:Dominan Merah Ekstrem (2011-2026). Winrate: 20%, Median Return: -1.0%.
+DTSTART;VALUE=DATE:20260204
+RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=4
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0205@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 05 Feb (WR 33% | Med -1.2%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -1.2%.
+DTSTART;VALUE=DATE:20260205
+RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=5
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0213@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 13 Feb (WR 33% | Med -0.4%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.4%.
+DTSTART;VALUE=DATE:20260213
+RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=13
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0214@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 14 Feb (WR 87% | Med +1.9%)
+DESCRIPTION:Dominan Hijau Ekstrem (2011-2026). Winrate: 87%, Median Return: +1.9%.
+DTSTART;VALUE=DATE:20260214
+RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=14
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0220@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 20 Feb (WR 73% | Med +1.2%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +1.2%.
+DTSTART;VALUE=DATE:20260220
+RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=20
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0224@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 24 Feb (WR 33% | Med -0.9%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.9%.
+DTSTART;VALUE=DATE:20260224
+RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=24
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0225@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 25 Feb (WR 33% | Med -0.1%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.1%.
+DTSTART;VALUE=DATE:20260225
+RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=25
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0301@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 01 Mar (WR 87% | Med +2.1%)
+DESCRIPTION:Dominan Hijau Ekstrem (2011-2026). Winrate: 86.67%, Median Return: +2.10%, EV: +2.21%.
+DTSTART;VALUE=DATE:20260301
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0307@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 07 Mar (WR 33% | Med -1.2%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -1.2%.
+DTSTART;VALUE=DATE:20260307
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=7
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0308@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 08 Mar (WR 33% | Med -0.6%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.6%.
+DTSTART;VALUE=DATE:20260308
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=8
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0311@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 11 Mar (WR 87% | Med +1.9%)
+DESCRIPTION:Dominan Hijau Ekstrem (2011-2026). Winrate: 87%, Median Return: +1.9%.
+DTSTART;VALUE=DATE:20260311
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=11
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0313@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 13 Mar (WR 73% | Med +1.0%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +1.0%.
+DTSTART;VALUE=DATE:20260313
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=13
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0318@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 18 Mar (WR 33% | Med -1.8%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -1.8%.
+DTSTART;VALUE=DATE:20260318
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=18
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0319@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 19 Mar (WR 73% | Med +1.1%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +1.1%.
+DTSTART;VALUE=DATE:20260319
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=19
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0321@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 21 Mar (WR 33% | Med -0.3%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.3%.
+DTSTART;VALUE=DATE:20260321
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=21
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0322@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 22 Mar (WR 33% | Med -1.4%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -1.4%.
+DTSTART;VALUE=DATE:20260322
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=22
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0323@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 23 Mar (WR 73% | Med +0.5%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.5%.
+DTSTART;VALUE=DATE:20260323
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=23
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0326@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 26 Mar (WR 73% | Med +0.4%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.4%.
+DTSTART;VALUE=DATE:20260326
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=26
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0329@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 29 Mar (WR 33% | Med -1.2%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -1.2%.
+DTSTART;VALUE=DATE:20260329
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=29
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0331@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 31 Mar (WR 73% | Med +0.2%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.2%.
+DTSTART;VALUE=DATE:20260331
+RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=31
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0401@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 01 Apr & Awal Bulan Apr (WR 60% | Med +1.1%)
+DESCRIPTION:Dominan Hijau Historis. Tanggal 01 Apr: WR 60.00%, Med +1.08%. Seasonality Bulanan April: WR 66.67%, Med +8.13%.
+DTSTART;VALUE=DATE:20260401
+RRULE:FREQ=YEARLY;BYMONTH=4;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0404@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 04 Apr (WR 73% | Med +0.5%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.5%.
+DTSTART;VALUE=DATE:20260404
+RRULE:FREQ=YEARLY;BYMONTH=4;BYMONTHDAY=4
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0406@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 06 Apr (WR 33% | Med -0.5%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.5%.
+DTSTART;VALUE=DATE:20260406
+RRULE:FREQ=YEARLY;BYMONTH=4;BYMONTHDAY=6
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0411@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 11 Apr (WR 73% | Med +0.3%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.3%.
+DTSTART;VALUE=DATE:20260411
+RRULE:FREQ=YEARLY;BYMONTH=4;BYMONTHDAY=11
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0413@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 13 Apr (WR 33% | Med -0.3%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.3%.
+DTSTART;VALUE=DATE:20260413
+RRULE:FREQ=YEARLY;BYMONTH=4;BYMONTHDAY=13
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0417@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 17 Apr (WR 33% | Med -1.4%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -1.4%.
+DTSTART;VALUE=DATE:20260417
+RRULE:FREQ=YEARLY;BYMONTH=4;BYMONTHDAY=17
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0418@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 18 Apr (WR 73% | Med +2.2%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +2.2%.
+DTSTART;VALUE=DATE:20260418
+RRULE:FREQ=YEARLY;BYMONTH=4;BYMONTHDAY=18
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0420@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 20 Apr (WR 73% | Med +1.5%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +1.5%.
+DTSTART;VALUE=DATE:20260420
+RRULE:FREQ=YEARLY;BYMONTH=4;BYMONTHDAY=20
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0501@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 01 Mei (WR 67% | Med +1.0%)
+DESCRIPTION:Dominan Hijau Winrate (66.67%, Med +0.96%), namun waspada EV negatif (-0.70%).
+DTSTART;VALUE=DATE:20260501
+RRULE:FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0502@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 02 Mei (WR 73% | Med +1.0%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +1.0%.
+DTSTART;VALUE=DATE:20260502
+RRULE:FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=2
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0512@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 12 Mei (WR 33% | Med -0.7%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.7%.
+DTSTART;VALUE=DATE:20260512
+RRULE:FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=12
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0516@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 16 Mei (WR 27% | Med -0.7%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 27%, Median Return: -0.7%.
+DTSTART;VALUE=DATE:20260516
+RRULE:FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=16
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0524@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 24 Mei (WR 87% | Med +0.9%)
+DESCRIPTION:Dominan Hijau Ekstrem (2011-2026). Winrate: 87%, Median Return: +0.9%.
+DTSTART;VALUE=DATE:20260524
+RRULE:FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=24
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0529@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 29 Mei (WR 33% | Med -0.6%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.6%.
+DTSTART;VALUE=DATE:20260529
+RRULE:FREQ=YEARLY;BYMONTH=5;BYMONTHDAY=29
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0601@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 01 Jun (WR 67% | Med +0.3%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 66.67%, Median Return: +0.31%.
+DTSTART;VALUE=DATE:20260601
+RRULE:FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0602@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 02 Jun (WR 73% | Med +0.8%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.8%.
+DTSTART;VALUE=DATE:20260602
+RRULE:FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=2
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0606@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 06 Jun (WR 73% | Med +0.5%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.5%.
+DTSTART;VALUE=DATE:20260606
+RRULE:FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=6
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0609@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 09 Jun (WR 33% | Med -0.3%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.3%.
+DTSTART;VALUE=DATE:20260609
+RRULE:FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=9
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0610@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 10 Jun (WR 33% | Med -0.2%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.2%.
+DTSTART;VALUE=DATE:20260610
+RRULE:FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=10
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0613@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 13 Jun (WR 73% | Med +0.8%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.8%.
+DTSTART;VALUE=DATE:20260613
+RRULE:FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=13
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0615@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 15 Jun (WR 80% | Med +1.1%)
+DESCRIPTION:Dominan Hijau Ekstrem (2011-2026). Winrate: 80%, Median Return: +1.1%.
+DTSTART;VALUE=DATE:20260615
+RRULE:FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=15
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0621@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 21 Jun (WR 27% | Med -0.8%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 27%, Median Return: -0.8%.
+DTSTART;VALUE=DATE:20260621
+RRULE:FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=21
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0628@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 28 Jun (WR 27% | Med -1.1%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 27%, Median Return: -1.1%.
+DTSTART;VALUE=DATE:20260628
+RRULE:FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=28
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0701@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 01 Jul (WR 33% | Med -1.2%) | Bulan Jul: 🟢 Hijau (WR 73%)
+DESCRIPTION:Tanggal 01 Jul Dominan Merah (WR 33.33%, Med -1.21%), namun secara keseluruhan Seasonality Bulanan Juli Dominan Hijau (WR 73.33%, Med +8.28%).
+DTSTART;VALUE=DATE:20260701
+RRULE:FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0702@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 02 Jul (WR 73% | Med +1.9%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +1.9%.
+DTSTART;VALUE=DATE:20260702
+RRULE:FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=2
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0713@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 13 Jul (WR 33% | Med -0.8%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.8%.
+DTSTART;VALUE=DATE:20260713
+RRULE:FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=13
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0716@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 16 Jul (WR 33% | Med -0.6%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.6%.
+DTSTART;VALUE=DATE:20260716
+RRULE:FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=16
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0717@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 17 Jul (WR 73% | Med +0.5%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.5%.
+DTSTART;VALUE=DATE:20260717
+RRULE:FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=17
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0720@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 20 Jul (WR 33% | Med -0.5%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.5%.
+DTSTART;VALUE=DATE:20260720
+RRULE:FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=20
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0722@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 22 Jul (WR 33% | Med -0.4%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.4%.
+DTSTART;VALUE=DATE:20260722
+RRULE:FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=22
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0729@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 29 Jul (WR 33% | Med -0.2%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.2%.
+DTSTART;VALUE=DATE:20260729
+RRULE:FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=29
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0801@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 01 Agu & Awal Bulan Agu (WR 40% | Med -0.1%)
+DESCRIPTION:Dominan Merah Historis. Tanggal 01 Agu: WR 40.00%, Med -0.09%. Seasonality Bulanan Agustus: WR 40.00%, Med -6.46%.
+DTSTART;VALUE=DATE:20260801
+RRULE:FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0802@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 02 Agu (WR 27% | Med -1.0%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 27%, Median Return: -1.0%.
+DTSTART;VALUE=DATE:20260802
+RRULE:FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=2
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0809@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 09 Agu (WR 20% | Med -0.7%)
+DESCRIPTION:Dominan Merah Ekstrem (2011-2026). Winrate: 20%, Median Return: -0.7%.
+DTSTART;VALUE=DATE:20260809
+RRULE:FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=9
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0814@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 14 Agu (WR 33% | Med -0.7%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.7%.
+DTSTART;VALUE=DATE:20260814
+RRULE:FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=14
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0815@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 15 Agu (WR 33% | Med -0.8%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.8%.
+DTSTART;VALUE=DATE:20260815
+RRULE:FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=15
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0818@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 18 Agu (WR 25% | Med -1.4%)
+DESCRIPTION:Dominan Merah Ekstrem (2011-2026). Winrate: 25%, Median Return: -1.4%.
+DTSTART;VALUE=DATE:20260818
+RRULE:FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=18
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0822@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 22 Agu (WR 31% | Med -0.3%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 31%, Median Return: -0.3%.
+DTSTART;VALUE=DATE:20260822
+RRULE:FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=22
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0830@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 30 Agu (WR 31% | Med -0.5%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 31%, Median Return: -0.5%.
+DTSTART;VALUE=DATE:20260830
+RRULE:FREQ=YEARLY;BYMONTH=8;BYMONTHDAY=30
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0901@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 01 Sep (WR 62% | Med +0.6%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 62.50%, Median Return: +0.65%.
+DTSTART;VALUE=DATE:20260901
+RRULE:FREQ=YEARLY;BYMONTH=9;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0908@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 08 Sep (WR 31% | Med -1.1%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 31%, Median Return: -1.1%.
+DTSTART;VALUE=DATE:20260908
+RRULE:FREQ=YEARLY;BYMONTH=9;BYMONTHDAY=8
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0918@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 18 Sep (WR 75% | Med +0.7%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 75%, Median Return: +0.7%.
+DTSTART;VALUE=DATE:20260918
+RRULE:FREQ=YEARLY;BYMONTH=9;BYMONTHDAY=18
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0921@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 21 Sep (WR 25% | Med -1.3%)
+DESCRIPTION:Dominan Merah Ekstrem (2011-2026). Winrate: 25%, Median Return: -1.3%.
+DTSTART;VALUE=DATE:20260921
+RRULE:FREQ=YEARLY;BYMONTH=9;BYMONTHDAY=21
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0924@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 24 Sep (WR 31% | Med -0.6%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 31%, Median Return: -0.6%.
+DTSTART;VALUE=DATE:20260924
+RRULE:FREQ=YEARLY;BYMONTH=9;BYMONTHDAY=24
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-0925@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 25 Sep (WR 19% | Med -0.4%)
+DESCRIPTION:Titik Terlemah Kalender BTCUSD (2011-2026). Winrate: 19%, Median Return: -0.4%.
+DTSTART;VALUE=DATE:20260925
+RRULE:FREQ=YEARLY;BYMONTH=9;BYMONTHDAY=25
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1001@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] Awal Bulan Okt (Seasonality WR 62.5% | Med +10.5%)
+DESCRIPTION:Seasonality Bulanan Oktober Dominan Hijau (2011-2026). Winrate: 62.50%, Median Return: +10.54%, EV: +13.06%.
+DTSTART;VALUE=DATE:20261001
+RRULE:FREQ=YEARLY;BYMONTH=10;BYMONTHDAY=1
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1002@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 02 Okt (WR 25% | Med -0.4%)
+DESCRIPTION:Dominan Merah Ekstrem (2011-2026). Winrate: 25%, Median Return: -0.4%.
+DTSTART;VALUE=DATE:20261002
+RRULE:FREQ=YEARLY;BYMONTH=10;BYMONTHDAY=2
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1020@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 20 Okt (WR 81% | Med +1.1%)
+DESCRIPTION:Dominan Hijau Ekstrem (2011-2026). Winrate: 81%, Median Return: +1.1%.
+DTSTART;VALUE=DATE:20261020
+RRULE:FREQ=YEARLY;BYMONTH=10;BYMONTHDAY=20
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1029@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 29 Okt (WR 75% | Med +1.9%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 75%, Median Return: +1.9%.
+DTSTART;VALUE=DATE:20261029
+RRULE:FREQ=YEARLY;BYMONTH=10;BYMONTHDAY=29
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1030@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 30 Okt (WR 25% | Med -0.6%)
+DESCRIPTION:Dominan Merah Ekstrem (2011-2026). Winrate: 25%, Median Return: -0.6%.
+DTSTART;VALUE=DATE:20261030
+RRULE:FREQ=YEARLY;BYMONTH=10;BYMONTHDAY=30
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1104@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 04 Nov (WR 75% | Med +1.3%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 75%, Median Return: +1.3%.
+DTSTART;VALUE=DATE:20261104
+RRULE:FREQ=YEARLY;BYMONTH=11;BYMONTHDAY=4
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1113@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 13 Nov (WR 31% | Med -0.3%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 31%, Median Return: -0.3%.
+DTSTART;VALUE=DATE:20261113
+RRULE:FREQ=YEARLY;BYMONTH=11;BYMONTHDAY=13
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1125@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 25 Nov (WR 75% | Med +0.7%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 75%, Median Return: +0.7%.
+DTSTART;VALUE=DATE:20261125
+RRULE:FREQ=YEARLY;BYMONTH=11;BYMONTHDAY=25
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1129@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 29 Nov (WR 75% | Med +1.1%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 75%, Median Return: +1.1%.
+DTSTART;VALUE=DATE:20261129
+RRULE:FREQ=YEARLY;BYMONTH=11;BYMONTHDAY=29
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1208@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 08 Des (WR 73% | Med +0.5%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.5%.
+DTSTART;VALUE=DATE:20261208
+RRULE:FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=8
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1210@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 10 Des (WR 27% | Med -0.3%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 27%, Median Return: -0.3%.
+DTSTART;VALUE=DATE:20261210
+RRULE:FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=10
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1221@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 21 Des (WR 27% | Med -0.6%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 27%, Median Return: -0.6%.
+DTSTART;VALUE=DATE:20261221
+RRULE:FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=21
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1225@btcusd-seasonality
+SUMMARY:🔴 [MERAH] 25 Des (WR 33% | Med -0.2%)
+DESCRIPTION:Dominan Merah Historis (2011-2026). Winrate: 33%, Median Return: -0.2%.
+DTSTART;VALUE=DATE:20261225
+RRULE:FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=25
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-cycle-1226@btcusd-seasonality
+SUMMARY:🟢 [HIJAU] 26 Des (WR 73% | Med +0.7%)
+DESCRIPTION:Dominan Hijau Historis (2011-2026). Winrate: 73%, Median Return: +0.7%.
+DTSTART;VALUE=DATE:20261226
+RRULE:FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=26
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-dow-feb-fr@btcusd-seasonality
+SUMMARY:🟢 [HIJAU - HARI] Jumat Bulan Feb (WR 61.7% | Med +0.70%)
+DESCRIPTION:Kombinasi Hari vs Bulan Dominan Hijau (Matriks 5). Setiap hari Jumat di bulan Februari memiliki Winrate 61.7% dan Median Return +0.70%.
+DTSTART;VALUE=DATE:20260206
+RRULE:FREQ=YEARLY;BYMONTH=2;BYDAY=FR
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-dow-mar-mo@btcusd-seasonality
+SUMMARY:🟢 [HIJAU - HARI] Senin Bulan Mar (WR 63.6% | Med +1.48%)
+DESCRIPTION:Kombinasi Hari vs Bulan Dominan Hijau (Matriks 5). Setiap hari Senin di bulan Maret memiliki Winrate 63.6% dan Median Return +1.48%.
+DTSTART;VALUE=DATE:20260302
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=MO
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-dow-apr-mo@btcusd-seasonality
+SUMMARY:🟢 [HIJAU - HARI] Senin Bulan Apr (WR 64.6% | Med +0.97%)
+DESCRIPTION:Kombinasi Hari vs Bulan Dominan Hijau (Matriks 5). Setiap hari Senin di bulan April memiliki Winrate 64.6% dan Median Return +0.97%.
+DTSTART;VALUE=DATE:20260406
+RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=MO
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-dow-apr-tu@btcusd-seasonality
+SUMMARY:🟢 [HIJAU - HARI] Selasa Bulan Apr (WR 61.5% | Med +0.93%)
+DESCRIPTION:Kombinasi Hari vs Bulan Dominan Hijau (Matriks 5). Setiap hari Selasa di bulan April memiliki Winrate 61.5% dan Median Return +0.93%.
+DTSTART;VALUE=DATE:20260407
+RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=TU
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-dow-apr-th@btcusd-seasonality
+SUMMARY:🟢 [HIJAU - HARI] Kamis Bulan Apr (WR 60.9% | Med +0.56%)
+DESCRIPTION:Kombinasi Hari vs Bulan Dominan Hijau (Matriks 5). Setiap hari Kamis di bulan April memiliki Winrate 60.9% dan Median Return +0.56%.
+DTSTART;VALUE=DATE:20260402
+RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=TH
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-dow-may-tu@btcusd-seasonality
+SUMMARY:🔴 [MERAH - HARI] Selasa Bulan Mei (WR 39.4% | Med -0.24%)
+DESCRIPTION:Kombinasi Hari vs Bulan Dominan Merah (Matriks 5). Setiap hari Selasa di bulan Mei memiliki Winrate 39.4% dan Median Return -0.24%.
+DTSTART;VALUE=DATE:20260505
+RRULE:FREQ=YEARLY;BYMONTH=5;BYDAY=TU
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-dow-may-sa@btcusd-seasonality
+SUMMARY:🟢 [HIJAU - HARI] Sabtu Bulan Mei (WR 60.6% | Med +0.47%)
+DESCRIPTION:Kombinasi Hari vs Bulan Dominan Hijau (Matriks 5). Setiap hari Sabtu di bulan Mei memiliki Winrate 60.6% dan Median Return +0.47%.
+DTSTART;VALUE=DATE:20260502
+RRULE:FREQ=YEARLY;BYMONTH=5;BYDAY=SA
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-dow-sep-th@btcusd-seasonality
+SUMMARY:🟢 [HIJAU - HARI] Kamis Bulan Sep (WR 61.8% | Med +0.28%)
+DESCRIPTION:Kombinasi Hari vs Bulan Dominan Hijau (Matriks 5). Setiap hari Kamis di bulan September memiliki Winrate 61.8% dan Median Return +0.28%.
+DTSTART;VALUE=DATE:20260903
+RRULE:FREQ=YEARLY;BYMONTH=9;BYDAY=TH
+END:VEVENT
+
+BEGIN:VEVENT
+UID:btc-dow-nov-we@btcusd-seasonality
+SUMMARY:🟢 [HIJAU - HARI] Rabu Bulan Nov (WR 69.6% | Med +1.12%)
+DESCRIPTION:Kombinasi Hari vs Bulan Dominan Hijau Terkuat (Matriks 5). Setiap hari Rabu di bulan November memiliki Winrate 69.6% dan Median Return +1.12%.
+DTSTART;VALUE=DATE:20261104
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=WE
+END:VEVENT
+
+END:VCALENDAR
