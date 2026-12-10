@@ -156,7 +156,8 @@
       display: inline-block; margin-left: .35rem; padding: .05rem .35rem; border: 1px solid rgba(83, 189, 235, .35);
       border-radius: 9999px; color: #8bd8f5; font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; vertical-align: .08rem;
     }
-    .b-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.45; }
+    .b-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.45; cursor: copy; }
+    .b-text:focus-visible { outline: 2px solid rgba(232, 195, 106, .7); outline-offset: 3px; border-radius: .2rem; }
     .b-time { margin-top: .1rem; text-align: right; font-size: .66rem; color: rgba(230, 237, 246, .45); font-variant-numeric: tabular-nums; }
     .bubble img, .bubble video { display: block; max-width: 100%; max-height: 20rem; border-radius: .7rem; margin: .2rem 0; background: #000; }
     .date-sep {
@@ -569,7 +570,20 @@ function addMessage(m, live) {
     }
   }
 
-  if (m.content) bubble.append(el("div", "b-text", m.content));
+  if (m.content) {
+    const text = el("div", "b-text", m.content);
+    text.tabIndex = 0;
+    text.setAttribute("role", "button");
+    text.setAttribute("aria-label", "Salin isi pesan");
+    text.title = "Klik untuk menyalin pesan";
+    text.addEventListener("click", () => copyMessageText(m.content));
+    text.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      copyMessageText(m.content);
+    });
+    bubble.append(text);
+  }
   bubble.append(el("div", "b-time",
     new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })));
   row.append(bubble);
@@ -629,6 +643,17 @@ function notice(text) {
   $("notices").append(n);
   scrollBottom();
   setTimeout(() => n.remove(), 12000);
+}
+
+async function copyMessageText(text) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard API tidak tersedia.");
+    await navigator.clipboard.writeText(text);
+    notice("Pesan disalin.");
+  } catch (error) {
+    console.error("Gagal menyalin pesan:", error);
+    notice("Gagal menyalin pesan. Periksa izin clipboard browser.");
+  }
 }
 
 // ---------- Lampiran ----------
@@ -722,7 +747,7 @@ input.addEventListener("keydown", (e) => {
   }
 });
 
-async function runAiCommand(text, prompt) {
+async function runAiCommand(text, prompt, endpoint = "ai") {
   const { data, error } = await db.from("messagesss").insert({
     room_id: ROOM_ID,
     sender_name: myName,
@@ -737,7 +762,7 @@ async function runAiCommand(text, prompt) {
   input.value = "";
   autoGrow();
 
-  const response = await fetch(`${getChatWorkerUrl()}/api/chat/ai`, {
+  const response = await fetch(`${getChatWorkerUrl()}/api/chat/${endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -769,6 +794,22 @@ $("composer").addEventListener("submit", async (e) => {
       input.value = "";
       autoGrow();
       await runAdminCommand(text);
+      return;
+    }
+    if (/^\/crypto(?:\s|$)/i.test(text)) {
+      const coin = text.replace(/^\/crypto\s*/i, "").trim();
+      if (!coin) return notice("Tulis simbol koin setelah /crypto, contoh: /crypto btc.");
+      if (pendingFile) return notice("Lampiran belum didukung untuk /crypto. Kirim perintah tanpa lampiran.");
+      if (!getChatWorkerUrl()) return notice("Worker chat belum dikonfigurasi.");
+      await runAiCommand(text, coin, "crypto");
+      return;
+    }
+    if (/^\/saham(?:\s|$)/i.test(text)) {
+      const ticker = text.replace(/^\/saham\s*/i, "").trim();
+      if (!ticker) return notice("Tulis kode saham setelah /saham, contoh: /saham bbca.");
+      if (pendingFile) return notice("Lampiran belum didukung untuk /saham. Kirim perintah tanpa lampiran.");
+      if (!getChatWorkerUrl()) return notice("Worker chat belum dikonfigurasi.");
+      await runAiCommand(text, ticker, "saham");
       return;
     }
     if (/^\/ai(?:\s|$)/i.test(text)) {
