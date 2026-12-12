@@ -129,13 +129,20 @@
     .live-chip svg { width: .8rem; height: .8rem; }
     .header-actions { margin-left: auto; display: flex; align-items: center; gap: .35rem; }
     .header-btn {
-      width: 2.45rem; height: 2.45rem; display: grid; place-items: center; border: 1px solid var(--line);
+      position: relative; width: 2.45rem; height: 2.45rem; display: grid; place-items: center; border: 1px solid var(--line);
       border-radius: 9999px; background: rgba(6, 11, 18, .35); color: var(--muted); text-decoration: none; cursor: pointer;
       transition: color .2s, background-color .2s, border-color .2s, transform .3s var(--spring);
     }
     .header-btn:hover { color: var(--gold); border-color: rgba(232, 195, 106, .35); background: rgba(232, 195, 106, .07); }
     .header-btn:active { transform: scale(.92); }
+    .header-btn:disabled { opacity: .5; cursor: wait; }
     .header-btn svg { width: 1.12rem; height: 1.12rem; }
+    .pin-count {
+      position: absolute; top: -.25rem; right: -.25rem; min-width: 1.05rem; height: 1.05rem;
+      display: grid; place-items: center; padding: 0 .2rem; border: 1px solid var(--panel);
+      border-radius: 9999px; color: #1a1305; background: var(--gold); font-size: .58rem; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
     #searchPanel {
       display: flex; align-items: center; gap: .45rem; padding: .55rem .75rem;
       background: rgba(12, 20, 32, .96); border-bottom: 1px solid var(--line);
@@ -149,6 +156,7 @@
     .search-nav { width: 2.25rem; height: 2.25rem; }
     .row.search-match .bubble { border-color: rgba(232, 195, 106, .75); box-shadow: 0 0 0 2px rgba(232, 195, 106, .12), 0 8px 20px -12px rgba(0,0,0,.9); }
     .row.search-current .bubble { background: linear-gradient(145deg, rgba(232,195,106,.24), rgba(232,195,106,.09)); }
+    .row.pin-target .bubble { outline: 2px solid rgba(232, 195, 106, .85); outline-offset: 3px; }
 
     #scroller { position: relative; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: .75rem .75rem 1rem; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #243246 transparent; }
     @media (min-width: 640px) { #scroller { padding-inline: 1.25rem; } }
@@ -181,6 +189,11 @@
     .b-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.45; cursor: copy; }
     .b-text:focus-visible { outline: 2px solid rgba(232, 195, 106, .7); outline-offset: 3px; border-radius: .2rem; }
     .b-time { margin-top: .1rem; text-align: right; font-size: .66rem; color: rgba(230, 237, 246, .45); font-variant-numeric: tabular-nums; }
+    .pin-badge {
+      display: inline-flex; align-items: center; gap: .3rem; margin-bottom: .35rem; padding: .18rem .5rem;
+      border-radius: 9999px; color: var(--gold); background: rgba(232, 195, 106, .1);
+      border: 1px solid rgba(232, 195, 106, .28); font-size: .65rem; font-weight: 700;
+    }
     .bubble img, .bubble video { display: block; max-width: 100%; max-height: 20rem; border-radius: .7rem; margin: .2rem 0; background: #000; }
     .date-sep {
       align-self: center; margin: .6rem 0 .3rem; padding: .25rem .8rem; border-radius: 9999px; font-size: .68rem; letter-spacing: .06em;
@@ -292,6 +305,7 @@
     <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 5 5-5 1-4 4-1 5-3-3 5-5 4-4z"/><path d="m3 21 6-6"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></symbol>
   </svg>
 
@@ -319,6 +333,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button id="pinJump" class="header-btn" type="button" aria-label="Ke pesan yang disematkan" title="Memuat jumlah pesan yang disematkan"><svg><use href="#i-pin"/></svg><span id="pinCount" class="pin-count" aria-hidden="true">…</span></button>
         <button id="searchToggle" class="header-btn" type="button" aria-label="Cari pesan" title="Cari pesan"><svg><use href="#i-search"/></svg></button>
         <a class="header-btn" href="./portal.html" aria-label="Kembali ke portal" title="Kembali ke portal"><svg><use href="#i-arrow-left"/></svg></a>
       </div>
@@ -373,6 +388,8 @@
       <input id="workerToken" class="field" type="password" placeholder="Token admin (wajib untuk /delete)" autocomplete="off">
       <p class="hint">
         Disimpan hanya di browser ini.<br>
+        <code>/pin ID</code> / <code>/unpin ID</code> : pin/lepas pin pesan (ID ada di samping waktu)<br>
+        <code>/delete ID</code> : hapus satu pesan (dengan konfirmasi)<br>
         <code>/delete 1 hari</code> : lebih tua dari 1 hari<br>
         <code>/delete awal 1 hari</code> : 1 hari pertama riwayat<br>
         <code>/delete 50 pesan</code> : 50 pesan terlama
@@ -482,15 +499,25 @@ function startChat() {
     return;
   }
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  refreshPinnedCount();
 
   db.channel(`room-${ROOM_ID}`)
     .on("postgres_changes",
       { event: "INSERT", schema: "public", table: "messagesss", filter: `room_id=eq.${ROOM_ID}` },
       (p) => addMessage(p.new, true))
+    .on("postgres_changes",
+      { event: "UPDATE", schema: "public", table: "messagesss", filter: `room_id=eq.${ROOM_ID}` },
+      (p) => {
+        updateMessage(p.new);
+        if (p.old?.is_pinned !== p.new.is_pinned) refreshPinnedCount();
+      })
     // Event DELETE tidak bisa difilter; hanya berisi id.
     .on("postgres_changes",
       { event: "DELETE", schema: "public", table: "messagesss" },
-      (p) => removeMessage(p.old.id))
+      (p) => {
+        removeMessage(p.old.id);
+        refreshPinnedCount();
+      })
     .subscribe((state) => {
       if (state === "SUBSCRIBED") setState("online", "online");
       else setState("retry", "menyambung ulang…");
@@ -597,6 +624,7 @@ function addMessage(m, live) {
   row.dataset.id = m.id;
   row.dataset.time = m.created_at;
   const bubble = el("div", "bubble");
+  setPinnedState(row, bubble, m.is_pinned === true);
 
   if (!mine) {
     const name = el("div", "b-name", isAi ? "Trophage Asisten" : m.sender_name);
@@ -646,8 +674,10 @@ function addMessage(m, live) {
     });
     bubble.append(text);
   }
-  bubble.append(el("div", "b-time",
-    new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })));
+  const timestamp = el("div", "b-time",
+    `#${m.id} · ${new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`);
+  timestamp.title = `ID pesan: ${m.id}`;
+  bubble.append(timestamp);
   row.append(bubble);
 
   const next = [...$("list").querySelectorAll("[data-id]")].find((n) => Number(n.dataset.id) > m.id);
@@ -663,6 +693,20 @@ function removeMessage(id) {
   node.remove();
   rendered.delete(id);
   scheduleDates();
+}
+
+function setPinnedState(row, bubble, pinned) {
+  const badge = bubble.querySelector(".pin-badge");
+  row.classList.toggle("pinned", pinned);
+  if (pinned && !badge) bubble.prepend(el("div", "pin-badge", "📌 Pesan disematkan"));
+  else if (!pinned && badge) badge.remove();
+}
+
+function updateMessage(message) {
+  const row = rendered.get(message.id);
+  if (row) setPinnedState(row, row.querySelector(".bubble"), message.is_pinned === true);
+  const found = searchResults.find((item) => item.id === message.id);
+  if (found) found.is_pinned = message.is_pinned;
 }
 
 let datesQueued = false;
@@ -698,6 +742,69 @@ $("scroller").addEventListener("scroll", () => {
   $("toBottom").classList.toggle("show", sc.scrollHeight - sc.scrollTop - sc.clientHeight > 300);
 }, { passive: true });
 $("toBottom").addEventListener("click", () => scrollBottom());
+
+let pinnedMessageIds = [];
+let pinnedMessageIndex = -1;
+
+async function refreshPinnedCount() {
+  if (!db) return;
+  try {
+    const { count, error } = await db.from("messagesss")
+      .select("id", { count: "exact", head: true })
+      .eq("room_id", ROOM_ID)
+      .eq("is_pinned", true);
+    if (error) throw error;
+    const total = count || 0;
+    $("pinCount").textContent = String(total);
+    $("pinJump").setAttribute("aria-label", `Ke pesan yang disematkan (${total})`);
+    $("pinJump").title = `${total} pesan disematkan — klik untuk menelusuri`;
+  } catch (error) {
+    notice("Gagal memuat jumlah pesan pin: " + error.message);
+  }
+}
+
+async function jumpToPinnedMessage() {
+  const button = $("pinJump");
+  if (!db) return notice("Chat belum terhubung.");
+  button.disabled = true;
+  try {
+    const { data, error } = await db.from("messagesss")
+      .select("*")
+      .eq("room_id", ROOM_ID)
+      .eq("is_pinned", true)
+      .order("id", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    if (!data || !data.length) {
+      pinnedMessageIds = [];
+      pinnedMessageIndex = -1;
+      button.title = "0 pesan disematkan";
+      return notice("Belum ada pesan yang disematkan.");
+    }
+
+    const previousId = pinnedMessageIds[pinnedMessageIndex];
+    const previousIndex = data.findIndex((message) => String(message.id) === String(previousId));
+    pinnedMessageIndex = previousIndex < 0 ? 0 : (previousIndex + 1) % data.length;
+    pinnedMessageIds = data.map((message) => message.id);
+    const message = data[pinnedMessageIndex];
+    let row = rendered.get(message.id);
+    if (!row) {
+      addMessage(message, false);
+      row = rendered.get(message.id);
+    }
+    if (!row) throw new Error("Pesan pin tidak dapat ditampilkan.");
+    document.querySelectorAll(".pin-target").forEach((item) => item.classList.remove("pin-target"));
+    row.classList.add("pin-target");
+    row.scrollIntoView({ behavior: "smooth", block: "center" });
+    button.title = `Pesan pin ${pinnedMessageIndex + 1}/${data.length} — klik untuk berikutnya`;
+  } catch (error) {
+    notice("Gagal membuka pesan pin: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("pinJump").addEventListener("click", jumpToPinnedMessage);
 
 // ---------- Cari pesan ----------
 let searchResults = [];
@@ -962,10 +1069,18 @@ $("composer").addEventListener("submit", async (e) => {
   $("sendBtn").disabled = true;
   $("sendBtn").dataset.busy = "1";
   try {
-    // Apa pun yang diawali /delete TIDAK pernah dikirim sebagai pesan chat.
-    if (/^\/delete(\s|$)/i.test(text)) {
+    // Perintah moderasi tidak pernah dikirim sebagai pesan chat.
+    const moderationCommand = /^\/(pin|unpin|delete)\s+([1-9]\d{0,19})$/i.exec(text);
+    if (moderationCommand) {
       input.value = "";
       autoGrow();
+      await runMessageModeration(moderationCommand[1].toLowerCase(), moderationCommand[2]);
+      return;
+    }
+    if (/^\/(pin|unpin)(\s|$)/i.test(text) || /^\/delete(\s|$)/i.test(text)) {
+      input.value = "";
+      autoGrow();
+      if (/^\/(pin|unpin)/i.test(text)) return notice("Format: /pin ID atau /unpin ID.");
       await runAdminCommand(text);
       return;
     }
@@ -1027,8 +1142,8 @@ $("composer").addEventListener("submit", async (e) => {
 });
 
 // ---------- Admin ----------
-async function callWorker(url, token, payload) {
-  const res = await fetch(url, {
+async function callWorker(url, token, payload, endpoint = "") {
+  const res = await fetch(`${url}${endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(token ? { "X-Admin-Token": token } : {}) },
     body: JSON.stringify(payload),
@@ -1036,6 +1151,35 @@ async function callWorker(url, token, payload) {
   const data = await res.json().catch(() => null);
   if (!res.ok || !data?.ok) throw new Error(data?.error || `Worker menjawab ${res.status}`);
   return data;
+}
+
+async function runMessageModeration(action, messageId) {
+  const url = getChatWorkerUrl();
+  if (!url) return notice("Perintah moderasi tidak aktif.");
+  const token = (store.get("chat_worker_token") || "").trim();
+  if (!token) return notice("Token admin wajib diatur untuk menggunakan /pin atau /delete.");
+  const payload = { action, messageId, roomId: ROOM_ID };
+  const endpoint = "/api/chat/moderate";
+
+  if (action === "delete") {
+    const preview = await callWorker(url, token, { ...payload, dryRun: true }, endpoint);
+    const message = preview.message;
+    const excerpt = (message.content || (message.storage_path ? "[pesan media]" : "[pesan kosong]"))
+      .replace(/\s+/g, " ").slice(0, 180);
+    if (!confirm(`Hapus permanen pesan #${messageId} dari ${message.sender_name || "pengguna"}?\n\n${excerpt}`)) {
+      return notice("Penghapusan dibatalkan.");
+    }
+    await callWorker(url, token, { ...payload, dryRun: false }, endpoint);
+    removeMessage(message.id);
+    await refreshPinnedCount();
+    notice(`Pesan #${messageId} dihapus.`);
+    return;
+  }
+
+  const result = await callWorker(url, token, payload, endpoint);
+  updateMessage(result.message);
+  await refreshPinnedCount();
+  notice(action === "pin" ? `Pesan #${messageId} disematkan.` : `Pin pesan #${messageId} dilepas.`);
 }
 
 async function runAdminCommand(command) {
