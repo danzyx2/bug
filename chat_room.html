@@ -127,6 +127,28 @@
       color: var(--gold); border: 1px solid rgba(232, 195, 106, .3); background: rgba(232, 195, 106, .07);
     }
     .live-chip svg { width: .8rem; height: .8rem; }
+    .header-actions { margin-left: auto; display: flex; align-items: center; gap: .35rem; }
+    .header-btn {
+      width: 2.45rem; height: 2.45rem; display: grid; place-items: center; border: 1px solid var(--line);
+      border-radius: 9999px; background: rgba(6, 11, 18, .35); color: var(--muted); text-decoration: none; cursor: pointer;
+      transition: color .2s, background-color .2s, border-color .2s, transform .3s var(--spring);
+    }
+    .header-btn:hover { color: var(--gold); border-color: rgba(232, 195, 106, .35); background: rgba(232, 195, 106, .07); }
+    .header-btn:active { transform: scale(.92); }
+    .header-btn svg { width: 1.12rem; height: 1.12rem; }
+    #searchPanel {
+      display: flex; align-items: center; gap: .45rem; padding: .55rem .75rem;
+      background: rgba(12, 20, 32, .96); border-bottom: 1px solid var(--line);
+    }
+    #searchInput {
+      flex: 1; min-width: 0; height: 2.45rem; border-radius: 9999px; border: 1px solid var(--line);
+      background: rgba(6, 11, 18, .75); color: var(--text); padding: 0 .9rem; font-size: 16px; outline: none;
+    }
+    #searchInput:focus { border-color: rgba(232, 195, 106, .55); box-shadow: 0 0 0 3px rgba(232, 195, 106, .1); }
+    #searchStatus { min-width: 3.2rem; text-align: center; color: var(--muted); font-size: .72rem; }
+    .search-nav { width: 2.25rem; height: 2.25rem; }
+    .row.search-match .bubble { border-color: rgba(232, 195, 106, .75); box-shadow: 0 0 0 2px rgba(232, 195, 106, .12), 0 8px 20px -12px rgba(0,0,0,.9); }
+    .row.search-current .bubble { background: linear-gradient(145deg, rgba(232,195,106,.24), rgba(232,195,106,.09)); }
 
     #scroller { position: relative; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: .75rem .75rem 1rem; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #243246 transparent; }
     @media (min-width: 640px) { #scroller { padding-inline: 1.25rem; } }
@@ -268,6 +290,9 @@
     <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></symbol>
   </svg>
 
   <!-- Layar masuk -->
@@ -293,8 +318,18 @@
           <div id="statusLine"><span id="statusDot"></span><span id="status">menghubungkan…</span></div>
         </div>
       </div>
-      <span class="live-chip"><svg><use href="#i-chart"/></svg>Live</span>
+      <div class="header-actions">
+        <button id="searchToggle" class="header-btn" type="button" aria-label="Cari pesan" title="Cari pesan"><svg><use href="#i-search"/></svg></button>
+        <a class="header-btn" href="./portal.html" aria-label="Kembali ke portal" title="Kembali ke portal"><svg><use href="#i-arrow-left"/></svg></a>
+      </div>
     </header>
+    <div id="searchPanel" hidden>
+      <input id="searchInput" type="search" autocomplete="off" placeholder="Cari nama atau isi pesan…" aria-label="Cari pesan">
+      <span id="searchStatus">0/0</span>
+      <button id="searchPrev" class="header-btn search-nav" type="button" aria-label="Hasil sebelumnya" title="Hasil sebelumnya"><svg><use href="#i-up"/></svg></button>
+      <button id="searchNext" class="header-btn search-nav" type="button" aria-label="Hasil berikutnya" title="Hasil berikutnya"><svg><use href="#i-down"/></svg></button>
+      <button id="searchClose" class="header-btn search-nav" type="button" aria-label="Tutup pencarian" title="Tutup pencarian"><svg><use href="#i-x"/></svg></button>
+    </div>
 
     <main id="scroller">
       <div style="text-align:center">
@@ -663,6 +698,99 @@ $("scroller").addEventListener("scroll", () => {
   $("toBottom").classList.toggle("show", sc.scrollHeight - sc.scrollTop - sc.clientHeight > 300);
 }, { passive: true });
 $("toBottom").addEventListener("click", () => scrollBottom());
+
+// ---------- Cari pesan ----------
+let searchResults = [];
+let searchIndex = -1;
+let searchTimer = null;
+
+function clearSearchMatches() {
+  $("list").querySelectorAll(".search-match, .search-current").forEach((row) => {
+    row.classList.remove("search-match", "search-current");
+  });
+}
+
+function updateSearchStatus() {
+  $("searchStatus").textContent = searchResults.length
+    ? `${searchIndex + 1}/${searchResults.length}`
+    : "0/0";
+}
+
+function showSearchResult(index) {
+  if (!searchResults.length) return;
+  searchIndex = (index + searchResults.length) % searchResults.length;
+  clearSearchMatches();
+  searchResults.forEach((message) => {
+    const row = rendered.get(message.id);
+    if (row) row.classList.add("search-match");
+  });
+  const message = searchResults[searchIndex];
+  let row = rendered.get(message.id);
+  if (!row) {
+    addMessage(message, false);
+    row = rendered.get(message.id);
+  }
+  if (row) {
+    row.classList.add("search-current");
+    row.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  updateSearchStatus();
+}
+
+async function runMessageSearch() {
+  const term = $("searchInput").value.trim();
+  searchResults = [];
+  searchIndex = -1;
+  clearSearchMatches();
+  updateSearchStatus();
+  if (!term || !db) return;
+  try {
+    const safeTerm = term.replace(/[,%]/g, " ");
+    const { data, error } = await db.from("messagesss")
+      .select("*")
+      .eq("room_id", ROOM_ID)
+      .or(`content.ilike.%${safeTerm}%,sender_name.ilike.%${safeTerm}%`)
+      .order("id", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    searchResults = data || [];
+    if (searchResults.length) showSearchResult(0);
+    else {
+      $("searchStatus").textContent = "0/0";
+      notice("Pesan tidak ditemukan.");
+    }
+  } catch (error) {
+    notice("Gagal mencari pesan: " + error.message);
+  }
+}
+
+$("searchToggle").addEventListener("click", () => {
+  $("searchPanel").hidden = false;
+  $("searchInput").focus();
+});
+$("searchClose").addEventListener("click", () => {
+  $("searchPanel").hidden = true;
+  $("searchInput").value = "";
+  searchResults = [];
+  searchIndex = -1;
+  clearSearchMatches();
+  updateSearchStatus();
+});
+$("searchInput").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(runMessageSearch, 350);
+});
+$("searchInput").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    clearTimeout(searchTimer);
+    runMessageSearch();
+  } else if (event.key === "Escape") {
+    $("searchClose").click();
+  }
+});
+$("searchPrev").addEventListener("click", () => showSearchResult(searchIndex - 1));
+$("searchNext").addEventListener("click", () => showSearchResult(searchIndex + 1));
 
 // Info lokal saja, tidak disimpan ke database.
 function notice(text) {
