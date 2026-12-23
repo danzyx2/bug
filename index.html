@@ -205,6 +205,28 @@
                 Selamat datang di <strong class="text-white font-semibold">Tesseract Astrophage</strong>, pusat komando finansial tempat analisis pasar tradisional bertransformasi menjadi strategi investasi multi-dimensi.
             </p>
 
+            <section id="new-year-countdown" role="timer" aria-label="Hitung mundur menuju Tahun Baru" class="max-w-3xl mx-auto mb-10 rounded-2xl border border-blue-500/20 bg-slate-900/60 p-4 shadow-[0_0_30px_-18px_rgba(59,130,246,0.65)] backdrop-blur-sm md:p-6">
+                <p id="new-year-target" class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-blue-300 md:text-sm"></p>
+                <div class="grid grid-cols-4 gap-2 md:gap-4" aria-hidden="true">
+                    <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-2 py-3 md:py-4">
+                        <span id="new-year-days" class="block text-2xl font-bold tabular-nums text-white md:text-4xl">0</span>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-500 md:text-xs">Hari</span>
+                    </div>
+                    <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-2 py-3 md:py-4">
+                        <span id="new-year-hours" class="block text-2xl font-bold tabular-nums text-white md:text-4xl">00</span>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-500 md:text-xs">Jam</span>
+                    </div>
+                    <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-2 py-3 md:py-4">
+                        <span id="new-year-minutes" class="block text-2xl font-bold tabular-nums text-white md:text-4xl">00</span>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-500 md:text-xs">Menit</span>
+                    </div>
+                    <div class="rounded-xl border border-slate-800 bg-slate-950/70 px-2 py-3 md:py-4">
+                        <span id="new-year-seconds" class="block text-2xl font-bold tabular-nums text-blue-300 md:text-4xl">00</span>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-500 md:text-xs">Detik</span>
+                    </div>
+                </div>
+            </section>
+
             <a 
                 href="portal.html"
                 target="_blank"
@@ -505,7 +527,7 @@
             </div>
         </section>
 
-        <!-- Philosophy Section -->
+        <!-- Philosophy Section --
         <section id="prinsip" class="reveal max-w-5xl mx-auto px-6 md:px-12 mt-32 scroll-mt-32">
             <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 p-8 md:p-12 rounded-3xl text-center relative overflow-hidden">
                 <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[80%] h-[1px] bg-gradient-to-r from-transparent via-blue-500 to-transparent"></div>
@@ -521,7 +543,7 @@
                     Bergabunglah dalam perjalanan melintasi ruang finansial. Amankan kursi Anda, serap energinya, dan lipatgandakan kekayaan Anda.
                 </div>
             </div>
-        </section>
+        </section-->
 
     </main>
 
@@ -584,6 +606,32 @@
     <script>
         // Inisialisasi Icon Lucide
         lucide.createIcons();
+
+        const newYearTarget = document.getElementById('new-year-target');
+        const newYearCountdownFields = {
+            days: document.getElementById('new-year-days'),
+            hours: document.getElementById('new-year-hours'),
+            minutes: document.getElementById('new-year-minutes'),
+            seconds: document.getElementById('new-year-seconds')
+        };
+
+        function updateNewYearCountdown() {
+            const now = new Date();
+            const targetYear = now.getFullYear() + 1;
+            const target = new Date(targetYear, 0, 1);
+            let remainingSeconds = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+
+            newYearTarget.textContent = `Menuju Tahun Baru ${targetYear}`;
+            newYearCountdownFields.days.textContent = String(Math.floor(remainingSeconds / 86400));
+            remainingSeconds %= 86400;
+            newYearCountdownFields.hours.textContent = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
+            remainingSeconds %= 3600;
+            newYearCountdownFields.minutes.textContent = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+            newYearCountdownFields.seconds.textContent = String(remainingSeconds % 60).padStart(2, '0');
+        }
+
+        updateNewYearCountdown();
+        window.setInterval(updateNewYearCountdown, 1000);
 
         const revealElements = document.querySelectorAll('.reveal');
         const revealObserver = new IntersectionObserver((entries, observer) => {

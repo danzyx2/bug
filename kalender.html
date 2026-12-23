@@ -67,8 +67,15 @@
     .hero-icon {
       flex: 0 0 auto; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; color: #1a1305;
       background: linear-gradient(135deg, #f3d68a, var(--gold) 45%, var(--gold-2)); box-shadow: 0 10px 26px -10px rgba(232, 195, 106, .8);
+      text-decoration: none; transition: transform .3s var(--spring), filter .2s;
     }
+    .hero-icon:hover { transform: translateY(-2px); filter: brightness(1.08); }
     .hero-icon svg { width: 1.5rem; height: 1.5rem; }
+    .hero-icon:focus-visible, .hero-title-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: .35rem; }
+    .hero-title-link {
+      color: transparent; text-decoration: none; background: linear-gradient(100deg, #fff 10%, #f6e2a8 55%, var(--gold) 100%);
+      -webkit-background-clip: text; background-clip: text;
+    }
     .eyebrow { margin: 0 0 .15rem; color: var(--gold); font-size: .66rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
     h1 {
       margin: 0; font-size: clamp(1.4rem, 4.6vw, 2.1rem); line-height: 1.15; letter-spacing: -.02em; font-weight: 800;
@@ -280,10 +287,10 @@
 
   <main>
     <header class="hero">
-      <div class="hero-icon"><svg><use href="#i-cal"/></svg></div>
+      <a class="hero-icon" href="portal.html" aria-label="Kembali ke portal"><svg aria-hidden="true"><use href="#i-cal"/></svg></a>
       <div>
         <p class="eyebrow">Statistik historis · BTC</p>
-        <h1>Kalender Bitcoin 2027</h1>
+        <h1><a class="hero-title-link" href="portal.html">Kalender Bitcoin 2027</a></h1>
         <p class="subtitle">Statistik historis BTC per tanggal, berdasarkan kalender yang diberikan.</p>
       </div>
     </header>
