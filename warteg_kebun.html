@@ -431,6 +431,23 @@
     flex-shrink:0;
   }
 
+  #warehousebar{
+    border-radius:999px;
+    padding:5px 7px 5px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    width:fit-content;
+    max-width:100%;
+  }
+  #warehousebar span{font-size:12px;white-space:nowrap}
+  #warehousebar button{border-radius:999px;padding:6px 10px;font-size:12px;white-space:nowrap}
+  #warehouse-items li{align-items:center}
+  .warehouse-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .warehouse-controls input{width:64px;margin:0;padding:6px;text-align:center}
+  .warehouse-controls button{padding:6px 10px;white-space:nowrap}
+
   #modeinfo{
     margin:0;
     padding:4px 12px;
@@ -724,6 +741,7 @@
 
     <nav class="glass" id="tabs" aria-label="Navigasi permainan">
       <button data-tab="kebun" class="on" type="button">Kebun</button>
+      <button data-tab="warehouse" type="button">Gudang</button>
       <button data-tab="tetangga" type="button">Tetangga</button>
       <button data-tab="skor" type="button">Peringkat</button>
       <button data-tab="log" type="button">Log maling</button>
@@ -732,6 +750,19 @@
 
   <!-- Panel Modal Mengambang untuk Tab Selain Kebun -->
   <div id="modal-backdrop" hidden>
+    <section class="glass modal-card" data-view="warehouse" hidden>
+      <div class="modal-head">
+        <b>Gudang <span id="warehouse-capacity"></span></b>
+        <button class="close-btn" type="button" data-close-modal aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul id="warehouse-items"></ul>
+        <div class="row" style="justify-content:flex-end;padding-top:10px">
+          <button id="sell-warehouse" class="on" type="button">Jual semua</button>
+        </div>
+      </div>
+    </section>
+
     <section class="glass modal-card" data-view="tetangga" hidden>
       <div class="modal-head">
         <b>Kebun Tetangga</b>
@@ -768,6 +799,13 @@
       <div id="seeds"></div>
     </div>
 
+    <div class="glass" id="warehousebar">
+      <span>Gudang <b id="warehouse-count">0/100</b></span>
+      <button id="harvest-all" class="on" type="button">Panen semua</button>
+      <button id="open-warehouse" type="button">Lihat</button>
+      <button type="button" onclick="location.href='warteg.html'">Warteg</button>
+    </div>
+
     <div class="glass" id="shieldbar">
       <span class="soft" id="shieldtext"></span>
       <button id="shield" type="button"></button>
@@ -789,7 +827,7 @@ const ONLINE = !!(SUPABASE_URL && SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const CROP_COLOR = {kangkung:'#8fce5a', cabai:'#d8362a', tomat:'#f2702c', terong:'#7a3f9d'};
 const LOCAL_CROPS = [
-  {id:'kangkung',name:'Kangkung',grow_seconds:60,seed_cost:0,yield:3,unit_price:2},
+  {id:'kangkung',name:'Kangkung',grow_seconds:60,seed_cost:10,yield:3,unit_price:4},
   {id:'cabai',name:'Cabai',grow_seconds:300,seed_cost:15,yield:6,unit_price:6},
   {id:'tomat',name:'Tomat',grow_seconds:1800,seed_cost:30,yield:6,unit_price:14},
   {id:'terong',name:'Terong',grow_seconds:7200,seed_cost:60,yield:8,unit_price:24},
@@ -799,6 +837,7 @@ let sb, state = null, visit = null, seed = 'kangkung', offset = 0, busy = false,
 let sessionToken = null, signupPuzzleId = null;
 let activeTab = 'kebun';
 let uiHidden = false;
+let warehouseSchemaNoticeShown = false;
 const SESSION_KEY = 'kebun-warteg-session-v1';
 const now = () => Date.now() + offset;
 const crop = id => state.crops.find(c => c.id === id);
@@ -896,11 +935,37 @@ function loadLocal(){
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (!s || !Array.isArray(s.plots) || s.plots.length !== 25 || !s.profile)
     s = {profile:{coins:50, score:0}, plots:Array.from({length:25}, (_,i) => ({plot_index:i, crop_id:null}))};
+  if (!Array.isArray(s.warehouse)) s.warehouse = [];
+  s.warehouse_capacity = 100;
+  s.warehouse_used = s.warehouse.reduce((total, item) => total + item.amount, 0);
+  s.warehouse_ready = true;
   s.crops = LOCAL_CROPS; s.logs = [];
   return s;
 }
 function saveLocal(){
-  try { localStorage.setItem(KEY, JSON.stringify({profile:state.profile, plots:state.plots})); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify({
+    profile:state.profile, plots:state.plots, warehouse:state.warehouse
+  })); } catch {}
+}
+function storeLocalCrop(cropId, amount){
+  const item = state.warehouse.find(entry => entry.crop_id === cropId);
+  if (item) item.amount += amount;
+  else state.warehouse.push({crop_id:cropId, amount});
+  state.warehouse_used += amount;
+}
+function localHarvestPlot(plotIndex){
+  const g = state.plots[plotIndex];
+  if (!g || !g.crop_id) throw new Error('Petak kosong');
+  if (new Date(g.ready_at) > now()) throw new Error('Belum matang');
+  const room = state.warehouse_capacity - state.warehouse_used;
+  const stored = Math.min(g.yield_left, room);
+  if (stored <= 0) throw new Error('Gudang penuh');
+  storeLocalCrop(g.crop_id, stored);
+  if (stored === g.yield_left) {
+    Object.assign(g, {crop_id:null, planted_at:null, ready_at:null, yield_left:null});
+  } else {
+    g.yield_left -= stored;
+  }
 }
 const localActions = {
   plant_crop({p_plot, p_crop}){
@@ -911,9 +976,35 @@ const localActions = {
       ready_at:new Date(now() + c.grow_seconds*1000).toISOString(), yield_left:c.yield});
   },
   harvest_plot({p_plot}){
-    const g = state.plots[p_plot], earned = g.yield_left * crop(g.crop_id).unit_price;
-    state.profile.coins += earned; state.profile.score += earned;
-    Object.assign(g, {crop_id:null, planted_at:null, ready_at:null, yield_left:null});
+    localHarvestPlot(p_plot);
+  },
+  harvest_all(){
+    for (const g of state.plots.slice().sort((a, b) => a.plot_index - b.plot_index)) {
+      if (!g.crop_id || new Date(g.ready_at) > now()) continue;
+      if (state.warehouse_used >= state.warehouse_capacity) break;
+      localHarvestPlot(g.plot_index);
+    }
+  },
+  sell_warehouse(){
+    if (!state.warehouse_used) throw new Error('Gudang kosong');
+    const earned = state.warehouse.reduce((total, item) =>
+      total + item.amount * crop(item.crop_id).unit_price, 0);
+    state.profile.coins += earned;
+    state.profile.score += earned;
+    state.warehouse = [];
+    state.warehouse_used = 0;
+  },
+  sell_warehouse_crop({p_crop, p_amount}){
+    const item = state.warehouse.find(entry => entry.crop_id === p_crop);
+    if (!item) throw new Error('Hasil tidak ada di gudang');
+    if (!Number.isInteger(p_amount) || p_amount < 1 || p_amount > item.amount)
+      throw new Error('Jumlah jual tidak valid');
+    const earned = p_amount * crop(p_crop).unit_price;
+    state.profile.coins += earned;
+    state.profile.score += earned;
+    item.amount -= p_amount;
+    state.warehouse_used -= p_amount;
+    if (!item.amount) state.warehouse = state.warehouse.filter(entry => entry !== item);
   },
 };
 
@@ -929,13 +1020,30 @@ async function rpc(name, args){
 }
 function setState(s){
   offset = new Date(s.server_now) - Date.now();
-  state = s; userId = s.profile.id; render();
+  const warehouseReady = Array.isArray(s.warehouse)
+    && Number.isFinite(s.warehouse_used)
+    && Number.isFinite(s.warehouse_capacity);
+  state = {
+    ...s,
+    warehouse: warehouseReady ? s.warehouse : [],
+    warehouse_used: warehouseReady ? s.warehouse_used : 0,
+    warehouse_capacity: warehouseReady ? s.warehouse_capacity : 100,
+    warehouse_ready: warehouseReady,
+  };
+  userId = s.profile.id;
+  render();
+  if (!warehouseReady && !warehouseSchemaNoticeShown) {
+    warehouseSchemaNoticeShown = true;
+    toast('Gudang belum aktif di server. Jalankan ulang schema.sql di Supabase SQL Editor.');
+  }
 }
 async function refresh(){
   if (!ONLINE || !sessionToken) return;
   try {
     const s = await rpc('get_state');
-    setState(s); show('game');
+    setState(s);
+    // jangan menimpa layar password atau membuka paksa tombol yang disembunyikan
+    if ($('game').hidden && $('credentialbox').hidden) show('game');
     if (visit) await openGarden(visit.owner.id);
   } catch (e) {
     toast(e.message);
@@ -945,14 +1053,24 @@ async function refresh(){
 async function act(name, args){
   if (busy) return;
   busy = true;
+  const previousWarehouseUsed = state && state.warehouse_used || 0;
+  const previousWarehouseValue = state && state.warehouse
+    ? state.warehouse.reduce((total, item) => total + item.amount * crop(item.crop_id).unit_price, 0)
+    : 0;
+  const saleValue = name === 'sell_warehouse_crop'
+    ? args.p_amount * crop(args.p_crop).unit_price
+    : previousWarehouseValue;
+  const readyBefore = state && state.plots
+    ? state.plots.filter(g => g.crop_id && new Date(g.ready_at) <= now()).length
+    : 0;
   // Simpan info panen/tanam untuk efek visual mengambang di kanvas
   let fxLabel = null, fxColor = '#fff', fxPlot = args && args.p_plot;
   if (name === 'harvest_plot' && state && fxPlot != null) {
     const g = state.plots[fxPlot];
     if (g && g.crop_id) {
-      const earned = g.yield_left * crop(g.crop_id).unit_price;
-      fxLabel = `+${earned} koin`;
-      fxColor = '#ffe169';
+      const quantity = Math.min(g.yield_left, state.warehouse_capacity - state.warehouse_used);
+      fxLabel = `+${quantity} ${crop(g.crop_id).name}`;
+      fxColor = '#d8ffbc';
     }
   } else if (name === 'plant_crop' && state && fxPlot != null) {
     const c = crop(args.p_crop);
@@ -963,6 +1081,14 @@ async function act(name, args){
     if (ONLINE) setState(await rpc(name, args));
     else { localActions[name](args); saveLocal(); render(); }
     if (fxPlot != null && fxLabel) spawnPlotEffect(fxPlot, fxLabel, fxColor);
+    if (name === 'harvest_all') {
+      const stored = state.warehouse_used - previousWarehouseUsed;
+      if (stored > 0) toast(`${stored} hasil panen masuk gudang`);
+      else if (previousWarehouseUsed >= state.warehouse_capacity) toast('Gudang penuh');
+      else if (!readyBefore) toast('Belum ada tanaman siap panen');
+    } else if (name === 'sell_warehouse' || name === 'sell_warehouse_crop') {
+      toast(`Terjual · +${saleValue} koin`);
+    }
   } catch (e) {
     toast(e.message);
     if (ONLINE) await refresh();
@@ -1325,6 +1451,7 @@ cv.addEventListener('click', e => {
   }
   if (!g.crop_id) return act('plant_crop', {p_plot:i, p_crop:seed});
   if (left > 0) return toast(`${crop(g.crop_id).name} matang dalam ${fmt(left)}`);
+  if (!state.warehouse_ready) return toast('Gudang belum aktif. Jalankan ulang schema.sql di Supabase SQL Editor.');
   act('harvest_plot', {p_plot:i});
 });
 
@@ -1387,6 +1514,49 @@ function render(){
   const onKebun = activeTab === 'kebun';
   $('visitbar').hidden = !visit || !onKebun;
   $('seeds-wrap').hidden = !!visit || !onKebun;
+  $('warehousebar').hidden = !!visit || !onKebun;
+  $('warehouse-count').textContent = state.warehouse_ready
+    ? `${state.warehouse_used}/${state.warehouse_capacity}` : 'Belum aktif';
+  $('harvest-all').disabled = !state.warehouse_ready || !!visit || !state.plots.some(g =>
+    g.crop_id && new Date(g.ready_at) <= now()) || state.warehouse_used >= state.warehouse_capacity;
+  $('warehouse-capacity').textContent = state.warehouse_ready
+    ? `${state.warehouse_used}/${state.warehouse_capacity}` : 'Belum aktif';
+  fill($('warehouse-items'), state.warehouse.map(item => {
+    const c = crop(item.crop_id);
+    const controls = document.createElement('div');
+    controls.className = 'warehouse-controls';
+    const amount = document.createElement('input');
+    amount.type = 'number';
+    amount.min = '1';
+    amount.max = String(item.amount);
+    amount.step = '1';
+    amount.value = '1';
+    amount.setAttribute('aria-label', `Jumlah ${c.name} yang dijual`);
+    const value = span(`${c.unit_price} koin`);
+    const sell = document.createElement('button');
+    sell.type = 'button';
+    sell.textContent = 'Jual';
+    const syncControls = () => {
+      const quantity = amount.valueAsNumber;
+      const valid = Number.isInteger(quantity) && quantity >= 1 && quantity <= item.amount;
+      value.textContent = valid ? `${quantity * c.unit_price} koin` : 'Jumlah tidak valid';
+      sell.disabled = !state.warehouse_ready || !valid;
+    };
+    amount.addEventListener('input', syncControls);
+    sell.onclick = () => {
+      if (!Number.isInteger(amount.valueAsNumber) || amount.valueAsNumber < 1
+          || amount.valueAsNumber > item.amount) {
+        return toast('Jumlah jual tidak valid');
+      }
+      act('sell_warehouse_crop', {p_crop:item.crop_id, p_amount:amount.valueAsNumber});
+    };
+    controls.append(amount, value, sell);
+    syncControls();
+    return li(`${c.name} × ${item.amount}`, controls);
+  }), state.warehouse_ready
+    ? 'Gudang masih kosong.'
+    : 'Jalankan schema.sql di Supabase SQL Editor untuk mengaktifkan gudang.');
+  $('sell-warehouse').disabled = !state.warehouse_ready || !state.warehouse_used;
   $('shieldbar').hidden = !ONLINE || !!visit || !onKebun;
   if (visit) $('visitname').textContent = visit.owner.username;
 
@@ -1436,6 +1606,7 @@ async function setTab(name){
   for (const v of document.querySelectorAll('[data-view]')) v.hidden = v.dataset.view !== name;
   if (state) render();
   if (name === 'kebun') return updateCameraTargets(false);
+  if (name === 'warehouse') return;
 
   try {
     if (name === 'tetangga') {
@@ -1468,6 +1639,9 @@ $('modal-backdrop').addEventListener('click', e => {
 });
 $('home').onclick = () => { visit = null; refresh(); render(); };
 $('shield').onclick = () => act('buy_shield');
+$('harvest-all').onclick = () => act('harvest_all');
+$('open-warehouse').onclick = () => setTab('warehouse');
+$('sell-warehouse').onclick = () => act('sell_warehouse');
 
 // ---------- Autentikasi & Sesi Supabase ----------
 function clearGameSession(){

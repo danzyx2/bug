@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warteg</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --glass:rgba(255,250,240,.88); --glass-strong:rgba(255,250,240,.96);
+    --ink:#33261a; --soft:#75624e; --line:rgba(138,110,72,.26);
+    --green:#3f7d3a; --green-dark:#2c5a28; --red:#b4432f; --gold:#e8a317;
+    --shadow:0 8px 24px rgba(32,24,12,.22); --shadow-sm:0 4px 12px rgba(32,24,12,.16);
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;
+    background:#5d8f7c;color:var(--ink);font:600 14px/1.4 'Nunito',system-ui,sans-serif;user-select:none}
+  [hidden]{display:none!important}
+
+  /* ---------- Latar penuh: gambar berbeda untuk layar tegak & mendatar ---------- */
+  #bg{position:fixed;inset:0;z-index:0;
+    background:url('warteg_latar.png') center / cover no-repeat, linear-gradient(#89c2ae,#5d8f7c)}
+  @media (orientation:portrait){
+    #bg{background:url('warteg_latar_potret.png') center / cover no-repeat,
+      url('warteg_latar.png') center / cover no-repeat, linear-gradient(#89c2ae,#5d8f7c)}
+  }
+
+  button,.btn{font:inherit;font-weight:700;color:inherit;border:1px solid var(--line);border-radius:12px;padding:8px 12px;
+    background:var(--glass-strong);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .12s ease, opacity .16s ease}
+  button:active:not(:disabled),.btn:active{transform:scale(.95)}
+  button:disabled{opacity:.45;cursor:default}
+  .primary{background:linear-gradient(180deg,#4c9146,var(--green));border-color:var(--green-dark);color:#fff;box-shadow:0 3px 0 var(--green-dark)}
+  .glass{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.55);box-shadow:var(--shadow)}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1;min-width:0}
+  .soft{color:var(--soft);font-size:12.5px}
+  .emo{display:inline-grid;place-items:center;line-height:1}
+  .icon{width:52px;height:52px;object-fit:contain;flex-shrink:0;font-size:34px}
+  .svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- Susunan layar: HUD atas, adegan, meja ---------- */
+  #game{position:fixed;inset:0;z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+  #top-hud{padding:calc(10px + var(--safe-t)) calc(60px + var(--safe-r)) 0 calc(10px + var(--safe-l));display:flex;flex-direction:column;gap:7px}
+  .top-row{display:flex;gap:6px;align-items:center;justify-content:space-between}
+  .pill{border-radius:999px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  #brand{padding:4px 12px 4px 4px;min-width:0;overflow:hidden}
+  #brand .btn{border-radius:999px;padding:4px 10px;font-size:12.5px}
+  #who{overflow:hidden;text-overflow:ellipsis}
+  #stats{padding:7px 12px;gap:12px;margin-left:auto}
+  #stats b{font-size:14px;font-weight:800}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+  .round{width:40px;height:40px;padding:0;border-radius:999px;flex-shrink:0}
+  #toggle-ui{position:fixed;z-index:45;top:calc(10px + var(--safe-t));right:calc(10px + var(--safe-r));box-shadow:var(--shadow-sm)}
+  #tabs{align-self:flex-start;display:inline-flex;gap:4px;padding:4px;border-radius:999px}
+  #tabs button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:12.5px}
+  #tabs button.on{background:linear-gradient(180deg,#4c9146,var(--green));color:#fff}
+
+  #scene{position:relative;min-height:0;width:100%;max-width:640px;margin:0 auto}
+  #customer{position:absolute;left:2%;bottom:0;width:50%;height:92%;max-height:440px;object-fit:contain;object-position:bottom;
+    font-size:110px;animation:masuk .4s ease}
+  span#customer{display:flex;align-items:flex-end}
+  @keyframes masuk{from{transform:translateX(-40px);opacity:0}}
+  #bubble{position:absolute;right:10px;top:10px;width:48%;max-width:260px;max-height:calc(100% - 14px);overflow:auto;border-radius:18px;padding:10px 12px}
+  #bubble ul{margin:4px 0 8px;padding-left:18px}
+  .tag{display:inline-block;padding:3px 10px;border-radius:99px;color:#fff;font-weight:800;font-size:12px}
+  .tag.bungkus{background:#8a5a34}.tag.piring{background:#2f6f9f}
+  .sign{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,88%);border-radius:20px;padding:18px;
+    display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  .sign b{font-size:21px;font-weight:800}
+
+  /* Meja kayu di bagian bawah; pelanggan berdiri di belakangnya */
+  #meja{background:linear-gradient(#b97f46 0 9px,#7a4b28 9px 12px,#8f5b33 12px,#6f4324);box-shadow:0 -6px 18px rgba(40,20,5,.3);
+    min-height:calc(22px + var(--safe-b));padding:14px calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) calc(10px + var(--safe-l))}
+  #counter{display:flex;flex-direction:column;align-items:center;gap:7px;max-width:620px;margin:0 auto}
+  #tray{position:relative;height:clamp(64px,12dvh,112px);width:100%;display:flex;align-items:center;justify-content:center}
+  #tray .base{position:absolute;height:100%;width:200px;object-fit:contain;font-size:64px}
+  #tray .items{position:relative;display:flex;gap:2px}
+  #tray .items .icon{width:54px;height:54px;font-size:30px}
+  #actions{display:flex;gap:6px;width:100%}
+  #actions button{padding:9px 10px;white-space:nowrap}
+  #etalase{display:flex;gap:5px;width:100%;overflow-x:auto;scrollbar-width:none;border-radius:18px;padding:5px}
+  #etalase::-webkit-scrollbar{display:none}
+  .dish{flex:1 0 64px;flex-direction:column;justify-content:flex-start;gap:1px;padding:5px 3px;font-size:11px;line-height:1.15;text-align:center;border-radius:13px}
+  .dish .icon{width:42px;height:38px;font-size:26px}
+  .dish small{font-size:10px;color:var(--soft);white-space:nowrap}
+  .dish.on{outline:3px solid var(--gold);outline-offset:-3px;background:#fff1c2}
+  #shopbar{border-radius:999px;padding:4px 5px 4px 12px;width:100%}
+  #shopbar .soft{font-size:11px;line-height:1.25}
+  #shopbar button{border-radius:999px;padding:5px 10px;font-size:12px}
+
+  /* ---------- Panel Dapur & Pasar ---------- */
+  #modal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(24,32,16,.28);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    padding:calc(62px + var(--safe-t)) calc(12px + var(--safe-r)) calc(16px + var(--safe-b)) calc(12px + var(--safe-l))}
+  .modal-card{width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--glass-strong)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .modal-head b{font-size:15px;font-weight:800}
+  .modal-head button{width:32px;height:32px;padding:0;border-radius:999px;font-size:16px}
+  .modal-body{padding:6px 14px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .need{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:99px;background:#e6f2df;font-size:12px}
+  .need.kurang{background:#fbe1dc;color:var(--red)}
+  .list > div{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .list > div:last-child{border:0}
+
+  #gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(28,38,18,.34)}
+  #gate section{max-width:380px;border-radius:20px;padding:18px;text-align:center}
+  #toast{position:fixed;left:50%;top:calc(16px + var(--safe-t));transform:translate(-50%,-10px);z-index:60;background:rgba(34,26,18,.92);color:#fffaf0;
+    padding:8px 16px;border-radius:999px;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.28);opacity:0;transition:.2s;pointer-events:none;
+    width:max-content;max-width:88vw;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- Sembunyikan tombol ---------- */
+  #top-hud,#meja{transition:opacity .3s var(--ease), transform .3s var(--ease)}
+  body.ui-hidden #top-hud{opacity:0;transform:translateY(-22px);pointer-events:none}
+  body.ui-hidden #meja{opacity:0;transform:translateY(22px);pointer-events:none}
+  body.ui-hidden #toggle-ui{opacity:.5}
+
+  /* HP kecil: nama pemain disembunyikan supaya koin & skor muat */
+  @media (max-width:420px){ #who{display:none} #brand{padding-right:4px} }
+
+  /* HP mendatar: adegan di kiri, meja di kanan */
+  @media (orientation:landscape) and (max-height:560px){
+    #game{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr)}
+    #top-hud{grid-column:1 / -1;flex-direction:row;align-items:center;padding-top:calc(6px + var(--safe-t))}
+    .top-row{flex:1}
+    #who{display:none}
+    #toggle-ui{top:calc(6px + var(--safe-t))}
+    #meja{overflow-y:auto;min-height:0;padding-top:16px;margin-top:6px;border-radius:16px 0 0 0}
+    #counter{gap:5px}
+    #tray{height:56px}
+    #tray .items .icon{width:42px;height:42px}
+    .dish .icon{height:28px}
+    #modal{padding-top:calc(52px + var(--safe-t))}
+  }
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<div id="gate" hidden>
+  <section class="glass">
+    <p id="gate-text"></p>
+    <a class="btn primary" id="gate-link" href="warteg_kebun.html">Ke kebun</a>
+  </section>
+</div>
+
+<div id="game" hidden>
+  <header id="top-hud">
+    <div class="top-row">
+      <div class="glass pill" id="brand">
+        <a class="btn" id="back" href="warteg_kebun.html">&larr; Kebun</a>
+        <b id="who">Warteg</b>
+      </div>
+      <div class="glass pill" id="stats">
+        <span title="Koin"><i class="dot" style="background:#e8a317"></i><b id="coins">0</b></span>
+        <span title="Skor"><i class="dot" style="background:#3f7d3a"></i><b id="score">0</b></span>
+      </div>
+      <button type="button" class="glass round" id="fullscreen-btn" title="Mode layar penuh" aria-label="Mode layar penuh">
+        <svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+    <nav class="glass" id="tabs">
+      <button type="button" data-tab="warung" class="on">Warung</button>
+      <button type="button" data-tab="dapur">Dapur</button>
+      <button type="button" data-tab="pasar">Pasar</button>
+    </nav>
+  </header>
+
+  <button type="button" class="round" id="toggle-ui" title="Sembunyikan / tampilkan tombol (H)" aria-label="Sembunyikan tombol">
+    <svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+
+  <div id="scene"></div>
+
+  <footer id="meja">
+    <div id="counter" hidden>
+      <div id="tray"></div>
+      <div id="actions">
+        <button type="button" class="grow primary" id="serve-plate">Sajikan di piring</button>
+        <button type="button" class="grow primary" id="serve-wrap">Bungkus</button>
+        <button type="button" id="clear">Kosongkan</button>
+      </div>
+      <div class="glass" id="etalase" aria-label="Etalase lauk"></div>
+      <div class="glass row" id="shopbar">
+        <span class="grow soft"><span id="served"></span><br><span id="wrapstock"></span></span>
+        <button type="button" id="skip">Tolak</button>
+        <button type="button" id="close">Tutup</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal" hidden>
+    <section class="glass modal-card" data-view="dapur" hidden>
+      <div class="modal-head"><b>Dapur</b><button type="button" data-close aria-label="Tutup">&times;</button></div>
+      <div class="modal-body">
+        <div class="soft">Hasil panen di gudang</div>
+        <div class="row" id="stock"></div>
+        <div class="list" id="recipes"></div>
+      </div>
+    </section>
+    <section class="glass modal-card" data-view="pasar" hidden>
+      <div class="modal-head"><b>Pasar</b><button type="button" data-close aria-label="Tutup">&times;</button></div>
+      <div class="modal-body"><div class="list" id="market"></div></div>
+    </section>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ====== SAMAKAN DENGAN FILE KEBUN ======
+const SUPABASE_URL = 'https://blobtwzuuqjhrqwqnezx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_2410Nod4eHpaKyDkew_dvg_tC2z59DD';
+const KEBUN_URL = 'warteg_kebun.html';  // ganti kalau nama file kebunmu lain, mis. index.html
+const ASSET_DIR = '';                   // folder gambar PNG, sama dengan kebun
+// =======================================
+const SESSION_KEY = 'kebun-warteg-session-v1';
+const EMOJI = {nasi:'🍚', oseng_kangkung:'🥬', sambal:'🌶️', telur_tomat:'🍳', terong_balado:'🍆',
+  kompor:'🔥', wajan:'🥘', gas:'🛢️', minyak:'🫗', bumbu:'🧄', beras:'🌾', telur:'🥚', kertas:'📄', sabun:'🧼',
+  kangkung:'🥬', cabai:'🌶️', tomat:'🍅', terong:'🍆'};
+
+const $ = id => document.getElementById(id);
+let sb, token, state, busy = false, offset = 0, tray = [], orderKey = '';
+
+let toastTimer;
+function toast(msg){
+  $('toast').textContent = msg; $('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+function el(tag, props = {}, ...kids){
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+const button = (text, onclick, props = {}) => el('button', {type:'button', textContent:text, onclick, ...props});
+
+// Gambar PNG; kalau filenya tidak ada, pakai emoji.
+const missing = new Set();
+function pic(name, emoji, props = {}){
+  const fallback = () => el('span', {...props, className:'emo ' + (props.className || ''), textContent:emoji});
+  if (missing.has(name)) return fallback();
+  const img = el('img', {...props, alt:props.alt || '', src:ASSET_DIR + name + '.png'});
+  img.onerror = () => { missing.add(name); img.replaceWith(fallback()); };
+  return img;
+}
+
+function gate(text){
+  $('game').hidden = true; $('gate').hidden = false; $('gate-text').textContent = text;
+}
+
+async function call(name, args = {}){
+  if (busy) return;
+  busy = true;
+  try {
+    const {data, error} = await sb.rpc(name, {p_token:token, ...args});
+    if (error) throw error;
+    offset = new Date(data.server_now) - Date.now();
+    state = data;
+    render();
+    return data;
+  } catch (e) {
+    if (/Sesi tidak valid/.test(e.message)) gate('Sesimu sudah berakhir. Masuk lagi lewat kebun.');
+    else if (/warteg_get|schema cache/.test(e.message)) gate('Warteg belum aktif di server. Jalankan warteg.sql di Supabase SQL Editor.');
+    else toast(e.message);
+  } finally { busy = false; }
+}
+
+const dishQty = id => state.dishes[id] || 0;
+const supplyQty = id => state.supplies[id] || 0;
+const recipe = id => state.recipes.find(r => r.id === id);
+const supplyName = id => state.supply_types.find(s => s.id === id).name;
+
+// ---------- Warung ----------
+// Adegan hanya dibuat ulang kalau berubah, supaya pelanggan tidak berkedip.
+let sceneKey = '';
+function renderScene(){
+  const s = state.shop;
+  const hasFood = Object.values(state.dishes).some(q => q > 0);
+  const key = [s.is_open, s.arrived_at, hasFood].join('|');
+  if (key === sceneKey) return;
+  sceneKey = key;
+  const kids = [];
+  if (!s.is_open) {
+    kids.push(el('div', {className:'glass sign'},
+      el('b', {textContent:'Warteg masih tutup'}),
+      el('span', {textContent: hasFood ? 'Masakan sudah siap.' : 'Belanja bahan di Pasar, lalu masak di Dapur.'}),
+      hasFood ? button('Buka warteg', () => call('warteg_set_open', {p_open:true}), {className:'primary'})
+              : button('Ke Dapur', () => setTab('dapur'), {className:'primary'})));
+  } else if (!s.items) {
+    kids.push(el('div', {className:'glass sign'},
+      el('b', {textContent:'Lauk habis!'}),
+      el('span', {textContent:'Tutup warteg lalu masak lagi.'}),
+      button('Tutup & masak', async () => { await call('warteg_set_open', {p_open:false}); setTab('dapur'); }, {className:'primary'})));
+  } else {
+    kids.push(
+      pic('pelanggan_' + s.customer, '🧑', {id:'customer', alt:'Pelanggan'}),
+      el('div', {id:'bubble', className:'glass'},
+        el('b', {textContent:'Saya pesan:'}),
+        el('ul', {}, ...s.items.map(id => el('li', {textContent:recipe(id).name}))),
+        el('span', {className:'tag ' + s.packaging, textContent: s.packaging === 'bungkus' ? 'DIBUNGKUS' : 'MAKAN DI SINI'}),
+        el('div', {className:'soft', id:'tip', style:'margin-top:6px'})));
+  }
+  $('scene').replaceChildren(...kids);
+}
+function tickTip(){
+  const t = $('tip');
+  if (!t || !state.shop.arrived_at) return;
+  const left = Math.ceil(30 - (Date.now() + offset - new Date(state.shop.arrived_at)) / 1000);
+  t.textContent = left > 0 ? `Tip 20% · ${left} detik lagi` : 'Tanpa tip';
+}
+function renderCounter(){
+  const s = state.shop;
+  $('counter').hidden = !s.is_open || !s.items;
+  if ($('counter').hidden) return;
+  if (s.arrived_at !== orderKey) { orderKey = s.arrived_at; tray = []; }
+  $('tray').replaceChildren(
+    pic('piring', '🍽️', {className:'base'}),
+    el('div', {className:'items'}, ...tray.map(id => pic('menu_' + id, EMOJI[id] || '🍲', {className:'icon', alt:recipe(id).name}))));
+  $('etalase').replaceChildren(...state.recipes.filter(r => dishQty(r.id) > 0).map(r =>
+    el('button', {type:'button', className:'dish' + (tray.includes(r.id) ? ' on' : ''),
+      onclick: () => { tray = tray.includes(r.id) ? tray.filter(x => x !== r.id) : [...tray, r.id]; renderCounter(); }},
+      pic('menu_' + r.id, EMOJI[r.id] || '🍲', {className:'icon'}),
+      el('span', {textContent:r.name}),
+      el('small', {textContent:`sisa ${dishQty(r.id)} · ${r.price}`}))));
+  $('wrapstock').textContent = `Kertas ${supplyQty('kertas')} · Sabun ${supplyQty('sabun')}`;
+  $('served').textContent = `${s.served} pelanggan dilayani`;
+}
+async function serve(packaging){
+  if (!tray.length) return toast('Pilih lauk dulu dari etalase');
+  if (packaging === 'bungkus') $('tray').replaceChildren(pic('bungkus', '🥡', {className:'base'}));
+  const r = await call('warteg_serve', {p_items:tray, p_packaging:packaging});
+  if (r) toast(`+${r.paid} koin · +${r.points} skor${r.tip ? ` (tip ${r.tip})` : ''}`);
+  else renderCounter();
+}
+
+// ---------- Dapur & Pasar ----------
+function chip(name, have, need){
+  return el('span', {className:'need' + (have < need ? ' kurang' : ''), textContent:`${name} ${have}/${need}`});
+}
+function renderKitchen(){
+  $('stock').replaceChildren(...Object.entries(state.crop_names).map(([id, name]) =>
+    el('span', {className:'need', textContent:`${EMOJI[id] || ''} ${name} ${state.warehouse[id] || 0}`})));
+  const tools = state.supply_types.filter(s => s.is_tool);
+  $('recipes').replaceChildren(...state.recipes.map(r => {
+    const needs = [
+      ...tools.filter(t => !supplyQty(t.id)).map(t => chip(t.name, 0, 1)),
+      ...Object.entries(r.crops).map(([id, n]) => chip(state.crop_names[id], state.warehouse[id] || 0, n)),
+      ...Object.entries(r.supplies).map(([id, n]) => chip(supplyName(id), supplyQty(id), n)),
+    ];
+    const can = !needs.some(n => n.classList.contains('kurang'));
+    return el('div', {},
+      pic('menu_' + r.id, EMOJI[r.id] || '🍲', {className:'icon'}),
+      el('div', {className:'grow'},
+        el('b', {textContent:r.name}),
+        el('div', {className:'soft', textContent:`${r.portions} porsi · ${r.price} koin/porsi · stok ${dishQty(r.id)}`}),
+        el('div', {}, ...needs)),
+      button('Masak', async () => { if (await call('warteg_cook', {p_recipe:r.id})) toast(`${r.name} matang, +${r.portions} porsi`); },
+        {className:'primary', disabled: !can || state.shop.is_open}));
+  }));
+  if (state.shop.is_open) $('recipes').prepend(el('div', {className:'soft', textContent:'Warteg sedang buka. Tutup dulu untuk memasak.'}));
+}
+function renderMarket(){
+  $('market').replaceChildren(...state.supply_types.map(s => {
+    const owned = s.is_tool && supplyQty(s.id) > 0;
+    return el('div', {},
+      pic('bahan_' + s.id, EMOJI[s.id] || '📦', {className:'icon'}),
+      el('div', {className:'grow'},
+        el('b', {textContent:s.name}),
+        el('div', {className:'soft', textContent: s.is_tool
+          ? 'Alat, cukup beli sekali' : `Isi ${s.pack} · punya ${supplyQty(s.id)}`})),
+      button(owned ? 'Punya' : `Beli ${s.price}`, async () => { if (await call('warteg_buy', {p_supply:s.id})) toast(`${s.name} dibeli`); },
+        {disabled: owned || state.profile.coins < s.price}));
+  }));
+}
+
+function render(){
+  $('gate').hidden = true; $('game').hidden = false;
+  const p = state.profile;
+  $('who').textContent = 'Warteg ' + p.username;
+  $('coins').textContent = p.coins; $('score').textContent = p.score;
+  renderScene(); renderCounter(); renderKitchen(); renderMarket(); tickTip();
+}
+function setTab(name){
+  for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.tab === name);
+  $('modal').hidden = name === 'warung';
+  for (const v of document.querySelectorAll('[data-view]')) v.hidden = v.dataset.view !== name;
+}
+
+$('tabs').addEventListener('click', e => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); });
+document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => setTab('warung'); });
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) setTab('warung'); });
+
+// sembunyikan tombol & layar penuh, sama seperti di kebun
+function toggleUi(){
+  const hidden = document.body.classList.toggle('ui-hidden');
+  $('top-hud').inert = $('meja').inert = hidden;
+  $('toggle-ui').setAttribute('aria-label', hidden ? 'Tampilkan tombol' : 'Sembunyikan tombol');
+}
+$('toggle-ui').onclick = toggleUi;
+addEventListener('keydown', e => {
+  if ((e.key === 'h' || e.key === 'H') && !$('game').hidden && e.target.tagName !== 'INPUT') toggleUi();
+});
+$('fullscreen-btn').onclick = async () => {
+  const d = document, root = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) await (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else {
+      const request = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!request) return toast('Browser tidak mendukung layar penuh');
+      await request.call(root);
+    }
+  } catch { toast('Layar penuh tidak diizinkan di jendela ini'); }
+};
+$('serve-plate').onclick = () => serve('piring');
+$('serve-wrap').onclick = () => serve('bungkus');
+$('clear').onclick = () => { tray = []; renderCounter(); };
+$('skip').onclick = () => call('warteg_skip');
+$('close').onclick = () => call('warteg_set_open', {p_open:false});
+$('back').href = $('gate-link').href = KEBUN_URL;
+setInterval(() => state && tickTip(), 1000);
+// segarkan koin & gudang saat kembali dari tab kebun
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sb && token) call('warteg_get'); });
+
+(function boot(){
+  try { token = localStorage.getItem(SESSION_KEY); } catch {}
+  if (!token) return gate('Masuk dulu lewat kebun, lalu buka warteg dari tombol di sana.');
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  s.onerror = () => gate('Gagal memuat library Supabase. Cek koneksi lalu muat ulang.');
+  s.onload = () => {
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}
+    });
+    call('warteg_get');
+  };
+  document.head.append(s);
+})();
+</script>
+</body>
+</html>
