@@ -22,10 +22,10 @@
 
   /* ---------- Latar penuh: gambar berbeda untuk layar tegak & mendatar ---------- */
   #bg{position:fixed;inset:0;z-index:0;
-    background:url('warteg_latar.png') center / cover no-repeat, linear-gradient(#89c2ae,#5d8f7c)}
+    background:url('https://raw.githubusercontent.com/danzyx2/png/main/warteg_latar.png') center / cover no-repeat, linear-gradient(#89c2ae,#5d8f7c)}
   @media (orientation:portrait){
-    #bg{background:url('warteg_latar_potret.png') center / cover no-repeat,
-      url('warteg_latar.png') center / cover no-repeat, linear-gradient(#89c2ae,#5d8f7c)}
+    #bg{background:url('https://raw.githubusercontent.com/danzyx2/png/main/warteg_latar_potret.png') center / cover no-repeat,
+      url('https://raw.githubusercontent.com/danzyx2/png/main/warteg_latar.png') center / cover no-repeat, linear-gradient(#89c2ae,#5d8f7c)}
   }
 
   button,.btn{font:inherit;font-weight:700;color:inherit;border:1px solid var(--line);border-radius:12px;padding:8px 12px;
@@ -216,7 +216,7 @@
 const SUPABASE_URL = 'https://blobtwzuuqjhrqwqnezx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2410Nod4eHpaKyDkew_dvg_tC2z59DD';
 const KEBUN_URL = 'warteg_kebun.html';  // ganti kalau nama file kebunmu lain, mis. index.html
-const ASSET_DIR = '';                   // folder gambar PNG, sama dengan kebun
+const ASSET_DIR = 'https://raw.githubusercontent.com/danzyx2/png/main/';
 // =======================================
 const SESSION_KEY = 'kebun-warteg-session-v1';
 const EMOJI = {nasi:'🍚', oseng_kangkung:'🥬', sambal:'🌶️', telur_tomat:'🍳', terong_balado:'🍆',
