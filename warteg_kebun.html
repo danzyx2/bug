@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kebun Warteg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#3d6232;
+    --glass:rgba(255,250,240,.88);
+    --glass-strong:rgba(255,250,240,.96);
+    --ink:#33261a;
+    --soft:#75624e;
+    --line:rgba(138,110,72,.26);
+    --green:#3f7d3a;
+    --green-dark:#2c5a28;
+    --green-soft:#e6f2df;
+    --red:#b4432f;
+    --gold:#e8a317;
+    --shadow:0 8px 24px rgba(32,24,12,.22);
+    --shadow-sm:0 4px 12px rgba(32,24,12,.16);
+    --safe-t:env(safe-area-inset-top, 0px);
+    --safe-b:env(safe-area-inset-bottom, 0px);
+    --safe-l:env(safe-area-inset-left, 0px);
+    --safe-r:env(safe-area-inset-right, 0px);
+    --hud-ease:cubic-bezier(.22,1,.36,1);
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    height:100dvh;
+    overflow:hidden;
+    background:var(--bg);
+    color:var(--ink);
+    font:600 14px/1.4 'Nunito',system-ui,-apple-system,sans-serif;
+    overscroll-behavior:none;
+    user-select:none;
+  }
+
+  /* ---------- Latar Penuh Adaptif (Vertikal & Horizontal) ---------- */
+  #bg-layer{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background-color:#4d783d;
+    background-image:
+      radial-gradient(circle at 50% 25%, rgba(255,244,200,.22), transparent 55%),
+      linear-gradient(180deg,#89b968 0%,#5f8e48 48%,#3f6632 100%);
+    background-position:center center;
+    background-repeat:no-repeat;
+    background-size:cover;
+  }
+  /* Lapisan gambar latar.png terpisah supaya selalu ter-crop rapi tanpa gepeng */
+  #bg-photo{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    background:url('latar.png') center center / cover no-repeat;
+    pointer-events:none;
+  }
+
+  /* Kanvas kebun memenuhi 100% layar */
+  #field{
+    position:fixed;
+    inset:0;
+    z-index:2;
+    width:100%;
+    height:100%;
+    display:block;
+    touch-action:manipulation;
+    cursor:pointer;
+  }
+
+  /* ---------- Elemen Umum ---------- */
+  button,input{
+    font:inherit;
+    color:inherit;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:8px 12px;
+    background:var(--glass-strong);
+    transition:transform .12s ease, background .16s ease, opacity .16s ease, box-shadow .16s ease;
+  }
+  button{
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    font-weight:700;
+  }
+  button:active:not(:disabled){transform:scale(.95)}
+  button:disabled{opacity:.45;cursor:default}
+  button.on{
+    background:linear-gradient(180deg,#4c9146 0%,var(--green) 100%);
+    border-color:var(--green-dark);
+    color:#fff;
+    box-shadow:0 3px 0 var(--green-dark), 0 6px 14px rgba(44,90,40,.28);
+  }
+  button.danger{
+    color:var(--red);
+    border-color:rgba(180,67,47,.32);
+  }
+  input{
+    width:100%;
+    margin-bottom:8px;
+    background:#fff;
+    padding:10px 12px;
+    user-select:text;
+  }
+  input:focus{
+    outline:2px solid rgba(63,125,58,.45);
+    border-color:var(--green);
+  }
+
+  .glass{
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.55);
+    box-shadow:var(--shadow);
+  }
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .soft{color:var(--soft);font-size:12.5px;font-weight:600}
+  .icon{width:16px;height:16px;flex-shrink:0;display:block}
+  [hidden]{display:none!important}
+
+  /* ---------- Kartu Tengah (Login / Simpan Password) ---------- */
+  .screen-center{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));
+    background:rgba(28,38,18,.34);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+  }
+  .auth-card{
+    width:100%;
+    max-width:420px;
+    max-height:calc(100dvh - 28px - var(--safe-t) - var(--safe-b));
+    overflow-y:auto;
+    border-radius:20px;
+    padding:18px;
+  }
+  .brand-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:20px;
+    font-weight:800;
+    margin:0 0 12px;
+  }
+  .sub-card{
+    background:rgba(255,255,255,.72);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px;
+    margin-top:10px;
+  }
+  .pw-box{
+    display:block;
+    overflow-wrap:anywhere;
+    padding:10px 12px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:13px;
+    user-select:all;
+  }
+
+  /* ---------- Wadah HUD Permainan ---------- */
+  #game{
+    position:fixed;
+    inset:0;
+    z-index:10;
+    pointer-events:none;
+  }
+
+  /* Tombol permanen untuk menyembunyikan / menampilkan semua tombol */
+  #toggle-ui{
+    position:fixed;
+    top:calc(10px + var(--safe-t));
+    right:calc(10px + var(--safe-r));
+    z-index:45;
+    width:42px;
+    height:42px;
+    padding:0;
+    border-radius:999px;
+    background:var(--glass-strong);
+    border:1px solid rgba(255,255,255,.75);
+    box-shadow:var(--shadow-sm);
+    color:var(--ink);
+    pointer-events:auto;
+    transition:opacity .28s var(--hud-ease), transform .14s ease, background .2s ease;
+  }
+  #toggle-ui:hover{background:#fff}
+
+  /* Transisi sembunyi / tampil UI */
+  .hud-part{
+    transition:opacity .32s var(--hud-ease), transform .32s var(--hud-ease);
+    will-change:opacity,transform;
+  }
+  body.ui-hidden #top-hud{
+    opacity:0;
+    transform:translateY(-22px);
+    pointer-events:none !important;
+  }
+  body.ui-hidden #bottom-hud{
+    opacity:0;
+    transform:translateY(22px);
+    pointer-events:none !important;
+  }
+  body.ui-hidden #modal-backdrop{
+    opacity:0;
+    pointer-events:none !important;
+  }
+  body.ui-hidden #toggle-ui{
+    opacity:.48;
+  }
+  body.ui-hidden #toggle-ui:hover,
+  body.ui-hidden #toggle-ui:focus-visible,
+  body.ui-hidden #toggle-ui:active{
+    opacity:1;
+  }
+  body.ui-hidden #top-hud *,
+  body.ui-hidden #bottom-hud *{
+    pointer-events:none !important;
+  }
+
+  /* ---------- HUD Atas ---------- */
+  #top-hud{
+    position:fixed;
+    top:calc(10px + var(--safe-t));
+    left:calc(10px + var(--safe-l));
+    right:calc(60px + var(--safe-r));
+    z-index:20;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    align-items:stretch;
+    pointer-events:none;
+  }
+  .top-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    flex-wrap:nowrap;
+  }
+  .pill-group{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-width:0;
+    pointer-events:auto;
+  }
+  .brand-pill{
+    padding:7px 12px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+    max-width:44vw;
+    overflow:hidden;
+  }
+  .brand-pill b{font-size:14px;font-weight:800}
+  .brand-pill span{overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--soft)}
+
+  .stats-pill{
+    padding:5px 10px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    pointer-events:auto;
+    margin-left:auto;
+  }
+  .stat{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    white-space:nowrap;
+  }
+  .stat b{font-size:14px;font-weight:800;line-height:1}
+  .stat span{font-size:10.5px;color:var(--soft);display:none}
+  .stat-dot-coin{color:#d98c0b}
+  .stat-dot-score{color:#3f7d3a}
+  .stat-dot-thief{color:#b4432f}
+
+  .icon-btn{
+    width:38px;
+    height:38px;
+    padding:0;
+    border-radius:999px;
+    flex-shrink:0;
+  }
+  .icon-btn-label{display:none}
+
+  /* Navigasi Tab */
+  #tabs{
+    align-self:flex-start;
+    display:inline-flex;
+    gap:4px;
+    padding:4px;
+    border-radius:999px;
+    max-width:100%;
+    overflow-x:auto;
+    scrollbar-width:none;
+    pointer-events:auto;
+  }
+  #tabs::-webkit-scrollbar{display:none}
+  #tabs button{
+    padding:6px 11px;
+    border-radius:999px;
+    font-size:12.5px;
+    border:0;
+    background:transparent;
+    box-shadow:none;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  #tabs button.on{
+    background:linear-gradient(180deg,#4c9146 0%,var(--green) 100%);
+    color:#fff;
+    box-shadow:0 2px 8px rgba(44,90,40,.3);
+  }
+
+  /* ---------- HUD Bawah ---------- */
+  #bottom-hud{
+    position:fixed;
+    left:calc(10px + var(--safe-l));
+    right:calc(10px + var(--safe-r));
+    bottom:calc(10px + var(--safe-b));
+    z-index:20;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:7px;
+    pointer-events:none;
+  }
+  #bottom-hud > *{
+    pointer-events:auto;
+    max-width:100%;
+  }
+
+  #visitbar{
+    border-radius:999px;
+    padding:6px 8px 6px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:fit-content;
+    max-width:100%;
+  }
+  #visitbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw}
+  #visitbar button{border-radius:999px;padding:6px 12px;font-size:12.5px}
+
+  #seeds-wrap{
+    width:fit-content;
+    max-width:100%;
+    border-radius:18px;
+    padding:6px;
+  }
+  #seeds{
+    display:flex;
+    gap:6px;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:none;
+    align-items:stretch;
+  }
+  #seeds::-webkit-scrollbar{display:none}
+  .seed{
+    min-width:86px;
+    flex:0 0 auto;
+    flex-direction:column;
+    gap:2px;
+    padding:6px 9px;
+    border-radius:13px;
+    font-size:12.5px;
+    line-height:1.15;
+    text-align:center;
+    background:rgba(255,255,255,.82);
+  }
+  .seed small{
+    display:block;
+    font-size:10px;
+    font-weight:600;
+    opacity:.78;
+    white-space:nowrap;
+  }
+  .seed .seed-icon{
+    width:26px;
+    height:26px;
+    object-fit:contain;
+    display:block;
+    margin:0 auto 1px;
+  }
+  .seed.on{
+    box-shadow:0 3px 0 var(--green-dark), 0 6px 14px rgba(44,90,40,.28);
+  }
+
+  #shieldbar{
+    border-radius:999px;
+    padding:5px 7px 5px 12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    width:fit-content;
+    max-width:100%;
+  }
+  #shieldtext{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #shield{
+    border-radius:999px;
+    padding:6px 11px;
+    font-size:12px;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+
+  #modeinfo{
+    margin:0;
+    padding:4px 12px;
+    border-radius:999px;
+    font-size:11px;
+    text-align:center;
+    max-width:92vw;
+    line-height:1.3;
+  }
+
+  /* ---------- Overlay Modal (Tetangga / Peringkat / Log) ---------- */
+  #modal-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:30;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:calc(68px + var(--safe-t)) calc(12px + var(--safe-r)) calc(18px + var(--safe-b)) calc(12px + var(--safe-l));
+    background:rgba(24,32,16,.28);
+    backdrop-filter:blur(3px);
+    -webkit-backdrop-filter:blur(3px);
+    pointer-events:auto;
+    transition:opacity .26s var(--hud-ease);
+  }
+  .modal-card{
+    width:100%;
+    max-width:440px;
+    max-height:100%;
+    display:flex;
+    flex-direction:column;
+    border-radius:20px;
+    overflow:hidden;
+  }
+  .modal-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 14px;
+    border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.45);
+  }
+  .modal-head b{font-size:15px;font-weight:800}
+  .modal-body{
+    padding:6px 14px 12px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .close-btn{
+    width:32px;
+    height:32px;
+    padding:0;
+    border-radius:999px;
+    font-size:16px;
+  }
+
+  ul{list-style:none;margin:0;padding:0}
+  li{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:9px 0;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+  }
+  li:last-child{border:0}
+  li button{padding:6px 12px;font-size:12.5px;border-radius:999px}
+
+  /* ---------- Toast Notifikasi ---------- */
+  #toast{
+    position:fixed;
+    left:50%;
+    top:calc(16px + var(--safe-t));
+    transform:translate(-50%, -10px);
+    z-index:60;
+    background:rgba(34,26,18,.92);
+    color:#fffaf0;
+    padding:8px 16px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:700;
+    box-shadow:0 8px 20px rgba(0,0,0,.28);
+    opacity:0;
+    transition:opacity .2s ease, transform .2s ease;
+    pointer-events:none;
+    width:max-content;
+    max-width:88vw;
+    text-align:center;
+  }
+  #toast.show{
+    opacity:1;
+    transform:translate(-50%, 0);
+  }
+
+  /* ---------- Tata Letak Horizontal Pendek (HP Landscape) ---------- */
+  @media (orientation:landscape) and (max-height:560px){
+    #top-hud{
+      flex-direction:row;
+      align-items:center;
+      justify-content:space-between;
+      top:calc(6px + var(--safe-t));
+      left:calc(8px + var(--safe-l));
+      right:calc(52px + var(--safe-r));
+      gap:6px;
+    }
+    #toggle-ui{
+      top:calc(6px + var(--safe-t));
+      right:calc(8px + var(--safe-r));
+      width:38px;
+      height:38px;
+    }
+    .brand-pill{padding:5px 10px}
+    .brand-pill b{font-size:13px}
+    .brand-pill span{display:none}
+    .stats-pill{padding:4px 9px;gap:8px;margin-left:0}
+    .icon-btn{width:34px;height:34px}
+    #tabs{padding:3px}
+    #tabs button{padding:4px 9px;font-size:11.5px}
+
+    #bottom-hud{
+      flex-direction:row;
+      justify-content:center;
+      align-items:flex-end;
+      bottom:calc(6px + var(--safe-b));
+      gap:8px;
+    }
+    #seeds-wrap{padding:4px;border-radius:14px}
+    .seed{min-width:74px;padding:4px 7px;flex-direction:row;text-align:left;gap:5px}
+    .seed .seed-icon{width:22px;height:22px;margin:0}
+    .seed small{font-size:9.5px}
+    #shieldbar{padding:4px 6px 4px 10px}
+    #shieldtext{max-width:140px;font-size:11px}
+    #shield{padding:4px 9px;font-size:11px}
+    #modal-backdrop{padding-top:calc(52px + var(--safe-t))}
+  }
+
+  /* ---------- Tata Letak Tablet & Desktop ---------- */
+  @media (min-width:820px) and (min-height:561px){
+    #top-hud{
+      flex-direction:row;
+      align-items:center;
+      justify-content:space-between;
+      top:calc(14px + var(--safe-t));
+      left:calc(16px + var(--safe-l));
+      right:calc(68px + var(--safe-r));
+      gap:10px;
+    }
+    #toggle-ui{
+      top:calc(14px + var(--safe-t));
+      right:calc(16px + var(--safe-r));
+    }
+    .stat span{display:inline}
+    .stats-pill{margin-left:0;padding:6px 14px;gap:14px}
+    .icon-btn-label{display:inline;font-size:12.5px}
+    .icon-btn{width:auto;padding:0 12px}
+    #bottom-hud{
+      bottom:calc(16px + var(--safe-b));
+      flex-direction:row;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .seed{min-width:108px;padding:7px 11px}
+  }
+
+  /* HP sangat kecil (portrait sempit) */
+  @media (max-width:380px){
+    .brand-pill span{display:none}
+    .stats-pill{gap:7px;padding:5px 8px}
+    .stat b{font-size:13px}
+    .seed{min-width:78px;padding:5px 7px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Latar full-screen: mendukung orientasi vertikal dan horizontal secara otomatis -->
+<div id="bg-layer" aria-hidden="true"></div>
+<div id="bg-photo" aria-hidden="true"></div>
+
+<!-- Kanvas isometrik 100% layar penuh -->
+<canvas id="field" aria-label="Kebun isometrik 5 kali 5"></canvas>
+
+<!-- Layar Masuk / Daftar -->
+<div class="screen-center" id="auth" hidden>
+  <section class="glass auth-card">
+    <h1 class="brand-title">
+      <svg class="icon" style="width:24px;height:24px;color:#3f7d3a" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17 3c-4 0-7.4 2.3-9 5.7-.4.9-.7 1.8-.8 2.8C5.4 10.6 3.5 9.8 2 9.5c.3 3.4 2.4 6.1 5.4 6.9.2 1.2.6 2.3 1.2 3.3l1.7-1c-.5-.8-.8-1.7-1-2.6h.7c5.5 0 10-4.5 10-10V3h-3zm-6.4 11c-.4 0-.8 0-1.1-.1.3-2.6 1.5-5.1 3.7-6.9-1.1 2.2-1.9 4.5-2.6 7z"/>
+      </svg>
+      Kebun Warteg
+    </h1>
+    <input id="uname" maxlength="16" placeholder="Nama pemain (3-16 huruf, angka, _)" autocomplete="username">
+    <input id="pass" type="password" placeholder="Password rahasia" autocomplete="current-password">
+    <div class="row">
+      <button id="login" class="on" style="flex:1">Masuk</button>
+      <button id="signup" style="flex:1">Buat akun baru</button>
+    </div>
+    <p class="soft" style="margin:10px 0 0">Password dibuat otomatis saat daftar dan hanya ditampilkan sekali. Maksimal satu akun per alamat IP.</p>
+    <div id="puzzlebox" class="sub-card" hidden>
+      <b>Puzzle anti-robot</b>
+      <p id="puzzle-question" class="soft" style="margin:4px 0"></p>
+      <p class="soft" style="margin:0 0 8px">Berlaku 10 menit, maksimal 3 percobaan.</p>
+      <input id="puzzle-answer" type="number" inputmode="numeric" placeholder="Jawaban">
+      <div class="row">
+        <button id="verify-signup" class="on" style="flex:1">Verifikasi &amp; buat akun</button>
+        <button id="refresh-puzzle">Puzzle baru</button>
+        <button id="cancel-signup">Batal</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Layar Simpan Password Akun Baru -->
+<div class="screen-center" id="credentialbox" hidden>
+  <section class="glass auth-card">
+    <h1 class="brand-title">Simpan password rahasia</h1>
+    <p class="soft" style="margin:0 0 10px">Password ini hanya ditampilkan saat akun dibuat. Salin dan simpan; masukkan lagi setelah logout.</p>
+    <p style="margin:0 0 12px"><code id="generated-password" class="pw-box"></code></p>
+    <div class="row">
+      <button id="copy-password" style="flex:1">Salin password</button>
+      <button id="continue-account" class="on" style="flex:1">Lanjut ke kebun</button>
+    </div>
+  </section>
+</div>
+
+<!-- Wadah HUD Game Layar Penuh -->
+<div id="game" hidden>
+
+  <!-- Tombol permanen Sembunyikan / Tampilkan tombol (tetap terlihat di pojok) -->
+  <button id="toggle-ui" type="button" aria-label="Sembunyikan tombol" title="Sembunyikan / tampilkan tombol (H)">
+    <svg id="icon-eye-off" class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a21.78 21.78 0 0 1 5.06-5.94"/>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.82 21.82 0 0 1-2.16 3.19"/>
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+      <line x1="1" y1="1" x2="23" y2="23"/>
+    </svg>
+    <svg id="icon-eye" class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </button>
+
+  <!-- Bar Atas: Identitas, Statistik, Tab & Aksi -->
+  <header id="top-hud" class="hud-part">
+    <div class="top-row">
+      <div class="pill-group">
+        <div class="glass brand-pill">
+          <b>Kebun Warteg</b>
+          <span id="who"></span>
+        </div>
+      </div>
+
+      <div class="pill-group" style="margin-left:auto">
+        <div class="glass stats-pill">
+          <div class="stat" title="Koin">
+            <svg class="icon stat-dot-coin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6" fill="#ffe17d"/></svg>
+            <b id="coins">0</b><span>koin</span>
+          </div>
+          <div class="stat" title="Skor">
+            <svg class="icon stat-dot-score" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01z"/></svg>
+            <b id="score">0</b><span>skor</span>
+          </div>
+          <div class="stat" id="quotabox" title="Sisa jatah maling">
+            <svg class="icon stat-dot-thief" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a9 9 0 0 0-9-9zm-4 9a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm8 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>
+            <b id="quota">-</b><span>sisa</span>
+          </div>
+        </div>
+
+        <button id="fullscreen-btn" class="glass icon-btn" type="button" title="Mode layar penuh" aria-label="Mode layar penuh">
+          <svg id="icon-fs-enter" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <svg id="icon-fs-exit" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+          </svg>
+        </button>
+
+        <button id="logout" class="glass icon-btn danger" type="button" title="Keluar akun" aria-label="Keluar" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="icon-btn-label">Keluar</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="glass" id="tabs" aria-label="Navigasi permainan">
+      <button data-tab="kebun" class="on" type="button">Kebun</button>
+      <button data-tab="tetangga" type="button">Tetangga</button>
+      <button data-tab="skor" type="button">Peringkat</button>
+      <button data-tab="log" type="button">Log maling</button>
+    </nav>
+  </header>
+
+  <!-- Panel Modal Mengambang untuk Tab Selain Kebun -->
+  <div id="modal-backdrop" hidden>
+    <section class="glass modal-card" data-view="tetangga" hidden>
+      <div class="modal-head">
+        <b>Kebun Tetangga</b>
+        <button class="close-btn" type="button" data-close-modal aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body"><ul id="targets"></ul></div>
+    </section>
+
+    <section class="glass modal-card" data-view="skor" hidden>
+      <div class="modal-head">
+        <b>Peringkat Warteg</b>
+        <button class="close-btn" type="button" data-close-modal aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body"><ul id="board"></ul></div>
+    </section>
+
+    <section class="glass modal-card" data-view="log" hidden>
+      <div class="modal-head">
+        <b>Log Maling</b>
+        <button class="close-btn" type="button" data-close-modal aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body"><ul id="logs"></ul></div>
+    </section>
+  </div>
+
+  <!-- Bar Bawah: Bibit, Status Shield, Bar Kunjungan -->
+  <footer id="bottom-hud" class="hud-part">
+    <div class="glass" id="visitbar" hidden>
+      <span>Kebun <b id="visitname"></b></span>
+      <button id="home" class="on" type="button">Pulang</button>
+    </div>
+
+    <div class="glass" id="seeds-wrap">
+      <div id="seeds"></div>
+    </div>
+
+    <div class="glass" id="shieldbar">
+      <span class="soft" id="shieldtext"></span>
+      <button id="shield" type="button"></button>
+    </div>
+
+    <p class="glass soft" id="modeinfo" hidden></p>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ====== ISI DUA BARIS INI UNTUK MODE ONLINE (kosong = mode lokal) ======
+const SUPABASE_URL = 'https://blobtwzuuqjhrqwqnezx.supabase.co';   // https://xxxx.supabase.co
+const SUPABASE_KEY = 'sb_publishable_2410Nod4eHpaKyDkew_dvg_tC2z59DD';   // publishable key: sb_publishable_...  (JANGAN secret key)
+// =======================================================================
+
+const ONLINE = !!(SUPABASE_URL && SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const CROP_COLOR = {kangkung:'#8fce5a', cabai:'#d8362a', tomat:'#f2702c', terong:'#7a3f9d'};
+const LOCAL_CROPS = [
+  {id:'kangkung',name:'Kangkung',grow_seconds:60,seed_cost:0,yield:3,unit_price:2},
+  {id:'cabai',name:'Cabai',grow_seconds:300,seed_cost:15,yield:6,unit_price:6},
+  {id:'tomat',name:'Tomat',grow_seconds:1800,seed_cost:30,yield:6,unit_price:14},
+  {id:'terong',name:'Terong',grow_seconds:7200,seed_cost:60,yield:8,unit_price:24},
+];
+
+let sb, state = null, visit = null, seed = 'kangkung', offset = 0, busy = false, userId = null;
+let sessionToken = null, signupPuzzleId = null;
+let activeTab = 'kebun';
+let uiHidden = false;
+const SESSION_KEY = 'kebun-warteg-session-v1';
+const now = () => Date.now() + offset;
+const crop = id => state.crops.find(c => c.id === id);
+
+let toastTimer;
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+function fmt(sec){
+  sec = Math.max(0, Math.ceil(sec));
+  if (sec >= 3600) return Math.floor(sec/3600) + 'j ' + Math.floor(sec%3600/60) + 'm';
+  return sec >= 60 ? Math.floor(sec/60) + 'm ' + (sec%60) + 'd' : sec + 'd';
+}
+
+// ---------- Sembunyikan / Tampilkan Tombol ----------
+function setUiHidden(hidden, announce = false){
+  uiHidden = !!hidden;
+  document.body.classList.toggle('ui-hidden', uiHidden);
+  $('icon-eye-off').hidden = uiHidden;
+  $('icon-eye').hidden = !uiHidden;
+  const btn = $('toggle-ui');
+  btn.setAttribute('aria-label', uiHidden ? 'Tampilkan tombol' : 'Sembunyikan tombol');
+  btn.setAttribute('aria-pressed', String(uiHidden));
+  btn.title = uiHidden ? 'Tampilkan tombol (H)' : 'Sembunyikan tombol (H)';
+  updateCameraTargets();
+  if (announce && uiHidden) {
+    toast('Tombol disembunyikan · Ketuk ikon mata untuk menampilkan');
+  }
+}
+$('toggle-ui').addEventListener('click', e => {
+  e.stopPropagation();
+  setUiHidden(!uiHidden, true);
+});
+window.addEventListener('keydown', e => {
+  if ($('game').hidden) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key === 'h' || e.key === 'H') setUiHidden(!uiHidden, true);
+});
+
+// ---------- Mode Layar Penuh Native (Browser Fullscreen API) ----------
+function syncFullscreenIcon(){
+  const fs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  $('icon-fs-enter').hidden = fs;
+  $('icon-fs-exit').hidden = !fs;
+  $('fullscreen-btn').setAttribute('aria-label', fs ? 'Keluar layar penuh' : 'Mode layar penuh');
+  $('fullscreen-btn').title = fs ? 'Keluar layar penuh' : 'Mode layar penuh';
+}
+$('fullscreen-btn').addEventListener('click', async e => {
+  e.stopPropagation();
+  try {
+    const fs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fs) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+      else toast('Browser tidak mendukung mode layar penuh otomatis');
+    } else {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    }
+  } catch (err) {
+    toast('Mode layar penuh tidak diizinkan di jendela ini');
+  }
+});
+document.addEventListener('fullscreenchange', () => { syncFullscreenIcon(); resize(); });
+document.addEventListener('webkitfullscreenchange', () => { syncFullscreenIcon(); resize(); });
+
+// ---------- Salin teks aman untuk iframe & browser modern ----------
+function copyTextSafe(text){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+// ---------- Penyimpanan Lokal ----------
+const KEY = 'kebun-warteg-v1';
+function loadLocal(){
+  let s;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (!s || !Array.isArray(s.plots) || s.plots.length !== 25 || !s.profile)
+    s = {profile:{coins:50, score:0}, plots:Array.from({length:25}, (_,i) => ({plot_index:i, crop_id:null}))};
+  s.crops = LOCAL_CROPS; s.logs = [];
+  return s;
+}
+function saveLocal(){
+  try { localStorage.setItem(KEY, JSON.stringify({profile:state.profile, plots:state.plots})); } catch {}
+}
+const localActions = {
+  plant_crop({p_plot, p_crop}){
+    const c = crop(p_crop), g = state.plots[p_plot];
+    if (state.profile.coins < c.seed_cost) throw new Error('Koin kurang');
+    state.profile.coins -= c.seed_cost;
+    Object.assign(g, {crop_id:c.id, planted_at:new Date(now()).toISOString(),
+      ready_at:new Date(now() + c.grow_seconds*1000).toISOString(), yield_left:c.yield});
+  },
+  harvest_plot({p_plot}){
+    const g = state.plots[p_plot], earned = g.yield_left * crop(g.crop_id).unit_price;
+    state.profile.coins += earned; state.profile.score += earned;
+    Object.assign(g, {crop_id:null, planted_at:null, ready_at:null, yield_left:null});
+  },
+};
+
+// ---------- Komunikasi Server ----------
+async function rpc(name, args){
+  const params = {...(args || {})};
+  if (sessionToken && !Object.prototype.hasOwnProperty.call(params, 'p_token')) {
+    params.p_token = sessionToken;
+  }
+  const {data, error} = await sb.rpc(name, params);
+  if (error) throw new Error(error.message);
+  return data;
+}
+function setState(s){
+  offset = new Date(s.server_now) - Date.now();
+  state = s; userId = s.profile.id; render();
+}
+async function refresh(){
+  if (!ONLINE || !sessionToken) return;
+  try {
+    const s = await rpc('get_state');
+    setState(s); show('game');
+    if (visit) await openGarden(visit.owner.id);
+  } catch (e) {
+    toast(e.message);
+    if (e.message.includes('Sesi tidak valid')) clearGameSession();
+  }
+}
+async function act(name, args){
+  if (busy) return;
+  busy = true;
+  // Simpan info panen/tanam untuk efek visual mengambang di kanvas
+  let fxLabel = null, fxColor = '#fff', fxPlot = args && args.p_plot;
+  if (name === 'harvest_plot' && state && fxPlot != null) {
+    const g = state.plots[fxPlot];
+    if (g && g.crop_id) {
+      const earned = g.yield_left * crop(g.crop_id).unit_price;
+      fxLabel = `+${earned} koin`;
+      fxColor = '#ffe169';
+    }
+  } else if (name === 'plant_crop' && state && fxPlot != null) {
+    const c = crop(args.p_crop);
+    fxLabel = c.seed_cost ? `-${c.seed_cost} koin` : 'Tanam!';
+    fxColor = c.seed_cost ? '#ffd6c2' : '#d8ffbc';
+  }
+  try {
+    if (ONLINE) setState(await rpc(name, args));
+    else { localActions[name](args); saveLocal(); render(); }
+    if (fxPlot != null && fxLabel) spawnPlotEffect(fxPlot, fxLabel, fxColor);
+  } catch (e) {
+    toast(e.message);
+    if (ONLINE) await refresh();
+  } finally {
+    busy = false;
+  }
+}
+async function openGarden(id){
+  const v = await rpc('visit_garden', {p_owner:id});
+  offset = new Date(v.server_now) - Date.now();
+  visit = v; render();
+}
+async function steal(i){
+  if (busy) return;
+  busy = true;
+  try {
+    const r = await rpc('steal_crop', {p_victim:visit.owner.id, p_plot:i});
+    toast(`Dapat ${r.stolen} ${crop(r.crop_id).name}, +${r.coins} koin`);
+    spawnPlotEffect(i, `+${r.coins} koin`, '#ffe169');
+  } catch (e) { toast(e.message); }
+  finally { busy = false; await refresh(); }
+}
+
+// ---------- Kanvas Isometrik Layar Penuh ----------
+const cv = $('field'), cx = cv.getContext('2d');
+const W = 72, H = 36;
+const GRID_VIRTUAL_W = 396; // Lebar total 5x5 + margin tanaman pinggir
+const GRID_VIRTUAL_H = 236; // Tinggi total 5x5 + ruang atas tanaman & tebal tanah
+
+// Status viewport & kamera adaptif (mulus saat rotasi & sembunyi tombol)
+let viewW = window.innerWidth || 380;
+let viewH = window.innerHeight || 640;
+let dpr = window.devicePixelRatio || 1;
+let camScale = 1, camOX = viewW / 2, camOY = viewH / 2;
+let targetScale = 1, targetOX = viewW / 2, targetOY = viewH / 2;
+let hoverPlot = -1;
+const effects = []; // Popup teks & partikel klik/panen
+
+// ---------- Tekstur PNG (Opsional, Fallback Otomatis) ----------
+const ASSET_DIR = '';
+const art = {};
+let artLoaded = {};
+['latar', 'tanah', 'tanah_iso', 'siap',
+  ...Object.keys(CROP_COLOR).flatMap(id => [1,2,3].map(n => `${id}_${n}`))
+].forEach(name => {
+  const img = new Image();
+  img.onload = () => {
+    art[name] = img;
+    artLoaded[name] = true;
+    if (name === 'latar') $('bg-photo').style.display = 'none'; // digambar langsung di kanvas
+    if (state) render();
+  };
+  img.onerror = () => { artLoaded[name] = false; };
+  img.src = ASSET_DIR + name + '.png';
+});
+
+const plots = () => (visit || state).plots;
+
+function updateCameraTargets(snap = false){
+  const isPortrait = viewH >= viewW;
+  const isShortLandscape = !isPortrait && viewH <= 560;
+
+  // Gunakan framing layar bersih secara permanen; HUD tidak menggeser kebun.
+  const topSafe = 18;
+  const botSafe = 18;
+
+  const availW = Math.max(220, viewW - (isShortLandscape ? 44 : 24));
+  const availH = Math.max(150, viewH - topSafe - botSafe);
+  const maxScale = viewW >= 1100 ? 2.1 : 2.3;
+  targetScale = Math.max(0.55, Math.min(availW / GRID_VIRTUAL_W, availH / GRID_VIRTUAL_H, maxScale));
+
+  const centerY = topSafe + availH / 2;
+  targetOX = viewW / 2;
+  // Pusat visual petak 5x5 berada sedikit di atas (2*H) karena tanaman tumbuh ke atas
+  targetOY = centerY - 1.82 * H * targetScale;
+
+  if (snap) {
+    camScale = targetScale;
+    camOX = targetOX;
+    camOY = targetOY;
+  }
+}
+
+function resize(){
+  const w = window.innerWidth || cv.clientWidth || 380;
+  const h = window.innerHeight || cv.clientHeight || 640;
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  viewW = w;
+  viewH = h;
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  updateCameraTargets(true);
+  draw(performance.now());
+}
+
+// Konversi koordinat layar (px) ke indeks petak isometrik
+function pickPlot(clientX, clientY){
+  if (!state || $('game').hidden) return -1;
+  const rect = cv.getBoundingClientRect();
+  const dx = (clientX - rect.left - camOX) / camScale;
+  const dy = (clientY - rect.top - camOY) / camScale;
+  const c = Math.round((dx / (W/2) + dy / (H/2)) / 2);
+  const r = Math.round((dy / (H/2) - dx / (W/2)) / 2);
+  if (r < 0 || r > 4 || c < 0 || c > 4) return -1;
+  return r * 5 + c;
+}
+
+// Efek visual ringan saat menanam / panen / mencuri
+function spawnPlotEffect(plotIndex, text, color){
+  const r = Math.floor(plotIndex / 5), c = plotIndex % 5;
+  const x = (c - r) * W / 2;
+  const y = (c + r) * H / 2 - 10;
+  const particles = Array.from({length: 6}, (_, idx) => {
+    const ang = (Math.PI * 2 * idx) / 6 + Math.random() * 0.4;
+    const spd = 18 + Math.random() * 18;
+    return {vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 14, r: 2.2 + Math.random() * 1.6};
+  });
+  effects.push({x, y, text, color, started: performance.now(), duration: 1150, particles});
+}
+
+function drawBackground(){
+  if (art.latar && art.latar.naturalWidth > 0) {
+    // Cover proporsional: mengisi layar vertikal maupun horizontal tanpa distorsi
+    const i = art.latar;
+    const k = Math.max(viewW / i.naturalWidth, viewH / i.naturalHeight);
+    const dw = i.naturalWidth * k;
+    const dh = i.naturalHeight * k;
+    cx.drawImage(i, (viewW - dw) / 2, (viewH - dh) / 2, dw, dh);
+    return;
+  }
+
+  // Fallback scenery bila latar.png belum ada di folder
+  const g = cx.createLinearGradient(0, 0, 0, viewH);
+  g.addColorStop(0, '#9bd0e8');
+  g.addColorStop(0.28, '#cfe8b8');
+  g.addColorStop(0.45, '#7cae57');
+  g.addColorStop(1, '#3f6a33');
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, viewW, viewH);
+
+  // Bukit lembut
+  cx.fillStyle = 'rgba(84,132,58,.48)';
+  cx.beginPath();
+  cx.ellipse(viewW * 0.18, viewH * 0.44, viewW * 0.46, viewH * 0.18, 0, 0, Math.PI * 2);
+  cx.fill();
+  cx.fillStyle = 'rgba(66,110,45,.45)';
+  cx.beginPath();
+  cx.ellipse(viewW * 0.85, viewH * 0.46, viewW * 0.5, viewH * 0.2, 0, 0, Math.PI * 2);
+  cx.fill();
+
+  // Cahaya hangat di tengah kebun
+  const glow = cx.createRadialGradient(viewW / 2, viewH * 0.5, 20, viewW / 2, viewH * 0.5, Math.max(viewW, viewH) * 0.58);
+  glow.addColorStop(0, 'rgba(255,248,200,.24)');
+  glow.addColorStop(1, 'rgba(255,248,200,0)');
+  cx.fillStyle = glow;
+  cx.fillRect(0, 0, viewW, viewH);
+}
+
+function diamond(x, y, fill, stroke, lineWidth = 1.5){
+  cx.beginPath();
+  cx.moveTo(x, y - H/2);
+  cx.lineTo(x + W/2, y);
+  cx.lineTo(x, y + H/2);
+  cx.lineTo(x - W/2, y);
+  cx.closePath();
+  cx.fillStyle = fill;
+  cx.fill();
+  if (stroke) {
+    cx.strokeStyle = stroke;
+    cx.lineWidth = lineWidth;
+    cx.stroke();
+  }
+}
+function circle(x, y, r, fill){
+  cx.beginPath();
+  cx.arc(x, y, r, 0, Math.PI * 2);
+  cx.fillStyle = fill;
+  cx.fill();
+}
+function plant(x, y, id, stage){
+  const h = [5, 11, 16][stage];
+  cx.strokeStyle = '#2f6b2c';
+  cx.lineWidth = 2;
+  cx.beginPath();
+  cx.moveTo(x, y);
+  cx.lineTo(x, y - h);
+  cx.stroke();
+  circle(x - 3, y - h + 2, 2 + stage, '#4f9a43');
+  circle(x + 3, y - h, 2 + stage, '#5cae4d');
+  if (stage === 2) {
+    circle(x - 2, y - h + 5, 3, CROP_COLOR[id]);
+    circle(x + 4, y - h + 3, 2.6, CROP_COLOR[id]);
+  }
+}
+// Hanya untuk tanda "!"; keputusan pencurian tetap divalidasi server
+function canSteal(g){
+  return !g.taken_by_me && g.yield_left - 1 >= Math.ceil(crop(g.crop_id).yield * .6)
+    && now() >= +new Date(g.ready_at) + state.config.grace_seconds * 1000;
+}
+function drawTile(x, y, dark, isHover){
+  if (art.tanah_iso) {
+    const i = art.tanah_iso;
+    cx.drawImage(i, x - W/2, y - H/2, W, W * i.height / i.width);
+  } else if (art.tanah) {
+    cx.save();
+    cx.transform(W/2, H/2, -W/2, H/2, x, y - H/2);
+    cx.drawImage(art.tanah, 0, 0, 1, 1);
+    cx.restore();
+    diamond(x, y, dark ? 'rgba(0,0,0,.08)' : 'transparent', '#7c5233');
+  } else {
+    // Sisi tebal petak isometrik agar tampak 3D di atas latar penuh
+    cx.beginPath();
+    cx.moveTo(x - W/2, y);
+    cx.lineTo(x, y + H/2);
+    cx.lineTo(x, y + H/2 + 8);
+    cx.lineTo(x - W/2, y + 8);
+    cx.closePath();
+    cx.fillStyle = dark ? '#7e5230' : '#8b5b36';
+    cx.fill();
+
+    cx.beginPath();
+    cx.moveTo(x + W/2, y);
+    cx.lineTo(x, y + H/2);
+    cx.lineTo(x, y + H/2 + 8);
+    cx.lineTo(x + W/2, y + 8);
+    cx.closePath();
+    cx.fillStyle = dark ? '#674124' : '#734a2b';
+    cx.fill();
+
+    diamond(x, y, dark ? '#a9744a' : '#b78358', '#7c5233');
+  }
+  if (isHover) {
+    diamond(x, y, 'rgba(255,244,190,.22)', '#fff3b0', 2);
+  }
+}
+
+function draw(ts = performance.now()){
+  cx.clearRect(0, 0, viewW, viewH);
+  if (!state || $('game').hidden) return;
+
+  drawBackground();
+
+  // Kamera hanya bergerak saat target benar-benar berubah dan berhenti tepat di tujuan.
+  const settleCamera = (current, target) =>
+    Math.abs(target - current) < 0.01 ? target : current + (target - current) * 0.16;
+  camScale = settleCamera(camScale, targetScale);
+  camOX = settleCamera(camOX, targetOX);
+  camOY = settleCamera(camOY, targetOY);
+
+  cx.save();
+  cx.translate(camOX, camOY);
+  cx.scale(camScale, camScale);
+
+  // Urutkan r+c supaya petak depan menutupi yang belakang
+  const cells = plots().map(g => {
+    const r = Math.floor(g.plot_index / 5), c = g.plot_index % 5;
+    return {g, r, c, x: (c - r) * W/2, y: (c + r) * H/2};
+  }).sort((a, b) => (a.r + a.c) - (b.r + b.c));
+
+  for (const {g, r, c, x, y} of cells) {
+    drawTile(x, y, (r + c) % 2, g.plot_index === hoverPlot);
+  }
+
+  const labels = [];
+  for (const {g, x, y} of cells) {
+    if (!g.crop_id) continue;
+    const left = (new Date(g.ready_at) - now()) / 1000;
+    const total = (new Date(g.ready_at) - new Date(g.planted_at)) / 1000;
+    const stage = left <= 0 ? 2 : (1 - left / total < .5 ? 0 : 1);
+    const img = art[`${g.crop_id}_${stage + 1}`];
+    let top = y - 15;
+    if (img) {
+      const k = Math.min(56 / img.width, 56 / img.height), w = img.width * k, h = img.height * k;
+      cx.drawImage(img, x - w/2, y + 14 - h, w, h);
+      top = y + 14 - h * .85;
+    } else {
+      plant(x - 14, y + 3, g.crop_id, stage);
+      plant(x + 13, y + 2, g.crop_id, stage);
+      plant(x, y + 11, g.crop_id, stage);
+    }
+    labels.push({g, x, y, left, top});
+  }
+
+  // Timer & tanda "!" mengambang terakhir supaya tidak tertutup tanaman
+  for (const {g, x, y, left, top} of labels) {
+    if (left > 0) {
+      cx.font = '700 10px Nunito, system-ui, sans-serif';
+      cx.textAlign = 'center';
+      cx.lineWidth = 3;
+      cx.strokeStyle = '#4a3020';
+      cx.strokeText(fmt(left), x, y + 2);
+      cx.fillStyle = '#fff';
+      cx.fillText(fmt(left), x, y + 2);
+    } else if (!visit || canSteal(g)) {
+      const my = Math.max(-28, top - 6);
+      if (art.siap) {
+        cx.drawImage(art.siap, x - 9, my - 9, 18, 18);
+      } else {
+        circle(x, my, 6.8, '#ffd23f');
+        cx.lineWidth = 1.4;
+        cx.strokeStyle = '#734a10';
+        cx.stroke();
+        cx.fillStyle = '#4a3020';
+        cx.font = '800 10.5px Nunito, system-ui, sans-serif';
+        cx.textAlign = 'center';
+        cx.fillText('!', x, my + 3.6);
+      }
+    }
+  }
+
+  // Popup feedback & partikel saat menanam/panen/maling
+  for (let i = effects.length - 1; i >= 0; i--) {
+    const ef = effects[i];
+    const p = (ts - ef.started) / ef.duration;
+    if (p >= 1) { effects.splice(i, 1); continue; }
+    const ease = 1 - Math.pow(1 - p, 3);
+    cx.save();
+    cx.globalAlpha = 1 - p * p;
+    for (const pt of ef.particles) {
+      circle(ef.x + pt.vx * ease, ef.y + pt.vy * ease + p * p * 18, pt.r * (1 - p * 0.5), ef.color);
+    }
+    cx.font = '800 11.5px Nunito, system-ui, sans-serif';
+    cx.textAlign = 'center';
+    cx.lineWidth = 3.2;
+    cx.strokeStyle = 'rgba(42,26,12,.88)';
+    cx.strokeText(ef.text, ef.x, ef.y - 12 - ease * 26);
+    cx.fillStyle = ef.color;
+    cx.fillText(ef.text, ef.x, ef.y - 12 - ease * 26);
+    cx.restore();
+  }
+
+  cx.restore();
+}
+
+// Loop animasi mulus
+let rafId = null;
+function animateLoop(ts){
+  draw(ts);
+  rafId = requestAnimationFrame(animateLoop);
+}
+
+// Interaksi mouse & sentuh di kanvas
+cv.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') {
+    hoverPlot = pickPlot(e.clientX, e.clientY);
+  }
+});
+cv.addEventListener('pointerleave', () => { hoverPlot = -1; });
+cv.addEventListener('click', e => {
+  const i = pickPlot(e.clientX, e.clientY);
+  if (i < 0) return;
+  const g = plots().find(p => p.plot_index === i);
+  if (!g) return;
+  const left = g.crop_id ? (new Date(g.ready_at) - now()) / 1000 : 0;
+  if (visit) {
+    if (!g.crop_id) return toast('Petak kosong');
+    if (left > 0) return toast('Belum matang');
+    return steal(i);
+  }
+  if (!g.crop_id) return act('plant_crop', {p_plot:i, p_crop:seed});
+  if (left > 0) return toast(`${crop(g.crop_id).name} matang dalam ${fmt(left)}`);
+  act('harvest_plot', {p_plot:i});
+});
+
+// ---------- Ikon SVG Mini Fallback untuk Tombol Bibit ----------
+function makeSeedSvg(color){
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'seed-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const stem = document.createElementNS(ns, 'path');
+  stem.setAttribute('d', 'M12 20V10');
+  stem.setAttribute('stroke', '#2f6b2c');
+  stem.setAttribute('stroke-width', '2.4');
+  stem.setAttribute('stroke-linecap', 'round');
+  const leaf = document.createElementNS(ns, 'path');
+  leaf.setAttribute('d', 'M12 13C7.5 13 6 9.5 6 7c2.8 0 5.5 1.8 6 6zm0-2c4.5 0 6-3.5 6-6-2.8 0-5.5 1.8-6 6z');
+  leaf.setAttribute('fill', '#4f9a43');
+  const fruit = document.createElementNS(ns, 'circle');
+  fruit.setAttribute('cx', '12');
+  fruit.setAttribute('cy', '14.5');
+  fruit.setAttribute('r', '4.2');
+  fruit.setAttribute('fill', color);
+  svg.append(stem, leaf, fruit);
+  return svg;
+}
+
+// ---------- Pengaturan Tampilan & Render ----------
+function show(id){
+  for (const s of ['auth', 'credentialbox', 'game']) $(s).hidden = s !== id;
+  if (id === 'game') {
+    if (uiHidden) setUiHidden(false);
+    setTimeout(() => resize(), 20);
+  }
+}
+function li(text, extra){
+  const el = document.createElement('li'), s = document.createElement('span');
+  s.textContent = text; el.append(s);
+  if (extra) el.append(extra);
+  return el;
+}
+function fill(ul, items, empty){ ul.replaceChildren(...(items.length ? items : [li(empty)])); }
+const span = t => Object.assign(document.createElement('span'), {textContent:t, className:'soft'});
+
+function render(){
+  if (!state) return;
+  const p = state.profile, cfg = state.config;
+  $('coins').textContent = p.coins;
+  $('score').textContent = p.score;
+  $('who').textContent = p.username ? '· ' + p.username : '';
+  $('quotabox').hidden = !ONLINE;
+  $('tabs').hidden = !ONLINE;
+  $('logout').hidden = !ONLINE;
+  $('quota').textContent = cfg ? Math.max(0, cfg.thief_daily_limit - state.thefts_used) : '-';
+
+  const modeEl = $('modeinfo');
+  modeEl.hidden = ONLINE;
+  modeEl.textContent = ONLINE ? '' : 'Mode lokal · tersimpan di perangkat ini';
+
+  const onKebun = activeTab === 'kebun';
+  $('visitbar').hidden = !visit || !onKebun;
+  $('seeds-wrap').hidden = !!visit || !onKebun;
+  $('shieldbar').hidden = !ONLINE || !!visit || !onKebun;
+  if (visit) $('visitname').textContent = visit.owner.username;
+
+  $('seeds').replaceChildren(...state.crops.map(c => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'seed' + (c.id === seed ? ' on' : '');
+
+    if (art[c.id + '_3']) {
+      const icon = art[c.id + '_3'].cloneNode();
+      icon.alt = '';
+      icon.className = 'seed-icon';
+      b.append(icon);
+    } else {
+      b.append(makeSeedSvg(CROP_COLOR[c.id] || '#4f9a43'));
+    }
+
+    const txt = document.createElement('span');
+    txt.textContent = c.name;
+    const s = document.createElement('small');
+    s.textContent = `${c.seed_cost ? c.seed_cost + ' koin' : 'gratis'} · ${fmt(c.grow_seconds)} · jual ${c.yield * c.unit_price}`;
+    txt.append(s);
+    b.append(txt);
+
+    b.onclick = () => { seed = c.id; render(); };
+    return b;
+  }));
+
+  if (ONLINE) {
+    const active = p.shield_until && new Date(p.shield_until) > now();
+    $('shieldtext').textContent = active ? `Shield ${fmt((new Date(p.shield_until) - now()) / 1000)}` : 'Tanpa shield';
+    $('shield').textContent = `Shield ${cfg.shield_hours}j · ${cfg.shield_cost}`;
+    fill($('logs'), state.logs.map(l => li(
+      l.i_am_thief ? `Kamu ambil ${l.amount} ${crop(l.crop_id).name} dari ${l.victim}` : `${l.thief} ambil ${l.amount} ${crop(l.crop_id).name}-mu`,
+      span(new Date(l.created_at).toLocaleString('id-ID', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})))),
+      'Belum ada kejadian.');
+  }
+
+  requestAnimationFrame(() => updateCameraTargets(false));
+}
+
+async function setTab(name){
+  activeTab = name;
+  for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.tab === name);
+  const isModal = name !== 'kebun';
+  $('modal-backdrop').hidden = !isModal;
+  for (const v of document.querySelectorAll('[data-view]')) v.hidden = v.dataset.view !== name;
+  if (state) render();
+  if (name === 'kebun') return updateCameraTargets(false);
+
+  try {
+    if (name === 'tetangga') {
+      const list = await rpc('list_targets');
+      fill($('targets'), list.map(t => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = 'Intip';
+        b.onclick = () => openGarden(t.id).then(() => setTab('kebun')).catch(e => toast(e.message));
+        return li(`${t.username}${t.shielded ? ' (shield)' : t.ripe ? ` · ${t.ripe} petak matang` : ''}`, b);
+      }), 'Belum ada pemain lain.');
+    }
+    if (name === 'skor') {
+      const {data, error} = await sb.from('game_profiles').select('id,username,score').order('score', {ascending:false}).limit(10);
+      if (error) throw new Error(error.message);
+      fill($('board'), data.map((r, i) => li(`${i + 1}. ${r.username}${r.id === userId ? ' (kamu)' : ''}`, span(r.score))), 'Belum ada skor.');
+    }
+    if (name === 'log') await refresh();
+  } catch (e) { toast(e.message); }
+}
+$('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('[data-tab]');
+  if (btn) setTab(btn.dataset.tab);
+});
+document.querySelectorAll('[data-close-modal]').forEach(btn => {
+  btn.addEventListener('click', () => setTab('kebun'));
+});
+$('modal-backdrop').addEventListener('click', e => {
+  if (e.target === $('modal-backdrop')) setTab('kebun');
+});
+$('home').onclick = () => { visit = null; refresh(); render(); };
+$('shield').onclick = () => act('buy_shield');
+
+// ---------- Autentikasi & Sesi Supabase ----------
+function clearGameSession(){
+  try { localStorage.removeItem(SESSION_KEY); }
+  catch (e) { toast('Browser tidak dapat menghapus sesi tersimpan; hapus data situs secara manual bila perlu'); }
+  sessionToken = null; userId = null; state = null; visit = null;
+  signupPuzzleId = null; activeTab = 'kebun';
+  $('modal-backdrop').hidden = true;
+  $('puzzlebox').hidden = true;
+  $('puzzle-answer').value = '';
+  $('pass').value = '';
+  show('auth');
+}
+function generateGamePassword(){
+  if (!window.crypto || !window.crypto.getRandomValues) throw new Error('Browser tidak mendukung pembuatan password aman');
+  const bytes = window.crypto.getRandomValues(new Uint8Array(24));
+  let binary = '';
+  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function saveGameSession(token){
+  sessionToken = token;
+  try { localStorage.setItem(SESSION_KEY, token); }
+  catch (e) { toast('Sesi hanya tersimpan selama halaman ini terbuka; salin password akun untuk masuk lagi'); }
+}
+function loadGameSession(){
+  try { return localStorage.getItem(SESSION_KEY); }
+  catch (e) { toast('Sesi tidak dapat disimpan di browser ini; login manual diperlukan setelah halaman dimuat ulang'); return null; }
+}
+async function loginGameAccount(){
+  try {
+    const result = await rpc('login_game_account', {
+      p_username:$('uname').value.trim(),
+      p_password:$('pass').value
+    });
+    saveGameSession(result.session_token);
+    $('pass').value = '';
+    $('puzzlebox').hidden = true;
+    signupPuzzleId = null;
+    setState(result.state);
+    show('game');
+  } catch (e) { toast(e.message); }
+}
+async function openSignupPuzzle(){
+  try {
+    const puzzle = await rpc('get_signup_puzzle');
+    signupPuzzleId = puzzle.id;
+    $('puzzle-question').textContent = `Hitung: ${puzzle.question}`;
+    $('puzzle-answer').value = '';
+    $('puzzlebox').hidden = false;
+    $('puzzle-answer').focus();
+  } catch (e) { toast(e.message); }
+}
+async function verifyAndCreateGameAccount(){
+  const answerText = $('puzzle-answer').value.trim();
+  if (!signupPuzzleId || !answerText || !Number.isInteger(Number(answerText))) {
+    toast('Masukkan jawaban puzzle berupa angka');
+    return;
+  }
+  try {
+    const verification = await rpc('verify_signup_puzzle', {
+      p_puzzle_id:signupPuzzleId,
+      p_answer:Number(answerText)
+    });
+    if (!verification.verified) {
+      toast(verification.message);
+      if (verification.expired) await openSignupPuzzle();
+      return;
+    }
+
+    const password = generateGamePassword();
+    const result = await rpc('create_game_account', {
+      p_username:$('uname').value.trim(),
+      p_password:password,
+      p_puzzle_id:signupPuzzleId
+    });
+    saveGameSession(result.session_token);
+    $('pass').value = '';
+    $('generated-password').textContent = password;
+    $('puzzlebox').hidden = true;
+    signupPuzzleId = null;
+    setState(result.state);
+    show('credentialbox');
+  } catch (e) { toast(e.message); }
+}
+async function logoutGameAccount(){
+  try { if (sessionToken) await rpc('logout_game_account'); }
+  catch (e) { toast('Sesi lokal dihapus, tetapi token server belum terhapus: ' + e.message); }
+  clearGameSession();
+}
+$('login').onclick = loginGameAccount;
+$('signup').onclick = openSignupPuzzle;
+$('verify-signup').onclick = verifyAndCreateGameAccount;
+$('refresh-puzzle').onclick = openSignupPuzzle;
+$('cancel-signup').onclick = () => {
+  signupPuzzleId = null;
+  $('puzzlebox').hidden = true;
+  $('puzzle-answer').value = '';
+};
+$('copy-password').onclick = () => {
+  const pw = $('generated-password').textContent;
+  if (copyTextSafe(pw)) toast('Password disalin');
+  else toast('Gagal menyalin; salin password yang terlihat secara manual');
+};
+$('continue-account').onclick = () => {
+  $('generated-password').textContent = '';
+  show('game');
+};
+$('logout').onclick = logoutGameAccount;
+
+// ---------- Listener Rotasi & Perubahan Ukuran Layar ----------
+function scheduleResize(){
+  resize();
+  setTimeout(resize, 120);
+}
+window.addEventListener('resize', scheduleResize);
+window.addEventListener('orientationchange', scheduleResize);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', scheduleResize);
+}
+
+// Mulai animasi & inisialisasi saat halaman siap
+function boot(){
+  resize();
+  if (!rafId) rafId = requestAnimationFrame(animateLoop);
+
+  if (!ONLINE) {
+    state = loadLocal();
+    show('game');
+    render();
+  } else {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.onerror = () => toast('Gagal memuat library Supabase, cek koneksi');
+    s.onload = () => {
+      sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}
+      });
+      sessionToken = loadGameSession();
+      if (sessionToken) refresh();
+      else show('auth');
+      setInterval(() => { if (!document.hidden && !busy && state) refresh(); }, 30000);
+    };
+    document.head.append(s);
+  }
+}
+
+window.addEventListener('load', boot);
+if (document.readyState === 'complete') boot();
+</script>
+</body>
+</html>
