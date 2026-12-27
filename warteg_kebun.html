@@ -246,18 +246,30 @@
     left:calc(10px + var(--safe-l));
     right:calc(60px + var(--safe-r));
     z-index:20;
-    display:flex;
-    flex-direction:column;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"main" "tabs" "actions";
     gap:7px;
     align-items:stretch;
     pointer-events:none;
   }
   .top-row{
+    grid-area:main;
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:6px;
     flex-wrap:nowrap;
+  }
+  #top-actions{
+    grid-area:actions;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:6px;
+    flex-wrap:nowrap;
+    max-width:100%;
+    pointer-events:auto;
   }
   .pill-group{
     display:flex;
@@ -278,6 +290,15 @@
   }
   .brand-pill b{font-size:14px;font-weight:800}
   .brand-pill span{overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--soft)}
+  #weather-label{
+    display:inline-flex;
+    flex:0 0 auto;
+    padding:3px 7px;
+    border-radius:999px;
+    background:rgba(255,255,255,.56);
+    font-size:11px;
+    color:var(--ink);
+  }
 
   .stats-pill{
     padding:5px 10px;
@@ -311,11 +332,13 @@
 
   /* Navigasi Tab */
   #tabs{
+    grid-area:tabs;
     align-self:flex-start;
     display:inline-flex;
     gap:4px;
     padding:4px;
     border-radius:999px;
+    width:max-content;
     max-width:100%;
     overflow-x:auto;
     scrollbar-width:none;
@@ -369,7 +392,7 @@
   #visitbar button{border-radius:999px;padding:6px 12px;font-size:12.5px}
 
   #seeds-wrap{
-    width:fit-content;
+    width:min(100%,580px);
     max-width:100%;
     border-radius:18px;
     padding:6px;
@@ -379,10 +402,17 @@
     gap:6px;
     flex-wrap:nowrap;
     overflow-x:auto;
-    scrollbar-width:none;
+    scrollbar-width:thin;
     align-items:stretch;
+    width:100%;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x;
+    cursor:grab;
   }
-  #seeds::-webkit-scrollbar{display:none}
+  #seeds:active{cursor:grabbing}
+  #seeds::-webkit-scrollbar{height:4px}
+  #seeds::-webkit-scrollbar-thumb{background:rgba(117,98,78,.4);border-radius:99px}
   .seed{
     min-width:86px;
     flex:0 0 auto;
@@ -432,12 +462,13 @@
   }
 
   #warehousebar{
-    border-radius:999px;
+    border-radius:18px;
     padding:5px 7px 5px 12px;
     display:flex;
     align-items:center;
-    justify-content:center;
+    justify-content:flex-start;
     gap:7px;
+    flex-wrap:wrap;
     width:fit-content;
     max-width:100%;
   }
@@ -546,14 +577,15 @@
   /* ---------- Tata Letak Horizontal Pendek (HP Landscape) ---------- */
   @media (orientation:landscape) and (max-height:560px){
     #top-hud{
-      flex-direction:row;
+      grid-template-columns:minmax(0,1fr) auto;
+      grid-template-areas:"main actions" "tabs actions";
       align-items:center;
-      justify-content:space-between;
       top:calc(6px + var(--safe-t));
       left:calc(8px + var(--safe-l));
       right:calc(52px + var(--safe-r));
       gap:6px;
     }
+    #top-actions{flex-direction:column;align-items:flex-end}
     #toggle-ui{
       top:calc(6px + var(--safe-t));
       right:calc(8px + var(--safe-r));
@@ -588,14 +620,15 @@
   /* ---------- Tata Letak Tablet & Desktop ---------- */
   @media (min-width:820px) and (min-height:561px){
     #top-hud{
-      flex-direction:row;
+      grid-template-columns:minmax(0,1fr) auto;
+      grid-template-areas:"main actions" "tabs actions";
       align-items:center;
-      justify-content:space-between;
       top:calc(14px + var(--safe-t));
       left:calc(16px + var(--safe-l));
       right:calc(68px + var(--safe-r));
       gap:10px;
     }
+    #top-actions{flex-direction:column;align-items:flex-end}
     #toggle-ui{
       top:calc(14px + var(--safe-t));
       right:calc(16px + var(--safe-r));
@@ -693,13 +726,14 @@
     </svg>
   </button>
 
-  <!-- Bar Atas: Identitas, Statistik, Tab & Aksi -->
+  <!-- Bar Atas: Identitas, Statistik, Tab, Gudang & Shield -->
   <header id="top-hud" class="hud-part">
     <div class="top-row">
       <div class="pill-group">
         <div class="glass brand-pill">
           <b>Kebun Warteg</b>
           <span id="who"></span>
+          <span id="weather-label" aria-live="polite">☀️ Cerah</span>
         </div>
       </div>
 
@@ -746,6 +780,20 @@
       <button data-tab="skor" type="button">Peringkat</button>
       <button data-tab="log" type="button">Log maling</button>
     </nav>
+
+    <div id="top-actions">
+      <div class="glass" id="warehousebar">
+        <span>Gudang <b id="warehouse-count">0/100</b></span>
+        <button id="harvest-all" class="on" type="button">Panen semua</button>
+        <button id="open-warehouse" type="button">Lihat</button>
+        <button type="button" onclick="location.href='warteg.html'">Warteg</button>
+      </div>
+
+      <div class="glass" id="shieldbar">
+        <span class="soft" id="shieldtext"></span>
+        <button id="shield" type="button"></button>
+      </div>
+    </div>
   </header>
 
   <!-- Panel Modal Mengambang untuk Tab Selain Kebun -->
@@ -788,7 +836,7 @@
     </section>
   </div>
 
-  <!-- Bar Bawah: Bibit, Status Shield, Bar Kunjungan -->
+  <!-- Bar Bawah: Bibit dan Bar Kunjungan -->
   <footer id="bottom-hud" class="hud-part">
     <div class="glass" id="visitbar" hidden>
       <span>Kebun <b id="visitname"></b></span>
@@ -797,18 +845,6 @@
 
     <div class="glass" id="seeds-wrap">
       <div id="seeds"></div>
-    </div>
-
-    <div class="glass" id="warehousebar">
-      <span>Gudang <b id="warehouse-count">0/100</b></span>
-      <button id="harvest-all" class="on" type="button">Panen semua</button>
-      <button id="open-warehouse" type="button">Lihat</button>
-      <button type="button" onclick="location.href='warteg.html'">Warteg</button>
-    </div>
-
-    <div class="glass" id="shieldbar">
-      <span class="soft" id="shieldtext"></span>
-      <button id="shield" type="button"></button>
     </div>
 
     <p class="glass soft" id="modeinfo" hidden></p>
@@ -825,19 +861,39 @@ const SUPABASE_KEY = 'sb_publishable_2410Nod4eHpaKyDkew_dvg_tC2z59DD';   // publ
 
 const ONLINE = !!(SUPABASE_URL && SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-const CROP_COLOR = {kangkung:'#8fce5a', cabai:'#d8362a', tomat:'#f2702c', terong:'#7a3f9d'};
+const CROP_COLOR = {
+  kangkung:'#8fce5a', cabai:'#d8362a', tomat:'#f2702c',
+  terong:'#7a3f9d', sawit:'#4a7d32'
+};
 const LOCAL_CROPS = [
-  {id:'kangkung',name:'Kangkung',grow_seconds:60,seed_cost:10,yield:3,unit_price:4},
-  {id:'cabai',name:'Cabai',grow_seconds:300,seed_cost:15,yield:6,unit_price:6},
-  {id:'tomat',name:'Tomat',grow_seconds:1800,seed_cost:30,yield:6,unit_price:14},
-  {id:'terong',name:'Terong',grow_seconds:7200,seed_cost:60,yield:8,unit_price:24},
+  {id:'kangkung',name:'Kangkung',grow_seconds:60,seed_cost:10,yield:3,unit_price:4,footprint:1},
+  {id:'cabai',name:'Cabai',grow_seconds:300,seed_cost:15,yield:6,unit_price:6,footprint:1},
+  {id:'tomat',name:'Tomat',grow_seconds:1800,seed_cost:30,yield:6,unit_price:14,footprint:1},
+  {id:'terong',name:'Terong',grow_seconds:7200,seed_cost:60,yield:8,unit_price:24,footprint:1},
+  {id:'sawit',name:'Sawit',grow_seconds:28800,seed_cost:250,yield:60,unit_price:40,footprint:2},
 ];
+const WEATHER = [
+  {id:'cerah', label:'☀️ Cerah'},
+  {id:'mendung', label:'☁️ Mendung'},
+  {id:'hujan', label:'🌧️ Hujan'},
+  {id:'badai', label:'⛈️ Badai'},
+];
+let weather = WEATHER[0];
+let weatherStartedAt = Date.now();
+let weatherUntil = Date.now() + 30000;
+let weatherHistory = [];
+let weatherFrameAt = 0;
+let nextLightningAt = 0;
+let lightningUntil = 0;
+const rainDrops = [];
 
 let sb, state = null, visit = null, seed = 'kangkung', offset = 0, busy = false, userId = null;
 let sessionToken = null, signupPuzzleId = null;
 let activeTab = 'kebun';
 let uiHidden = false;
 let warehouseSchemaNoticeShown = false;
+let mutationSchemaNoticeShown = false;
+let sawitSchemaNoticeShown = false;
 const SESSION_KEY = 'kebun-warteg-session-v1';
 const now = () => Date.now() + offset;
 const crop = id => state.crops.find(c => c.id === id);
@@ -935,6 +991,12 @@ function loadLocal(){
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (!s || !Array.isArray(s.plots) || s.plots.length !== 25 || !s.profile)
     s = {profile:{coins:50, score:0}, plots:Array.from({length:25}, (_,i) => ({plot_index:i, crop_id:null}))};
+  weatherHistory = Array.isArray(s.weather_history) ? s.weather_history : [];
+  const savedWeather = WEATHER.find(item => item.id === s.weather_id);
+  if (savedWeather) weather = savedWeather;
+  weatherStartedAt = Number(s.weather_started_at) || Date.now();
+  weatherUntil = Number(s.weather_until) || Date.now() + 30000;
+  syncWeather(weather.id);
   if (!Array.isArray(s.warehouse)) s.warehouse = [];
   s.warehouse_capacity = 100;
   s.warehouse_used = s.warehouse.reduce((total, item) => total + item.amount, 0);
@@ -944,8 +1006,42 @@ function loadLocal(){
 }
 function saveLocal(){
   try { localStorage.setItem(KEY, JSON.stringify({
-    profile:state.profile, plots:state.plots, warehouse:state.warehouse
+    profile:state.profile, plots:state.plots, warehouse:state.warehouse,
+    weather_history:weatherHistory, weather_id:weather.id,
+    weather_started_at:weatherStartedAt, weather_until:weatherUntil
   })); } catch {}
+}
+function localMutationChance(g){
+  const planted = new Date(g.planted_at).getTime();
+  const ready = new Date(g.ready_at).getTime();
+  let chance = 0.05;
+  const periods = weatherHistory.concat({
+    id:weather.id, start:weatherStartedAt, end:Math.min(now(), ready)
+  });
+  for (const period of periods) {
+    if (period.end <= planted || period.start >= ready) continue;
+    if (period.id === 'badai') return 0.30;
+    if (period.id === 'hujan') chance = 0.20;
+  }
+  return chance;
+}
+function resolveLocalMutations(){
+  let changed = false;
+  for (const g of state.plots) {
+    if (!g.crop_id || g.mutation_checked || new Date(g.ready_at) > now()) continue;
+    g.is_mutated = Math.random() < localMutationChance(g);
+    g.mutation_checked = true;
+    if (g.is_mutated) g.yield_left *= 2;
+    changed = true;
+  }
+  if (changed) saveLocal();
+}
+function plotFootprintIndices(plotIndex, size = 1){
+  const row = Math.floor(plotIndex / 5), col = plotIndex % 5;
+  if (row + size > 5 || col + size > 5) return null;
+  return Array.from({length:size}, (_, r) =>
+    Array.from({length:size}, (_, c) => (row + r) * 5 + col + c)
+  ).flat();
 }
 function storeLocalCrop(cropId, amount){
   const item = state.warehouse.find(entry => entry.crop_id === cropId);
@@ -954,7 +1050,12 @@ function storeLocalCrop(cropId, amount){
   state.warehouse_used += amount;
 }
 function localHarvestPlot(plotIndex){
-  const g = state.plots[plotIndex];
+  resolveLocalMutations();
+  let g = state.plots[plotIndex];
+  if (g && g.group_root_index != null) {
+    plotIndex = g.group_root_index;
+    g = state.plots[plotIndex];
+  }
   if (!g || !g.crop_id) throw new Error('Petak kosong');
   if (new Date(g.ready_at) > now()) throw new Error('Belum matang');
   const room = state.warehouse_capacity - state.warehouse_used;
@@ -962,7 +1063,18 @@ function localHarvestPlot(plotIndex){
   if (stored <= 0) throw new Error('Gudang penuh');
   storeLocalCrop(g.crop_id, stored);
   if (stored === g.yield_left) {
-    Object.assign(g, {crop_id:null, planted_at:null, ready_at:null, yield_left:null});
+    if (g.group_root_index != null) {
+      const groupRootIndex = g.group_root_index;
+      for (const plot of state.plots) {
+        if (plot.group_root_index === groupRootIndex) {
+          Object.assign(plot, {crop_id:null, planted_at:null, ready_at:null, yield_left:null,
+            is_mutated:false, mutation_checked:false, group_root_index:null});
+        }
+      }
+    } else {
+      Object.assign(g, {crop_id:null, planted_at:null, ready_at:null, yield_left:null,
+        is_mutated:false, mutation_checked:false, group_root_index:null});
+    }
   } else {
     g.yield_left -= stored;
   }
@@ -970,10 +1082,21 @@ function localHarvestPlot(plotIndex){
 const localActions = {
   plant_crop({p_plot, p_crop}){
     const c = crop(p_crop), g = state.plots[p_plot];
+    const plotIndices = plotFootprintIndices(p_plot, c.footprint || 1);
+    if (!plotIndices) throw new Error('Sawit membutuhkan area 2x2 di dalam kebun');
+    if (plotIndices.some(index => {
+      const plot = state.plots[index];
+      return plot.crop_id || plot.group_root_index != null;
+    })) throw new Error('Area petak tidak kosong');
     if (state.profile.coins < c.seed_cost) throw new Error('Koin kurang');
     state.profile.coins -= c.seed_cost;
+    if ((c.footprint || 1) > 1) {
+      for (const index of plotIndices) state.plots[index].group_root_index = p_plot;
+    }
     Object.assign(g, {crop_id:c.id, planted_at:new Date(now()).toISOString(),
-      ready_at:new Date(now() + c.grow_seconds*1000).toISOString(), yield_left:c.yield});
+      ready_at:new Date(now() + c.grow_seconds*1000).toISOString(), yield_left:c.yield,
+      is_mutated:false, mutation_checked:false,
+      group_root_index:(c.footprint || 1) > 1 ? p_plot : null});
   },
   harvest_plot({p_plot}){
     localHarvestPlot(p_plot);
@@ -1020,9 +1143,15 @@ async function rpc(name, args){
 }
 function setState(s){
   offset = new Date(s.server_now) - Date.now();
+  if (s.weather && s.weather.id) syncWeather(s.weather.id);
   const warehouseReady = Array.isArray(s.warehouse)
     && Number.isFinite(s.warehouse_used)
     && Number.isFinite(s.warehouse_capacity);
+  const mutationSchemaReady = !!s.weather && Array.isArray(s.plots)
+    && s.plots.every(g => Object.prototype.hasOwnProperty.call(g, 'is_mutated')
+      && Object.prototype.hasOwnProperty.call(g, 'mutation_checked'));
+  const sawitSchemaReady = Array.isArray(s.crops)
+    && s.crops.some(c => c.id === 'sawit' && c.footprint === 2);
   state = {
     ...s,
     warehouse: warehouseReady ? s.warehouse : [],
@@ -1035,6 +1164,14 @@ function setState(s){
   if (!warehouseReady && !warehouseSchemaNoticeShown) {
     warehouseSchemaNoticeShown = true;
     toast('Gudang belum aktif di server. Jalankan ulang schema.sql di Supabase SQL Editor.');
+  }
+  if (ONLINE && !mutationSchemaReady && !mutationSchemaNoticeShown) {
+    mutationSchemaNoticeShown = true;
+    toast('Cuaca dan mutasi online belum aktif. Jalankan ulang schema.sql di Supabase SQL Editor.');
+  }
+  if (ONLINE && !sawitSchemaReady && !sawitSchemaNoticeShown) {
+    sawitSchemaNoticeShown = true;
+    toast('Sawit belum aktif di server. Jalankan ulang schema.sql di Supabase SQL Editor.');
   }
 }
 async function refresh(){
@@ -1099,6 +1236,7 @@ async function act(name, args){
 async function openGarden(id){
   const v = await rpc('visit_garden', {p_owner:id});
   offset = new Date(v.server_now) - Date.now();
+  if (v.weather && v.weather.id) syncWeather(v.weather.id);
   visit = v; render();
 }
 async function steal(i){
@@ -1132,7 +1270,8 @@ const ASSET_DIR = 'https://raw.githubusercontent.com/danzyx2/png/main/';
 const art = {};
 let artLoaded = {};
 ['latar', 'tanah', 'tanah_iso', 'siap',
-  ...Object.keys(CROP_COLOR).flatMap(id => [1,2,3].map(n => `${id}_${n}`))
+  ...Object.keys(CROP_COLOR).flatMap(id =>
+    [1,2,3].map(n => `${id}_${n}`).concat(`${id}_mutasi`))
 ].forEach(name => {
   const img = new Image();
   img.onload = () => {
@@ -1269,6 +1408,101 @@ function circle(x, y, r, fill){
   cx.fillStyle = fill;
   cx.fill();
 }
+function drawWeatherCloud(x, y, scale, color){
+  cx.fillStyle = color;
+  cx.beginPath();
+  cx.ellipse(x, y + 7 * scale, 30 * scale, 11 * scale, 0, 0, Math.PI * 2);
+  cx.ellipse(x - 18 * scale, y + 3 * scale, 13 * scale, 13 * scale, 0, 0, Math.PI * 2);
+  cx.ellipse(x - 2 * scale, y - 2 * scale, 18 * scale, 18 * scale, 0, 0, Math.PI * 2);
+  cx.ellipse(x + 17 * scale, y + 3 * scale, 13 * scale, 13 * scale, 0, 0, Math.PI * 2);
+  cx.fill();
+}
+function updateWeather(ts){
+  if (ONLINE && state && state.weather) return;
+  if (now() >= weatherUntil) {
+    const changedAt = now();
+    weatherHistory.push({id:weather.id, start:weatherStartedAt, end:changedAt});
+    weatherHistory = weatherHistory.filter(period => period.end > changedAt - 7 * 86400000);
+    const choices = WEATHER.filter(item => item.id !== weather.id);
+    weather = choices[Math.floor(Math.random() * choices.length)];
+    weatherStartedAt = changedAt;
+    weatherUntil = changedAt + 45000 + Math.random() * 30000;
+    if (weather.id === 'badai') nextLightningAt = ts + 1500 + Math.random() * 3500;
+    syncWeather(weather.id);
+    if (state && !ONLINE) saveLocal();
+  }
+  if (state && !ONLINE) resolveLocalMutations();
+}
+function syncWeather(id){
+  const next = WEATHER.find(item => item.id === id);
+  if (!next) return;
+  if (weather.id !== next.id && next.id === 'badai')
+    nextLightningAt = performance.now() + 1500 + Math.random() * 3500;
+  weather = next;
+  $('weather-label').textContent = weather.label;
+}
+function drawWeather(ts){
+  updateWeather(ts);
+  const clouds = weather.id !== 'cerah';
+
+  if (weather.id === 'cerah') {
+    const x = viewW * 0.82, y = viewH * 0.2;
+    const glow = cx.createRadialGradient(x, y, 8, x, y, 58);
+    glow.addColorStop(0, 'rgba(255,232,133,.38)');
+    glow.addColorStop(1, 'rgba(255,232,133,0)');
+    cx.fillStyle = glow;
+    cx.fillRect(x - 58, y - 58, 116, 116);
+    circle(x, y, 17, 'rgba(255,235,150,.72)');
+  } else {
+    const shade = weather.id === 'badai' ? 0.15 : weather.id === 'hujan' ? 0.075 : 0.035;
+    cx.fillStyle = `rgba(34,45,62,${shade})`;
+    cx.fillRect(0, 0, viewW, viewH);
+    const cloudColor = weather.id === 'badai' ? 'rgba(65,73,87,.78)'
+      : weather.id === 'hujan' ? 'rgba(105,119,132,.58)' : 'rgba(245,246,235,.44)';
+    drawWeatherCloud(viewW * 0.28, viewH * 0.14, 1.15, cloudColor);
+    drawWeatherCloud(viewW * 0.72, viewH * 0.23, 1.45, cloudColor);
+    drawWeatherCloud(viewW * 0.94, viewH * 0.11, 0.85, cloudColor);
+  }
+
+  if (weather.id === 'hujan' || weather.id === 'badai') {
+    const count = weather.id === 'badai' ? 150 : 90;
+    while (rainDrops.length < count) {
+      rainDrops.push({x:Math.random() * viewW, y:Math.random() * viewH,
+        speed:weather.id === 'badai' ? 440 + Math.random() * 260 : 300 + Math.random() * 180,
+        length:weather.id === 'badai' ? 12 : 8});
+    }
+    if (rainDrops.length > count) rainDrops.length = count;
+    const dt = weatherFrameAt ? Math.min((ts - weatherFrameAt) / 1000, 0.05) : 0;
+    weatherFrameAt = ts;
+    cx.beginPath();
+    for (const drop of rainDrops) {
+      drop.x -= drop.speed * dt * 0.18;
+      drop.y += drop.speed * dt;
+      if (drop.y > viewH) {
+        drop.y = -drop.length;
+        drop.x = Math.random() * viewW;
+      }
+      cx.moveTo(drop.x, drop.y);
+      cx.lineTo(drop.x - 3, drop.y + drop.length);
+    }
+    cx.strokeStyle = weather.id === 'badai' ? 'rgba(222,237,255,.55)' : 'rgba(231,244,255,.48)';
+    cx.lineWidth = weather.id === 'badai' ? 1.5 : 1;
+    cx.stroke();
+
+    if (weather.id === 'badai') {
+      if (ts >= nextLightningAt) {
+        lightningUntil = ts + 100;
+        nextLightningAt = ts + 3500 + Math.random() * 6500;
+      }
+      if (ts < lightningUntil) {
+        cx.fillStyle = 'rgba(235,243,255,.22)';
+        cx.fillRect(0, 0, viewW, viewH);
+      }
+    }
+  } else {
+    weatherFrameAt = 0;
+  }
+}
 function plant(x, y, id, stage){
   const h = [5, 11, 16][stage];
   cx.strokeStyle = '#2f6b2c';
@@ -1282,6 +1516,37 @@ function plant(x, y, id, stage){
   if (stage === 2) {
     circle(x - 2, y - h + 5, 3, CROP_COLOR[id]);
     circle(x + 4, y - h + 3, 2.6, CROP_COLOR[id]);
+  }
+}
+function plantPalm(x, baseY, stage){
+  const height = [38, 66, 92][stage];
+  const crownY = baseY - height;
+  cx.strokeStyle = '#79512d';
+  cx.lineWidth = stage === 2 ? 8 : 6;
+  cx.beginPath();
+  cx.moveTo(x, baseY);
+  cx.quadraticCurveTo(x + 4, baseY - height * .45, x, crownY);
+  cx.stroke();
+
+  cx.strokeStyle = '#347b39';
+  cx.lineWidth = 3.5;
+  for (let i = 0; i < 7; i++) {
+    const angle = (200 + i * 23) * Math.PI / 180;
+    const endX = x + Math.cos(angle) * 48;
+    const endY = crownY + Math.sin(angle) * 35 - 9;
+    cx.beginPath();
+    cx.moveTo(x, crownY);
+    cx.quadraticCurveTo(
+      x + Math.cos(angle) * 22,
+      crownY + Math.sin(angle) * 12 - 17,
+      endX, endY
+    );
+    cx.stroke();
+  }
+  if (stage === 2) {
+    circle(x - 6, crownY + 9, 5, '#9a6232');
+    circle(x + 1, crownY + 11, 5, '#a8753c');
+    circle(x + 7, crownY + 8, 4.5, '#8d552d');
   }
 }
 // Hanya untuk tanda "!"; keputusan pencurian tetap divalidasi server
@@ -1356,21 +1621,38 @@ function draw(ts = performance.now()){
   const labels = [];
   for (const {g, x, y} of cells) {
     if (!g.crop_id) continue;
+    const footprint = crop(g.crop_id).footprint || 1;
     const left = (new Date(g.ready_at) - now()) / 1000;
     const total = (new Date(g.ready_at) - new Date(g.planted_at)) / 1000;
     const stage = left <= 0 ? 2 : (1 - left / total < .5 ? 0 : 1);
-    const img = art[`${g.crop_id}_${stage + 1}`];
+    const mutationArt = g.is_mutated && art[`${g.crop_id}_mutasi`];
+    const img = mutationArt || art[`${g.crop_id}_${stage + 1}`];
     let top = y - 15;
     if (img) {
-      const k = Math.min(56 / img.width, 56 / img.height), w = img.width * k, h = img.height * k;
-      cx.drawImage(img, x - w/2, y + 14 - h, w, h);
-      top = y + 14 - h * .85;
+      const maxWidth = footprint > 1 ? 108 : 56;
+      const maxHeight = footprint > 1 ? 132 : 56;
+      const k = Math.min(maxWidth / img.width, maxHeight / img.height);
+      const w = img.width * k, h = img.height * k;
+      const baseY = footprint > 1 ? y + H * 1.5 : y + 14;
+      cx.drawImage(img, x - w/2, baseY - h, w, h);
+      top = baseY - h * .85;
+    } else if (footprint > 1) {
+      const baseY = y + H * 1.5;
+      plantPalm(x, baseY, stage);
+      top = baseY - [38, 66, 92][stage] - 25;
     } else {
       plant(x - 14, y + 3, g.crop_id, stage);
       plant(x + 13, y + 2, g.crop_id, stage);
       plant(x, y + 11, g.crop_id, stage);
     }
-    labels.push({g, x, y, left, top});
+    if (g.is_mutated && !mutationArt) {
+      circle(x + 20, top, 8, '#8748a7');
+      cx.font = '700 10px Nunito, system-ui, sans-serif';
+      cx.textAlign = 'center';
+      cx.fillStyle = '#fff';
+      cx.fillText('M', x + 20, top + 3.5);
+    }
+    labels.push({g, x, y:footprint > 1 ? top : y, left, top});
   }
 
   // Timer & tanda "!" mengambang terakhir supaya tidak tertutup tanaman
@@ -1422,6 +1704,7 @@ function draw(ts = performance.now()){
   }
 
   cx.restore();
+  drawWeather(ts);
 }
 
 // Loop animasi mulus
@@ -1441,18 +1724,23 @@ cv.addEventListener('pointerleave', () => { hoverPlot = -1; });
 cv.addEventListener('click', e => {
   const i = pickPlot(e.clientX, e.clientY);
   if (i < 0) return;
-  const g = plots().find(p => p.plot_index === i);
+  let plotIndex = i;
+  let g = plots().find(p => p.plot_index === i);
   if (!g) return;
+  if (g.group_root_index != null) {
+    plotIndex = g.group_root_index;
+    g = plots().find(p => p.plot_index === plotIndex) || g;
+  }
   const left = g.crop_id ? (new Date(g.ready_at) - now()) / 1000 : 0;
   if (visit) {
     if (!g.crop_id) return toast('Petak kosong');
     if (left > 0) return toast('Belum matang');
-    return steal(i);
+    return steal(plotIndex);
   }
-  if (!g.crop_id) return act('plant_crop', {p_plot:i, p_crop:seed});
+  if (!g.crop_id) return act('plant_crop', {p_plot:plotIndex, p_crop:seed});
   if (left > 0) return toast(`${crop(g.crop_id).name} matang dalam ${fmt(left)}`);
   if (!state.warehouse_ready) return toast('Gudang belum aktif. Jalankan ulang schema.sql di Supabase SQL Editor.');
-  act('harvest_plot', {p_plot:i});
+  act('harvest_plot', {p_plot:plotIndex});
 });
 
 // ---------- Ikon SVG Mini Fallback untuk Tombol Bibit ----------
@@ -1577,7 +1865,7 @@ function render(){
     const txt = document.createElement('span');
     txt.textContent = c.name;
     const s = document.createElement('small');
-    s.textContent = `${c.seed_cost ? c.seed_cost + ' koin' : 'gratis'} · ${fmt(c.grow_seconds)} · jual ${c.yield * c.unit_price}`;
+    s.textContent = `${c.seed_cost ? c.seed_cost + ' koin' : 'gratis'} · ${fmt(c.grow_seconds)} · jual ${c.yield * c.unit_price}${c.footprint > 1 ? ' · area 2x2' : ''}`;
     txt.append(s);
     b.append(txt);
 

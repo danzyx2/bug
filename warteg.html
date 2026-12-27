@@ -356,7 +356,7 @@ function renderKitchen(){
       pic('menu_' + r.id, EMOJI[r.id] || '🍲', {className:'icon'}),
       el('div', {className:'grow'},
         el('b', {textContent:r.name}),
-        el('div', {className:'soft', textContent:`${r.portions} porsi · ${r.price} koin/porsi · stok ${dishQty(r.id)}`}),
+        el('div', {className:'soft', textContent:`${r.portions} porsi · omzet ${r.portions * r.price} koin (${r.price}/porsi) · stok ${dishQty(r.id)}`}),
         el('div', {}, ...needs)),
       button('Masak', async () => { if (await call('warteg_cook', {p_recipe:r.id})) toast(`${r.name} matang, +${r.portions} porsi`); },
         {className:'primary', disabled: !can || state.shop.is_open}));
