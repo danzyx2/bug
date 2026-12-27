@@ -709,6 +709,21 @@
   </section>
 </div>
 
+<!-- Formulir ganti password akun -->
+<div class="screen-center" id="passwordbox" hidden>
+  <section class="glass auth-card" role="dialog" aria-modal="true" aria-labelledby="password-title">
+    <h1 class="brand-title" id="password-title">Ganti password</h1>
+    <p class="soft" style="margin:0 0 10px">Masukkan password lama untuk mengonfirmasi perubahan.</p>
+    <input id="old-password" type="password" placeholder="Password lama" autocomplete="current-password">
+    <input id="new-password" type="password" placeholder="Password baru (minimal 8 karakter)" autocomplete="new-password">
+    <input id="confirm-password" type="password" placeholder="Ulangi password baru" autocomplete="new-password">
+    <div class="row">
+      <button id="save-password" class="on" style="flex:1" type="button">Simpan password</button>
+      <button id="cancel-password" type="button">Batal</button>
+    </div>
+  </section>
+</div>
+
 <!-- Wadah HUD Game Layar Penuh -->
 <div id="game" hidden>
 
@@ -759,6 +774,13 @@
           </svg>
           <svg id="icon-fs-exit" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
             <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+          </svg>
+        </button>
+
+        <button id="change-password" class="glass icon-btn" type="button" title="Ganti password" aria-label="Ganti password" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="15" r="4"/>
+            <path d="m10.8 12.2 8.7-8.7 2 2-2 2 1.5 1.5-2.5 2.5-1.5-1.5-3.4 3.4"/>
           </svg>
         </button>
 
@@ -1792,6 +1814,7 @@ function render(){
   $('who').textContent = p.username ? '· ' + p.username : '';
   $('quotabox').hidden = !ONLINE;
   $('tabs').hidden = !ONLINE;
+  $('change-password').hidden = !ONLINE;
   $('logout').hidden = !ONLINE;
   $('quota').textContent = cfg ? Math.max(0, cfg.thief_daily_limit - state.thefts_used) : '-';
 
@@ -1933,6 +1956,7 @@ $('sell-warehouse').onclick = () => act('sell_warehouse');
 
 // ---------- Autentikasi & Sesi Supabase ----------
 function clearGameSession(){
+  closePasswordForm();
   try { localStorage.removeItem(SESSION_KEY); }
   catch (e) { toast('Browser tidak dapat menghapus sesi tersimpan; hapus data situs secara manual bila perlu'); }
   sessionToken = null; userId = null; state = null; visit = null;
@@ -2020,6 +2044,46 @@ async function logoutGameAccount(){
   catch (e) { toast('Sesi lokal dihapus, tetapi token server belum terhapus: ' + e.message); }
   clearGameSession();
 }
+function closePasswordForm(){
+  $('old-password').value = '';
+  $('new-password').value = '';
+  $('confirm-password').value = '';
+  $('passwordbox').hidden = true;
+}
+async function changeGamePassword(){
+  const oldPassword = $('old-password').value;
+  const newPassword = $('new-password').value;
+  if (!oldPassword) {
+    toast('Masukkan password lama');
+    $('old-password').focus();
+    return;
+  }
+  if (newPassword.length < 8 || newPassword.length > 128) {
+    toast('Password baru harus 8-128 karakter');
+    $('new-password').focus();
+    return;
+  }
+  if (newPassword !== $('confirm-password').value) {
+    toast('Ulangan password baru tidak sama');
+    $('confirm-password').focus();
+    return;
+  }
+
+  const button = $('save-password');
+  button.disabled = true;
+  try {
+    await rpc('change_game_password', {
+      p_old_password:oldPassword,
+      p_new_password:newPassword
+    });
+    closePasswordForm();
+    toast('Password berhasil diganti');
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    button.disabled = false;
+  }
+}
 $('login').onclick = loginGameAccount;
 $('signup').onclick = openSignupPuzzle;
 $('verify-signup').onclick = verifyAndCreateGameAccount;
@@ -2039,6 +2103,12 @@ $('continue-account').onclick = () => {
   show('game');
 };
 $('logout').onclick = logoutGameAccount;
+$('change-password').onclick = () => {
+  $('passwordbox').hidden = false;
+  $('old-password').focus();
+};
+$('save-password').onclick = changeGamePassword;
+$('cancel-password').onclick = closePasswordForm;
 
 // ---------- Listener Rotasi & Perubahan Ukuran Layar ----------
 function scheduleResize(){
