@@ -2,213 +2,980 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Warteg</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --glass:rgba(255,250,240,.88); --glass-strong:rgba(255,250,240,.96);
-    --ink:#33261a; --soft:#75624e; --line:rgba(138,110,72,.26);
-    --green:#3f7d3a; --green-dark:#2c5a28; --red:#b4432f; --gold:#e8a317;
-    --shadow:0 8px 24px rgba(32,24,12,.22); --shadow-sm:0 4px 12px rgba(32,24,12,.16);
-    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
-    --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+    /* Palet kaca hangat & kayu warteg */
+    --glass:rgba(255,250,240,.88);
+    --glass-strong:rgba(255,251,243,.97);
+    --glass-soft:rgba(255,252,245,.72);
+    --ink:#33261a;
+    --soft:#705d49;
+    --line:rgba(130,101,64,.24);
+    --line-strong:rgba(130,101,64,.38);
+
+    --green:#3f7d3a;
+    --green-light:#519a4b;
+    --green-dark:#2b5927;
+    --green-soft:#e4f2dc;
+    --red:#b4432f;
+    --red-soft:#fbe2dc;
+    --amber:#d99210;
+    --gold:#e8a317;
+    --gold-soft:#fff1c4;
+    --blue:#2c6b9c;
+    --brown:#8a5a34;
+
+    /* Kedalaman & sudut */
+    --shadow:0 12px 32px rgba(28,20,10,.24);
+    --shadow-sm:0 4px 14px rgba(28,20,10,.16);
+    --shadow-inset:inset 0 2px 8px rgba(32,16,4,.22);
     --ease:cubic-bezier(.22,1,.36,1);
+
+    /* Safe area perangkat */
+    --safe-t:env(safe-area-inset-top,0px);
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px);
+    --safe-r:env(safe-area-inset-right,0px);
+
+    /* Ukuran seragam HUD atas (HP Potret sebagai default) */
+    --hud-h:38px;
+    --hud-gap:6px;
+    --hud-pad-x:10px;
+    --hud-pad-t:10px;
   }
+
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;
-    background:#5d8f7c;color:var(--ink);font:600 14px/1.4 'Nunito',system-ui,sans-serif;user-select:none}
+  html,body{
+    margin:0;padding:0;width:100%;height:100%;height:100dvh;
+    overflow:hidden;overscroll-behavior:none;
+    background:#5d8f7c;color:var(--ink);
+    font:600 14px/1.4 'Nunito',system-ui,-apple-system,sans-serif;
+    user-select:none;-webkit-user-select:none;
+  }
   [hidden]{display:none!important}
 
-  /* ---------- Latar penuh: gambar berbeda untuk layar tegak & mendatar ---------- */
-  #bg{position:fixed;inset:0;z-index:0;
-    background:url('https://raw.githubusercontent.com/danzyx2/png/main/warteg_latar.png') center / cover no-repeat, linear-gradient(#89c2ae,#5d8f7c)}
+  /* Fokus keyboard jelas untuk pengguna laptop */
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* ---------- Latar penuh: berbeda untuk potret & lanskap ---------- */
+  #bg{
+    position:fixed;inset:0;z-index:0;
+    background:
+      linear-gradient(180deg,rgba(20,30,22,.16) 0%,rgba(20,30,22,0) 28%,rgba(20,16,10,.18) 100%),
+      url('https://raw.githubusercontent.com/danzyx2/png/main/warteg_latar.png') center / cover no-repeat,
+      linear-gradient(180deg,#89c2ae 0%,#5d8f7c 100%);
+  }
   @media (orientation:portrait){
-    #bg{background:url('https://raw.githubusercontent.com/danzyx2/png/main/warteg_latar_potret.png') center / cover no-repeat,
-      url('https://raw.githubusercontent.com/danzyx2/png/main/warteg_latar.png') center / cover no-repeat, linear-gradient(#89c2ae,#5d8f7c)}
+    #bg{
+      background:
+        linear-gradient(180deg,rgba(20,30,22,.16) 0%,rgba(20,30,22,0) 28%,rgba(20,16,10,.18) 100%),
+        url('https://raw.githubusercontent.com/danzyx2/png/main/warteg_latar_potret.png') center / cover no-repeat,
+        url('https://raw.githubusercontent.com/danzyx2/png/main/warteg_latar.png') center / cover no-repeat,
+        linear-gradient(180deg,#89c2ae 0%,#5d8f7c 100%);
+    }
   }
 
-  button,.btn{font:inherit;font-weight:700;color:inherit;border:1px solid var(--line);border-radius:12px;padding:8px 12px;
-    background:var(--glass-strong);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    transition:transform .12s ease, opacity .16s ease}
-  button:active:not(:disabled),.btn:active{transform:scale(.95)}
-  button:disabled{opacity:.45;cursor:default}
-  .primary{background:linear-gradient(180deg,#4c9146,var(--green));border-color:var(--green-dark);color:#fff;box-shadow:0 3px 0 var(--green-dark)}
-  .glass{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    border:1px solid rgba(255,255,255,.55);box-shadow:var(--shadow)}
+  /* ---------- Tombol & Komponen Umum ---------- */
+  button,.btn{
+    font:inherit;font-weight:700;color:inherit;
+    border:1px solid var(--line);border-radius:12px;
+    padding:8px 12px;background:var(--glass-strong);
+    cursor:pointer;text-decoration:none;touch-action:manipulation;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .12s ease,opacity .16s ease,background-color .16s ease,box-shadow .16s ease,border-color .16s ease;
+  }
+  @media (hover:hover){
+    button:hover:not(:disabled),.btn:hover{
+      background:#fffdf8;border-color:var(--line-strong);
+    }
+  }
+  button:active:not(:disabled),.btn:active{transform:scale(.96)}
+  button:disabled{opacity:.46;cursor:not-allowed}
+
+  .primary{
+    background:linear-gradient(180deg,var(--green-light),var(--green));
+    border-color:var(--green-dark);color:#fff;
+    box-shadow:0 3px 0 var(--green-dark),0 6px 12px rgba(43,89,39,.18);
+  }
+  @media (hover:hover){
+    .primary:hover:not(:disabled){
+      background:linear-gradient(180deg,#5ba955,#468a40);
+      border-color:var(--green-dark);
+    }
+  }
+  .primary:active:not(:disabled){
+    transform:translateY(1px) scale(.98);
+    box-shadow:0 1px 0 var(--green-dark);
+  }
+
+  .danger-soft{
+    background:rgba(255,245,242,.95);
+    border-color:rgba(180,67,47,.28);
+    color:var(--red);
+  }
+  @media (hover:hover){
+    .danger-soft:hover:not(:disabled){background:#fdebe7;border-color:rgba(180,67,47,.42)}
+  }
+
+  .glass{
+    background:var(--glass);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:var(--shadow);
+  }
   .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .grow{flex:1;min-width:0}
   .soft{color:var(--soft);font-size:12.5px}
+  .num{font-variant-numeric:tabular-nums}
   .emo{display:inline-grid;place-items:center;line-height:1}
-  .icon{width:52px;height:52px;object-fit:contain;flex-shrink:0;font-size:34px}
-  .svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .icon{width:52px;height:52px;object-fit:contain;flex-shrink:0;font-size:32px}
+  .svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .svg-sm{width:15px;height:15px}
 
-  /* ---------- Susunan layar: HUD atas, adegan, meja ---------- */
-  #game{position:fixed;inset:0;z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
-  #top-hud{padding:calc(10px + var(--safe-t)) calc(60px + var(--safe-r)) 0 calc(10px + var(--safe-l));display:flex;flex-direction:column;gap:7px}
-  .top-row{display:flex;gap:6px;align-items:center;justify-content:space-between}
-  .pill{border-radius:999px;display:flex;align-items:center;gap:8px;white-space:nowrap}
-  #brand{padding:4px 12px 4px 4px;min-width:0;overflow:hidden}
-  #brand .btn{border-radius:999px;padding:4px 10px;font-size:12.5px}
-  #who{overflow:hidden;text-overflow:ellipsis}
-  #stats{padding:7px 12px;gap:12px;margin-left:auto}
-  #stats b{font-size:14px;font-weight:800}
-  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
-  .round{width:40px;height:40px;padding:0;border-radius:999px;flex-shrink:0}
-  #toggle-ui{position:fixed;z-index:45;top:calc(10px + var(--safe-t));right:calc(10px + var(--safe-r));box-shadow:var(--shadow-sm)}
-  #tabs{align-self:flex-start;display:inline-flex;gap:4px;padding:4px;border-radius:999px}
-  #tabs button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:12.5px}
-  #tabs button.on{background:linear-gradient(180deg,#4c9146,var(--green));color:#fff}
+  /* ---------- Struktur Layar Utama ---------- */
+  #game{
+    position:fixed;inset:0;z-index:2;
+    display:grid;
+    grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-columns:minmax(0,1fr);
+  }
 
-  #scene{position:relative;min-height:0;width:100%;max-width:640px;margin:0 auto}
-  #customer{position:absolute;left:2%;bottom:0;width:50%;height:92%;max-height:440px;object-fit:contain;object-position:bottom;
-    font-size:110px;animation:masuk .4s ease}
-  span#customer{display:flex;align-items:flex-end}
-  @keyframes masuk{from{transform:translateX(-40px);opacity:0}}
-  #bubble{position:absolute;right:10px;top:10px;width:48%;max-width:260px;max-height:calc(100% - 14px);overflow:auto;border-radius:18px;padding:10px 12px}
-  #bubble ul{margin:4px 0 8px;padding-left:18px}
-  .tag{display:inline-block;padding:3px 10px;border-radius:99px;color:#fff;font-weight:800;font-size:12px}
-  .tag.bungkus{background:#8a5a34}.tag.piring{background:#2f6f9f}
-  .sign{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,88%);border-radius:20px;padding:18px;
-    display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-  .sign b{font-size:21px;font-weight:800}
+  /* ---------- HUD Atas (CSS Grid Areas untuk Presisi Semua Layar) ---------- */
+  #top-hud{
+    display:grid;
+    grid-template-areas:
+      "brand right"
+      "tabs  tabs";
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:var(--hud-gap);
+    padding:
+      calc(var(--hud-pad-t) + var(--safe-t))
+      calc(var(--hud-pad-x) + var(--hud-h) + var(--hud-gap) + var(--safe-r))
+      6px
+      calc(var(--hud-pad-x) + var(--safe-l));
+    z-index:10;
+  }
 
-  /* Meja kayu di bagian bawah; pelanggan berdiri di belakangnya */
-  #meja{background:linear-gradient(#b97f46 0 9px,#7a4b28 9px 12px,#8f5b33 12px,#6f4324);box-shadow:0 -6px 18px rgba(40,20,5,.3);
-    min-height:calc(22px + var(--safe-b));padding:14px calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) calc(10px + var(--safe-l))}
-  #counter{display:flex;flex-direction:column;align-items:center;gap:7px;max-width:620px;margin:0 auto}
-  #tray{position:relative;height:clamp(64px,12dvh,112px);width:100%;display:flex;align-items:center;justify-content:center}
-  #tray .base{position:absolute;height:100%;width:200px;object-fit:contain;font-size:64px}
-  #tray .items{position:relative;display:flex;gap:2px}
-  #tray .items .icon{width:54px;height:54px;font-size:30px}
-  #actions{display:flex;gap:6px;width:100%}
-  #actions button{padding:9px 10px;white-space:nowrap}
-  #etalase{display:flex;gap:5px;width:100%;overflow-x:auto;scrollbar-width:none;border-radius:18px;padding:5px}
-  #etalase::-webkit-scrollbar{display:none}
-  .dish{flex:1 0 64px;flex-direction:column;justify-content:flex-start;gap:1px;padding:5px 3px;font-size:11px;line-height:1.15;text-align:center;border-radius:13px}
-  .dish .icon{width:42px;height:38px;font-size:26px}
-  .dish small{font-size:10px;color:var(--soft);white-space:nowrap}
-  .dish.on{outline:3px solid var(--gold);outline-offset:-3px;background:#fff1c2}
-  #shopbar{border-radius:999px;padding:4px 5px 4px 12px;width:100%}
-  #shopbar .soft{font-size:11px;line-height:1.25}
-  #shopbar button{border-radius:999px;padding:5px 10px;font-size:12px}
+  .pill{
+    height:var(--hud-h);
+    border-radius:999px;
+    display:inline-flex;align-items:center;gap:8px;
+    white-space:nowrap;box-shadow:var(--shadow-sm);
+  }
+  #brand{
+    grid-area:brand;justify-self:start;
+    padding:3px 12px 3px 3px;
+    min-width:0;max-width:100%;overflow:hidden;
+  }
+  #brand .btn{
+    height:calc(var(--hud-h) - 8px);
+    border-radius:999px;padding:0 10px;
+    font-size:12.5px;border-color:var(--line);
+    background:rgba(255,255,255,.88);flex-shrink:0;
+  }
+  #who{
+    overflow:hidden;text-overflow:ellipsis;
+    font-size:13.5px;font-weight:800;letter-spacing:-.01em;
+  }
 
-  /* ---------- Panel Dapur & Pasar ---------- */
-  #modal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(24,32,16,.28);
-    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
-    padding:calc(62px + var(--safe-t)) calc(12px + var(--safe-r)) calc(16px + var(--safe-b)) calc(12px + var(--safe-l))}
-  .modal-card{width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--glass-strong)}
-  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
-  .modal-head b{font-size:15px;font-weight:800}
-  .modal-head button{width:32px;height:32px;padding:0;border-radius:999px;font-size:16px}
-  .modal-body{padding:6px 14px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .need{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:99px;background:#e6f2df;font-size:12px}
-  .need.kurang{background:#fbe1dc;color:var(--red)}
-  .list > div{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-  .list > div:last-child{border:0}
+  .hud-right{
+    grid-area:right;justify-self:end;
+    display:inline-flex;align-items:center;gap:var(--hud-gap);
+    flex-shrink:0;
+  }
+  #stats{padding:0 12px;gap:12px}
+  .stat-item{display:inline-flex;align-items:center;gap:5px}
+  #stats b{font-size:13.5px;font-weight:800}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 -1px 2px rgba(0,0,0,.2)}
 
-  #gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(28,38,18,.34)}
-  #gate section{max-width:380px;border-radius:20px;padding:18px;text-align:center}
-  #toast{position:fixed;left:50%;top:calc(16px + var(--safe-t));transform:translate(-50%,-10px);z-index:60;background:rgba(34,26,18,.92);color:#fffaf0;
-    padding:8px 16px;border-radius:999px;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.28);opacity:0;transition:.2s;pointer-events:none;
-    width:max-content;max-width:88vw;text-align:center}
+  .round{
+    width:var(--hud-h);height:var(--hud-h);
+    padding:0;border-radius:999px;flex-shrink:0;
+    box-shadow:var(--shadow-sm);
+  }
+
+  /* Tombol sembunyikan UI terkunci presisi di sudut kanan atas */
+  #toggle-ui{
+    position:fixed;z-index:45;
+    top:calc(var(--hud-pad-t) + var(--safe-t));
+    right:calc(var(--hud-pad-x) + var(--safe-r));
+    background:var(--glass-strong);
+    border:1px solid rgba(255,255,255,.75);
+    box-shadow:var(--shadow-sm);
+  }
+
+  /* Navigasi tab di HP potret berada di baris 2, di tengah */
+  #tabs{
+    grid-area:tabs;justify-self:center;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    width:min(320px,100%);
+    gap:4px;padding:4px;border-radius:999px;
+    box-shadow:var(--shadow-sm);
+  }
+  /* Karena #top-hud punya padding-right khusus tombol mata di baris 1,
+     kita pusatkan #tabs dengan sedikit penyeimbang agar tetap tampak simetris */
+  @media (max-width:859px) and (orientation:portrait){
+    #tabs{
+      transform:translateX(calc((var(--hud-h) + var(--hud-gap)) / 2));
+    }
+  }
+  #tabs button{
+    border:0;background:transparent;border-radius:999px;
+    min-height:34px;padding:5px 12px;font-size:13px;font-weight:800;
+    color:var(--soft);white-space:nowrap;
+  }
+  #tabs button.on{
+    background:linear-gradient(180deg,var(--green-light),var(--green));
+    color:#fff;box-shadow:0 2px 6px rgba(43,89,39,.26);
+  }
+
+  /* ---------- Area Panggung (Pelanggan & Balon Pesanan) ---------- */
+  #scene{
+    position:relative;min-height:0;width:100%;
+    max-width:680px;margin:0 auto;overflow:hidden;
+    padding:8px calc(10px + var(--safe-r)) 0 calc(10px + var(--safe-l));
+  }
+  #customer{
+    position:absolute;left:2%;bottom:0;
+    width:48%;height:94%;max-height:430px;
+    object-fit:contain;object-position:bottom center;
+    font-size:clamp(84px,22vw,120px);
+    filter:drop-shadow(0 8px 16px rgba(24,18,8,.22));
+    animation:masuk .42s var(--ease);
+    pointer-events:none;
+  }
+  span#customer{display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+  @keyframes masuk{
+    from{transform:translate(-36px,12px);opacity:0}
+    to{transform:translate(0,0);opacity:1}
+  }
+
+  /* Balon pesanan dengan ekor halus mengarah ke pelanggan */
+  #bubble{
+    position:absolute;right:calc(10px + var(--safe-r));top:10px;
+    width:50%;max-width:270px;max-height:calc(100% - 22px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    border-radius:18px;padding:11px 13px;
+    background:rgba(255,252,245,.94);
+    border:1.5px solid rgba(255,255,255,.85);
+    animation:bubbleMasuk .32s var(--ease);
+  }
+  @keyframes bubbleMasuk{
+    from{transform:translateY(8px) scale(.95);opacity:0}
+    to{transform:translateY(0) scale(1);opacity:1}
+  }
+  #bubble .bubble-title{
+    display:flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:800;color:var(--soft);
+    text-transform:uppercase;letter-spacing:.03em;
+  }
+  #bubble ul{
+    margin:7px 0 9px;padding:0;list-style:none;
+    display:flex;flex-direction:column;gap:5px;
+  }
+  #bubble li{
+    display:flex;align-items:center;gap:7px;
+    padding:5px 9px;border-radius:10px;
+    background:rgba(238,228,208,.55);
+    font-size:13.5px;font-weight:800;
+    transition:background-color .18s ease,color .18s ease;
+  }
+  #bubble li::before{
+    content:"";width:8px;height:8px;border-radius:50%;
+    border:2px solid var(--soft);flex-shrink:0;
+    transition:background-color .18s ease,border-color .18s ease;
+  }
+  #bubble li.done{background:var(--green-soft);color:var(--green-dark)}
+  #bubble li.done::before{
+    background:var(--green);border-color:var(--green);
+    box-shadow:0 0 0 2px rgba(63,125,58,.18);
+  }
+  .bubble-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .tag{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:3px 10px;border-radius:999px;
+    color:#fff;font-weight:800;font-size:11px;letter-spacing:.03em;
+  }
+  .tag.bungkus{background:var(--brown)}
+  .tag.piring{background:var(--blue)}
+
+  .tip-wrap{margin-top:8px}
+  #tip{font-size:12px;font-weight:700;color:var(--green-dark)}
+  #tip.no-tip{color:var(--soft)}
+  .tip-track{
+    margin-top:4px;width:100%;height:5px;border-radius:999px;
+    background:rgba(130,101,64,.18);overflow:hidden;
+  }
+  #tip-bar{
+    height:100%;width:100%;border-radius:999px;
+    background:linear-gradient(90deg,var(--gold),var(--green-light));
+    transition:width .95s linear,background-color .3s ease;
+  }
+  #tip-bar.low{background:linear-gradient(90deg,var(--red),var(--gold))}
+
+  /* Kartu status (Warteg tutup / Lauk habis) */
+  .sign{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(330px,calc(100% - 24px));
+    border-radius:24px;padding:22px 20px;
+    display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+    background:rgba(255,251,243,.92);
+    border:1.5px solid rgba(255,255,255,.8);
+    animation:bubbleMasuk .3s var(--ease);
+  }
+  .sign-badge{
+    width:60px;height:60px;border-radius:20px;
+    background:linear-gradient(145deg,#fff6db,#fde4a3);
+    border:1px solid rgba(217,146,16,.25);
+    display:grid;place-items:center;font-size:32px;
+    box-shadow:0 6px 14px rgba(138,90,52,.14);
+  }
+  .sign b{font-size:20px;font-weight:900;line-height:1.2}
+  .sign span.desc{color:var(--soft);font-size:13.5px;line-height:1.45;max-width:260px}
+  .sign button{margin-top:4px;min-width:170px;min-height:44px;border-radius:14px;font-size:14.5px}
+
+  /* ---------- Meja Kayu & Counter ---------- */
+  #meja{
+    position:relative;z-index:5;
+    background:
+      linear-gradient(180deg,#c99156 0 6px,#a56f3a 6px 11px,#734624 11px 14px,#8d5932 14px,#6b4021 100%);
+    box-shadow:0 -8px 24px rgba(32,16,4,.32);
+    min-height:calc(28px + var(--safe-b));
+    padding:18px calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l));
+    transition:min-height .25s var(--ease),opacity .3s var(--ease),transform .3s var(--ease);
+  }
+  /* Tekstur serat kayu super ringan */
+  #meja::before{
+    content:"";position:absolute;inset:14px 0 0 0;pointer-events:none;opacity:.14;
+    background:repeating-linear-gradient(90deg,transparent 0 42px,#3d220e 42px 44px,transparent 44px 96px,#3d220e 96px 97px);
+  }
+  #counter{
+    position:relative;z-index:1;
+    display:flex;flex-direction:column;gap:8px;
+    max-width:580px;margin:0 auto;width:100%;
+  }
+  .counter-serve,.counter-display{
+    display:flex;flex-direction:column;gap:8px;min-width:0;
+  }
+
+  /* Area piring / nampan di atas meja kayu */
+  #tray{
+    position:relative;height:clamp(68px,11.5dvh,96px);width:100%;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:16px;
+    background:rgba(46,24,8,.28);
+    border:1px solid rgba(255,222,179,.22);
+    box-shadow:var(--shadow-inset);
+    padding:6px 12px;overflow:hidden;
+  }
+  #tray .base{
+    position:absolute;height:94%;max-width:210px;width:auto;
+    object-fit:contain;font-size:clamp(54px,10dvh,74px);
+    opacity:.96;pointer-events:none;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.28));
+  }
+  #tray .tray-hint{
+    position:relative;z-index:2;
+    font-size:12px;font-weight:800;
+    color:rgba(255,248,232,.92);
+    background:rgba(46,24,8,.56);
+    padding:3px 10px;border-radius:999px;
+    backdrop-filter:blur(4px);
+    pointer-events:none;
+  }
+  #tray .items{
+    position:relative;z-index:2;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    max-width:100%;
+  }
+  #tray .items .icon{
+    width:clamp(44px,8dvh,56px);height:clamp(44px,8dvh,56px);
+    font-size:clamp(26px,5dvh,34px);
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.32));
+    animation:popItem .22s var(--ease);
+  }
+  #tray .items.crowded .icon{margin-inline:-7px}
+  @keyframes popItem{
+    from{transform:scale(.6) translateY(-10px);opacity:0}
+    to{transform:scale(1) translateY(0);opacity:1}
+  }
+
+  /* Tombol aksi penyajian */
+  #actions{
+    display:grid;
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;
+    gap:7px;width:100%;
+  }
+  #actions button{
+    min-height:44px;padding:8px 10px;border-radius:13px;
+    font-size:13px;font-weight:800;white-space:nowrap;
+  }
+  #serve-wrap{
+    background:linear-gradient(180deg,#a67247,#82532e);
+    border-color:#633d20;color:#fff;
+    box-shadow:0 3px 0 #5b371c,0 6px 12px rgba(40,20,6,.2);
+  }
+  @media (hover:hover){
+    #serve-wrap:hover:not(:disabled){
+      background:linear-gradient(180deg,#b47e52,#8f5c34);border-color:#633d20;
+    }
+  }
+  #serve-wrap:active:not(:disabled){box-shadow:0 1px 0 #5b371c;transform:translateY(1px) scale(.98)}
+  #clear{min-width:44px;padding:8px 12px}
+  .lbl-short{display:none}
+
+  /* Etalase lauk */
+  #etalase{
+    display:flex;gap:6px;width:100%;
+    overflow-x:auto;scroll-snap-type:x proximity;
+    scrollbar-width:thin;scrollbar-color:rgba(130,101,64,.35) transparent;
+    border-radius:16px;padding:6px;
+    background:rgba(255,250,240,.84);
+    border:1.5px solid rgba(255,255,255,.72);
+    box-shadow:0 4px 16px rgba(24,14,4,.18);
+  }
+  #etalase::-webkit-scrollbar{height:5px}
+  #etalase::-webkit-scrollbar-thumb{background:rgba(130,101,64,.35);border-radius:999px}
+  #etalase:empty::after{
+    content:"Tidak ada lauk tersedia";
+    display:block;width:100%;text-align:center;
+    padding:14px 8px;color:var(--soft);font-size:12.5px;font-weight:700;
+  }
+
+  .dish{
+    position:relative;flex:0 0 76px;scroll-snap-align:start;
+    flex-direction:column;justify-content:flex-start;align-items:center;
+    gap:2px;padding:7px 5px 6px;
+    border-radius:13px;background:rgba(255,255,255,.88);
+    border:1.5px solid var(--line);text-align:center;
+  }
+  .dish .dish-qty{
+    position:absolute;top:4px;right:4px;
+    min-width:19px;height:18px;padding:0 5px;border-radius:999px;
+    background:rgba(51,38,26,.82);color:#fff;
+    font-size:10px;font-weight:800;line-height:18px;
+    font-variant-numeric:tabular-nums;
+  }
+  .dish .icon{width:40px;height:36px;font-size:26px;margin-top:2px}
+  .dish .dish-name{
+    font-size:11px;font-weight:800;line-height:1.18;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    min-height:2.36em;
+  }
+  .dish .dish-price{
+    font-size:10.5px;font-weight:800;color:#9b6506;
+    background:rgba(232,163,23,.16);
+    padding:1px 7px;border-radius:999px;
+    font-variant-numeric:tabular-nums;
+  }
+  .dish.on{
+    border-color:var(--gold);
+    background:linear-gradient(180deg,#fff9de,#ffefc0);
+    box-shadow:0 0 0 2px rgba(232,163,23,.35),0 4px 10px rgba(155,101,6,.16);
+  }
+  .dish.on .dish-qty{background:var(--green)}
+
+  /* Bar ringkasan warung & tombol Tolak/Tutup */
+  #shopbar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    border-radius:14px;padding:6px 7px 6px 12px;width:100%;
+    background:rgba(255,250,240,.88);
+    border:1px solid rgba(255,255,255,.7);
+    box-shadow:var(--shadow-sm);
+  }
+  .shopbar-info{
+    display:flex;flex-direction:column;min-width:0;gap:1px;
+    line-height:1.25;
+  }
+  #served{font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wrapstock{font-size:11px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shopbar-btns{display:flex;gap:6px;flex-shrink:0}
+  #shopbar button{
+    border-radius:10px;padding:7px 11px;font-size:12px;min-height:34px;
+  }
+
+  /* ---------- Panel Modal Dapur & Pasar ---------- */
+  #modal{
+    position:fixed;inset:0;z-index:30;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(22,30,16,.38);
+    backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    padding:
+      calc(var(--hud-pad-t) + var(--hud-h) + 12px + var(--safe-t))
+      calc(12px + var(--safe-r))
+      calc(14px + var(--safe-b))
+      calc(12px + var(--safe-l));
+  }
+  .modal-card{
+    width:100%;max-width:480px;max-height:100%;
+    display:flex;flex-direction:column;
+    border-radius:22px;overflow:hidden;
+    background:var(--glass-strong);
+    border:1.5px solid rgba(255,255,255,.85);
+    animation:bubbleMasuk .24s var(--ease);
+  }
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 16px;
+    background:rgba(244,234,214,.55);
+    border-bottom:1px solid var(--line);
+    flex-shrink:0;
+  }
+  .modal-head-title{display:flex;align-items:center;gap:8px}
+  .modal-head b{font-size:16.5px;font-weight:900}
+  .modal-head small{font-size:12px;font-weight:700;color:var(--soft)}
+  .modal-head button{
+    width:34px;height:34px;padding:0;border-radius:999px;
+    font-size:18px;line-height:1;flex-shrink:0;
+  }
+  .modal-body{
+    padding:12px 14px 16px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    display:flex;flex-direction:column;gap:12px;
+  }
+
+  /* Kotak gudang di Dapur */
+  .stock-box{
+    background:rgba(235,244,227,.72);
+    border:1px solid rgba(63,125,58,.18);
+    border-radius:15px;padding:10px 12px;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .stock-box .soft{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--green-dark)}
+  #stock{display:flex;flex-wrap:wrap;gap:6px}
+  #stock .need{margin:0;background:#fff;border:1px solid rgba(63,125,58,.2);color:var(--ink);font-weight:700}
+
+  /* Banner peringatan jika warteg sedang buka */
+  .notice-banner{
+    grid-column:1 / -1;
+    padding:10px 12px;border-radius:13px;
+    background:#fff3d1;border:1px solid rgba(217,146,16,.38);
+    color:#754b00;font-size:12.5px;font-weight:800;
+    display:flex;align-items:center;gap:8px;
+  }
+
+  /* Grid kartu Dapur & Pasar */
+  .list{display:grid;grid-template-columns:1fr;gap:9px}
+  .item-card{
+    display:flex;gap:11px;align-items:center;
+    padding:10px 11px;border-radius:16px;
+    background:rgba(255,255,255,.88);
+    border:1px solid var(--line);
+    box-shadow:0 2px 8px rgba(40,26,10,.06);
+  }
+  .pic-box{
+    width:56px;height:56px;border-radius:14px;flex-shrink:0;
+    background:linear-gradient(145deg,#faf4e8,#efe4ce);
+    border:1px solid rgba(130,101,64,.16);
+    display:grid;place-items:center;
+  }
+  .pic-box .icon{width:42px;height:42px;font-size:28px}
+  .item-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .item-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .item-top b{font-size:14.5px;font-weight:900;line-height:1.2}
+  .item-pill{
+    font-size:10.5px;font-weight:800;color:var(--green-dark);
+    background:var(--green-soft);padding:2px 8px;border-radius:999px;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .item-meta{font-size:12px;color:var(--soft);font-weight:700;line-height:1.3}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+  .need{
+    display:inline-flex;align-items:center;gap:3px;
+    padding:2px 8px;border-radius:999px;
+    background:var(--green-soft);color:var(--green-dark);
+    font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  .need.kurang{background:var(--red-soft);color:var(--red)}
+  .item-card .act-btn{
+    flex-shrink:0;min-height:40px;padding:8px 13px;
+    border-radius:12px;font-size:12.5px;white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .item-card .act-btn.owned{
+    background:var(--green-soft);border-color:rgba(63,125,58,.28);
+    color:var(--green-dark);opacity:.9;
+  }
+
+  /* ---------- Layar Gate & Toast ---------- */
+  #gate{
+    position:fixed;inset:0;z-index:50;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;background:rgba(24,34,16,.4);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  #gate section{
+    width:min(380px,100%);border-radius:24px;padding:24px 22px;
+    display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
+    background:var(--glass-strong);
+  }
+  #gate p{margin:0;font-size:14.5px;font-weight:700;line-height:1.5}
+  #gate .btn{min-width:160px;min-height:44px;border-radius:14px}
+
+  #toast{
+    position:fixed;left:50%;
+    top:calc(var(--hud-pad-t) + var(--hud-h) + 14px + var(--safe-t));
+    transform:translate(-50%,-10px);z-index:60;
+    background:rgba(32,24,16,.94);color:#fffaf0;
+    padding:9px 18px;border-radius:999px;
+    font-size:13px;font-weight:700;
+    box-shadow:0 10px 26px rgba(0,0,0,.3);
+    border:1px solid rgba(255,255,255,.14);
+    opacity:0;transition:opacity .22s ease,transform .22s var(--ease);
+    pointer-events:none;width:max-content;max-width:88vw;text-align:center;
+  }
   #toast.show{opacity:1;transform:translate(-50%,0)}
 
-  /* ---------- Sembunyikan tombol ---------- */
-  #top-hud,#meja{transition:opacity .3s var(--ease), transform .3s var(--ease)}
-  body.ui-hidden #top-hud{opacity:0;transform:translateY(-22px);pointer-events:none}
-  body.ui-hidden #meja{opacity:0;transform:translateY(22px);pointer-events:none}
-  body.ui-hidden #toggle-ui{opacity:.5}
+  /* ---------- Mode Sembunyikan UI (Tombol H / Mata) ---------- */
+  #top-hud{transition:opacity .3s var(--ease),transform .3s var(--ease)}
+  body.ui-hidden #top-hud{opacity:0;transform:translateY(-24px);pointer-events:none}
+  body.ui-hidden #meja{opacity:0;transform:translateY(28px);pointer-events:none}
+  body.ui-hidden #toggle-ui{opacity:.62;background:rgba(32,24,16,.55);color:#fff;border-color:rgba(255,255,255,.35)}
 
-  /* HP kecil: nama pemain disembunyikan supaya koin & skor muat */
-  @media (max-width:420px){ #who{display:none} #brand{padding-right:4px} }
-
-  /* HP mendatar: adegan di kiri, meja di kanan */
-  @media (orientation:landscape) and (max-height:560px){
-    #game{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr)}
-    #top-hud{grid-column:1 / -1;flex-direction:row;align-items:center;padding-top:calc(6px + var(--safe-t))}
-    .top-row{flex:1}
+  /* =====================================================================
+     RESPONSIF: HP KECIL (<= 430px)
+     ===================================================================== */
+  @media (max-width:430px){
     #who{display:none}
-    #toggle-ui{top:calc(6px + var(--safe-t))}
-    #meja{overflow-y:auto;min-height:0;padding-top:16px;margin-top:6px;border-radius:16px 0 0 0}
-    #counter{gap:5px}
-    #tray{height:56px}
-    #tray .items .icon{width:42px;height:42px}
-    .dish .icon{height:28px}
-    #modal{padding-top:calc(52px + var(--safe-t))}
+    #brand{padding-right:3px}
+    .lbl-full{display:none}
+    .lbl-short{display:inline}
+    #clear{padding:0;width:44px}
+    #clear .lbl-btn{display:none}
+    #stats{padding:0 10px;gap:9px}
+  }
+  @media (max-width:350px){
+    #back .back-text{display:none}
+    #brand .btn{padding:0 8px}
+    .dish{flex-basis:70px}
+  }
+
+  /* =====================================================================
+     RESPONSIF: HP LANSKAP (Tinggi layar pendek <= 560px)
+     Panggung di kiri, meja kayu & kontrol rapi di kanan
+     ===================================================================== */
+  @media (orientation:landscape) and (max-height:560px){
+    :root{
+      --hud-h:34px;
+      --hud-gap:6px;
+      --hud-pad-x:10px;
+      --hud-pad-t:6px;
+    }
+    #game{
+      grid-template-columns:minmax(0,1fr) minmax(300px,51%);
+      grid-template-rows:auto minmax(0,1fr);
+    }
+    #top-hud{
+      grid-column:1 / -1;
+      grid-template-areas:"brand tabs right";
+      grid-template-columns:minmax(0,1fr) auto auto;
+      padding-bottom:4px;
+    }
+    #who{display:none}
+    #brand{padding-right:3px}
+    #tabs{width:auto;justify-self:center;padding:3px}
+    #tabs button{min-height:28px;padding:3px 13px;font-size:12px}
+    #stats{padding:0 10px;gap:10px}
+    #stats b{font-size:12.5px}
+
+    #scene{max-width:none;padding-right:6px}
+    #customer{left:0;width:48%;height:96%;max-height:none}
+    #bubble{
+      right:6px;top:6px;width:52%;max-width:240px;
+      padding:8px 10px;border-radius:15px;
+      max-height:calc(100% - 14px);
+    }
+    #bubble li{padding:3px 8px;font-size:12px}
+    .tip-wrap{margin-top:6px}
+    .sign{padding:14px 16px;gap:7px;border-radius:18px}
+    .sign-badge{width:46px;height:46px;font-size:24px;border-radius:14px}
+    .sign b{font-size:17px}
+    .sign span.desc{font-size:12px}
+    .sign button{min-height:36px;font-size:13px}
+
+    #meja{
+      overflow-y:auto;-webkit-overflow-scrolling:touch;
+      min-height:0;margin-top:4px;
+      border-radius:20px 0 0 0;
+      padding:16px calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) 12px;
+      display:flex;align-items:stretch;
+    }
+    #counter{
+      max-width:none;height:100%;gap:6px;justify-content:space-between;
+    }
+    .counter-serve,.counter-display{gap:6px}
+    #tray{height:clamp(54px,18dvh,74px);border-radius:13px}
+    #tray .items .icon{width:40px;height:40px;font-size:24px}
+    #actions button{min-height:36px;padding:6px 8px;font-size:12px;border-radius:11px}
+    .lbl-full{display:none}
+    .lbl-short{display:inline}
+    #etalase{padding:5px;border-radius:14px;gap:5px}
+    .dish{flex:0 0 70px;padding:5px 4px;border-radius:11px}
+    .dish .icon{width:32px;height:28px;font-size:21px}
+    .dish .dish-name{font-size:10.5px;min-height:2.3em}
+    .dish .dish-price{font-size:9.5px}
+    #shopbar{padding:4px 6px 4px 10px;border-radius:12px}
+    #shopbar button{min-height:30px;padding:4px 9px;font-size:11.5px}
+
+    #modal{
+      padding-top:calc(var(--hud-pad-t) + var(--hud-h) + 8px + var(--safe-t));
+    }
+    .modal-card{max-width:680px;border-radius:18px}
+    .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .item-card{flex-wrap:wrap}
+    .item-card .act-btn{width:100%;min-height:36px}
+  }
+
+  /* =====================================================================
+     RESPONSIF: TABLET & LAPTOP (Lebar >= 860px, Tinggi >= 561px)
+     HUD 1 baris terpusat, adegan luas, meja 2 zona (Nampan + Etalase Grid)
+     ===================================================================== */
+  @media (min-width:860px) and (min-height:561px){
+    :root{
+      --hud-h:42px;
+      --hud-gap:10px;
+      --hud-pad-x:20px;
+      --hud-pad-t:14px;
+    }
+
+    #top-hud{
+      grid-template-areas:"brand tabs right";
+      grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      padding-bottom:8px;
+    }
+    #brand{padding:3px 16px 3px 4px}
+    #brand .btn{padding:0 13px;font-size:13px}
+    #who{font-size:14.5px}
+    #tabs{width:auto;min-width:290px;padding:4px;gap:6px}
+    #tabs button{min-height:34px;padding:5px 20px;font-size:13.5px}
+    #stats{padding:0 16px;gap:16px}
+    #stats b{font-size:14.5px}
+
+    /* Panggung pelanggan & balon pesanan sejajar di tengah layar */
+    #scene{
+      max-width:1060px;
+      padding:12px 24px 0;
+    }
+    #customer{
+      left:6%;width:36%;height:94%;max-height:480px;
+      font-size:150px;
+    }
+    #bubble{
+      right:auto;left:42%;top:clamp(18px,10%,64px);
+      width:min(340px,50%);max-width:360px;
+      padding:16px 18px;border-radius:22px;
+    }
+    /* Ekor halus balon bicara mengarah ke kiri (pelanggan) */
+    #bubble::before{
+      content:"";position:absolute;left:-10px;top:38px;
+      border:10px solid transparent;border-left:0;
+      border-right-color:rgba(255,252,245,.94);
+    }
+    #bubble li{padding:7px 11px;font-size:14.5px}
+    .tag{font-size:11.5px;padding:4px 12px}
+
+    .sign{width:min(380px,90%);padding:28px 26px;gap:12px}
+    .sign-badge{width:68px;height:68px;font-size:36px}
+    .sign b{font-size:23px}
+
+    /* Meja kayu 2 zona di desktop: kiri untuk menyajikan, kanan untuk etalase penuh */
+    #meja{
+      padding:22px 24px calc(18px + var(--safe-b));
+      min-height:calc(36px + var(--safe-b));
+    }
+    #counter{
+      max-width:1060px;
+      display:grid;
+      grid-template-columns:minmax(310px,380px) minmax(0,1fr);
+      gap:18px;align-items:stretch;
+    }
+    .counter-serve{justify-content:space-between;gap:10px}
+    #tray{
+      height:118px;border-radius:18px;
+      flex:1;
+    }
+    #tray .items .icon{width:60px;height:60px;font-size:36px}
+    #actions button{min-height:46px;font-size:13.5px}
+
+    .counter-display{justify-content:space-between;gap:10px}
+    #etalase{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+      gap:8px;padding:9px;border-radius:18px;
+      overflow-x:hidden;overflow-y:auto;max-height:176px;
+      flex:1;align-content:start;
+    }
+    .dish{
+      flex:none;width:100%;padding:8px 6px 7px;
+      border-radius:14px;
+    }
+    .dish .icon{width:46px;height:42px;font-size:30px}
+    .dish .dish-name{font-size:12px}
+    .dish .dish-price{font-size:11px}
+    #shopbar{
+      flex-direction:row;align-items:center;
+      padding:8px 10px 8px 14px;border-radius:15px;
+    }
+    .shopbar-info{flex-direction:row;align-items:center;gap:14px}
+    #served{font-size:13px}
+    #wrapstock{font-size:12.5px}
+    #shopbar button{min-height:36px;padding:7px 14px;font-size:12.5px}
+
+    /* Modal Dapur & Pasar lebar 2 kolom di laptop */
+    .modal-card{max-width:740px;border-radius:24px}
+    .modal-head{padding:14px 20px}
+    .modal-head b{font-size:18px}
+    .modal-body{padding:16px 20px 20px;gap:14px}
+    .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .item-card{padding:12px 13px;align-items:flex-start}
+    .item-card .act-btn{align-self:center}
+  }
+
+  /* Layar laptop besar */
+  @media (min-width:1200px) and (min-height:680px){
+    #scene{max-width:1160px}
+    #customer{left:9%;width:34%;max-height:520px}
+    #bubble{left:44%;width:360px}
+    #counter{max-width:1140px;grid-template-columns:400px minmax(0,1fr);gap:22px}
+    #etalase{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+  }
+
+  /* Tablet potret sedang (600px - 859px): kartu Dapur/Pasar 2 kolom */
+  @media (min-width:600px) and (max-width:859px) and (min-height:561px){
+    .modal-card{max-width:640px}
+    .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #counter{max-width:660px}
+    #scene{max-width:700px}
+    #customer{left:4%;width:44%}
+    #bubble{right:18px;width:48%;max-width:300px}
+    .dish{flex:1 0 88px}
   }
 </style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"></div>
 
+<!-- Layar pengarah apabila belum login / error sesi -->
 <div id="gate" hidden>
   <section class="glass">
+    <div class="sign-badge" aria-hidden="true">🏡</div>
     <p id="gate-text"></p>
     <a class="btn primary" id="gate-link" href="warteg_kebun.html">Ke kebun</a>
   </section>
 </div>
 
 <div id="game" hidden>
+  <!-- HUD Atas -->
   <header id="top-hud">
-    <div class="top-row">
-      <div class="glass pill" id="brand">
-        <a class="btn" id="back" href="warteg_kebun.html">&larr; Kebun</a>
-        <b id="who">Warteg</b>
-      </div>
-      <div class="glass pill" id="stats">
-        <span title="Koin"><i class="dot" style="background:#e8a317"></i><b id="coins">0</b></span>
-        <span title="Skor"><i class="dot" style="background:#3f7d3a"></i><b id="score">0</b></span>
-      </div>
-      <button type="button" class="glass round" id="fullscreen-btn" title="Mode layar penuh" aria-label="Mode layar penuh">
-        <svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-      </button>
+    <div class="glass pill" id="brand">
+      <a class="btn" id="back" href="warteg_kebun.html" aria-label="Kembali ke Kebun">
+        <svg class="svg svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
+        <span class="back-text">Kebun</span>
+      </a>
+      <b id="who">Warteg</b>
     </div>
-    <nav class="glass" id="tabs">
+
+    <nav class="glass" id="tabs" aria-label="Menu utama">
       <button type="button" data-tab="warung" class="on">Warung</button>
       <button type="button" data-tab="dapur">Dapur</button>
       <button type="button" data-tab="pasar">Pasar</button>
     </nav>
+
+    <div class="hud-right">
+      <div class="glass pill num" id="stats">
+        <span class="stat-item" title="Koin"><i class="dot" style="background:#e8a317"></i><b id="coins">0</b></span>
+        <span class="stat-item" title="Skor"><i class="dot" style="background:#3f7d3a"></i><b id="score">0</b></span>
+      </div>
+      <button type="button" class="glass round" id="fullscreen-btn" title="Mode layar penuh" aria-label="Mode layar penuh">
+        <svg class="svg" id="fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
   </header>
 
+  <!-- Tombol sembunyikan/tampilkan UI (tetap muncul saat UI disembunyikan) -->
   <button type="button" class="round" id="toggle-ui" title="Sembunyikan / tampilkan tombol (H)" aria-label="Sembunyikan tombol">
-    <svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <svg class="svg" id="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
   </button>
 
-  <div id="scene"></div>
+  <!-- Adegan pelanggan & balon pesanan -->
+  <main id="scene" aria-live="polite"></main>
 
+  <!-- Meja kayu: area piring, tombol sajikan, etalase, dan status warung -->
   <footer id="meja">
     <div id="counter" hidden>
-      <div id="tray"></div>
-      <div id="actions">
-        <button type="button" class="grow primary" id="serve-plate">Sajikan di piring</button>
-        <button type="button" class="grow primary" id="serve-wrap">Bungkus</button>
-        <button type="button" id="clear">Kosongkan</button>
+      <div class="counter-serve">
+        <div id="tray" aria-label="Nampan sajian"></div>
+        <div id="actions">
+          <button type="button" class="primary" id="serve-plate" aria-label="Sajikan di piring">
+            <svg class="svg svg-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>
+            <span class="lbl-full">Sajikan di piring</span>
+            <span class="lbl-short">Piring</span>
+          </button>
+          <button type="button" id="serve-wrap" aria-label="Bungkus">
+            <svg class="svg svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+            <span>Bungkus</span>
+          </button>
+          <button type="button" id="clear" title="Kosongkan piring" aria-label="Kosongkan">
+            <svg class="svg svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14"/></svg>
+            <span class="lbl-btn">Kosongkan</span>
+          </button>
+        </div>
       </div>
-      <div class="glass" id="etalase" aria-label="Etalase lauk"></div>
-      <div class="glass row" id="shopbar">
-        <span class="grow soft"><span id="served"></span><br><span id="wrapstock"></span></span>
-        <button type="button" id="skip">Tolak</button>
-        <button type="button" id="close">Tutup</button>
+
+      <div class="counter-display">
+        <div id="etalase" aria-label="Etalase lauk"></div>
+        <div id="shopbar">
+          <div class="shopbar-info">
+            <span id="served" class="num"></span>
+            <span id="wrapstock" class="num"></span>
+          </div>
+          <div class="shopbar-btns">
+            <button type="button" class="danger-soft" id="skip">Tolak</button>
+            <button type="button" id="close">Tutup</button>
+          </div>
+        </div>
       </div>
     </div>
   </footer>
 
+  <!-- Modal Dapur & Pasar -->
   <div id="modal" hidden>
-    <section class="glass modal-card" data-view="dapur" hidden>
-      <div class="modal-head"><b>Dapur</b><button type="button" data-close aria-label="Tutup">&times;</button></div>
+    <section class="glass modal-card" data-view="dapur" hidden aria-label="Dapur">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <span aria-hidden="true" style="font-size:20px">🍳</span>
+          <div><b>Dapur</b><br><small>Olah hasil panen menjadi lauk</small></div>
+        </div>
+        <button type="button" data-close aria-label="Tutup">&times;</button>
+      </div>
       <div class="modal-body">
-        <div class="soft">Hasil panen di gudang</div>
-        <div class="row" id="stock"></div>
+        <div class="stock-box">
+          <div class="soft">Hasil panen di gudang</div>
+          <div id="stock"></div>
+        </div>
         <div class="list" id="recipes"></div>
       </div>
     </section>
-    <section class="glass modal-card" data-view="pasar" hidden>
-      <div class="modal-head"><b>Pasar</b><button type="button" data-close aria-label="Tutup">&times;</button></div>
-      <div class="modal-body"><div class="list" id="market"></div></div>
+
+    <section class="glass modal-card" data-view="pasar" hidden aria-label="Pasar">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <span aria-hidden="true" style="font-size:20px">🛒</span>
+          <div><b>Pasar</b><br><small>Beli alat masak & bahan harian</small></div>
+        </div>
+        <button type="button" data-close aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="list" id="market"></div>
+      </div>
     </section>
   </div>
 </div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -219,26 +986,37 @@ const KEBUN_URL = 'warteg_kebun.html';  // ganti kalau nama file kebunmu lain, m
 const ASSET_DIR = 'https://raw.githubusercontent.com/danzyx2/png/main/';
 // =======================================
 const SESSION_KEY = 'kebun-warteg-session-v1';
-const EMOJI = {nasi:'🍚', oseng_kangkung:'🥬', sambal:'🌶️', telur_tomat:'🍳', terong_balado:'🍆',
+const EMOJI = {
+  nasi:'🍚', oseng_kangkung:'🥬', sambal:'🌶️', telur_tomat:'🍳', terong_balado:'🍆',
   kompor:'🔥', wajan:'🥘', gas:'🛢️', minyak:'🫗', bumbu:'🧄', beras:'🌾', telur:'🥚', kertas:'📄', sabun:'🧼',
-  kangkung:'🥬', cabai:'🌶️', tomat:'🍅', terong:'🍆'};
+  kangkung:'🥬', cabai:'🌶️', tomat:'🍅', terong:'🍆'
+};
 
 const $ = id => document.getElementById(id);
 let sb, token, state, busy = false, offset = 0, tray = [], orderKey = '';
 
 let toastTimer;
 function toast(msg){
-  $('toast').textContent = msg; $('toast').classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
+
+// Helper pembuatan elemen yang juga mendukung atribut ARIA (mis. aria-pressed)
 function el(tag, props = {}, ...kids){
-  const e = Object.assign(document.createElement(tag), props);
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)){
+    if (k.startsWith('aria-') || k.startsWith('data-')) e.setAttribute(k, v);
+    else e[k] = v;
+  }
   e.append(...kids);
   return e;
 }
 const button = (text, onclick, props = {}) => el('button', {type:'button', textContent:text, onclick, ...props});
 
-// Gambar PNG; kalau filenya tidak ada, pakai emoji.
+// Muat gambar PNG dari repository; jika tidak ada/gagal, ganti otomatis dengan emoji
 const missing = new Set();
 function pic(name, emoji, props = {}){
   const fallback = () => el('span', {...props, className:'emo ' + (props.className || ''), textContent:emoji});
@@ -249,7 +1027,9 @@ function pic(name, emoji, props = {}){
 }
 
 function gate(text){
-  $('game').hidden = true; $('gate').hidden = false; $('gate-text').textContent = text;
+  $('game').hidden = true;
+  $('gate').hidden = false;
+  $('gate-text').textContent = text;
 }
 
 async function call(name, args = {}){
@@ -263,19 +1043,35 @@ async function call(name, args = {}){
     render();
     return data;
   } catch (e) {
-    if (/Sesi tidak valid/.test(e.message)) gate('Sesimu sudah berakhir. Masuk lagi lewat kebun.');
-    else if (/warteg_get|schema cache/.test(e.message)) gate('Warteg belum aktif di server. Jalankan warteg.sql di Supabase SQL Editor.');
-    else toast(e.message);
-  } finally { busy = false; }
+    const msg = e?.message || 'Terjadi kesalahan koneksi';
+    if (/Sesi tidak valid/.test(msg)) gate('Sesimu sudah berakhir. Masuk lagi lewat kebun.');
+    else if (/warteg_get|schema cache/.test(msg)) gate('Warteg belum aktif di server. Jalankan warteg.sql di Supabase SQL Editor.');
+    else toast(msg);
+  } finally {
+    busy = false;
+  }
 }
 
 const dishQty = id => state.dishes[id] || 0;
 const supplyQty = id => state.supplies[id] || 0;
 const recipe = id => state.recipes.find(r => r.id === id);
-const supplyName = id => state.supply_types.find(s => s.id === id).name;
+const supplyName = id => state.supply_types.find(s => s.id === id)?.name || id;
+
+// ---------- Sinkronisasi centang pada balon pesanan ----------
+function syncBubbleChecks(){
+  const items = $('bubble')?.querySelectorAll('li[data-dish]');
+  if (!items) return;
+  const pool = [...tray];
+  items.forEach(li => {
+    const idx = pool.indexOf(li.dataset.dish);
+    const matched = idx !== -1;
+    if (matched) pool.splice(idx, 1);
+    li.classList.toggle('done', matched);
+  });
+}
 
 // ---------- Warung ----------
-// Adegan hanya dibuat ulang kalau berubah, supaya pelanggan tidak berkedip.
+// Adegan pelanggan hanya dirender ulang saat berubah agar tidak berkedip
 let sceneKey = '';
 function renderScene(){
   const s = state.shop;
@@ -283,52 +1079,92 @@ function renderScene(){
   const key = [s.is_open, s.arrived_at, hasFood].join('|');
   if (key === sceneKey) return;
   sceneKey = key;
+
   const kids = [];
   if (!s.is_open) {
     kids.push(el('div', {className:'glass sign'},
+      el('div', {className:'sign-badge', 'aria-hidden':'true', textContent: hasFood ? '🍲' : '🏠'}),
       el('b', {textContent:'Warteg masih tutup'}),
-      el('span', {textContent: hasFood ? 'Masakan sudah siap.' : 'Belanja bahan di Pasar, lalu masak di Dapur.'}),
-      hasFood ? button('Buka warteg', () => call('warteg_set_open', {p_open:true}), {className:'primary'})
-              : button('Ke Dapur', () => setTab('dapur'), {className:'primary'})));
+      el('span', {className:'desc', textContent: hasFood ? 'Masakan sudah siap disajikan kepada pelanggan.' : 'Belanja bahan di Pasar, lalu masak di Dapur terlebih dahulu.'}),
+      hasFood
+        ? button('Buka warteg', () => call('warteg_set_open', {p_open:true}), {className:'primary'})
+        : button('Ke Dapur', () => setTab('dapur'), {className:'primary'})));
   } else if (!s.items) {
     kids.push(el('div', {className:'glass sign'},
+      el('div', {className:'sign-badge', 'aria-hidden':'true', textContent:'🍳'}),
       el('b', {textContent:'Lauk habis!'}),
-      el('span', {textContent:'Tutup warteg lalu masak lagi.'}),
+      el('span', {className:'desc', textContent:'Tutup warteg sebentar lalu masak stok baru di Dapur.'}),
       button('Tutup & masak', async () => { await call('warteg_set_open', {p_open:false}); setTab('dapur'); }, {className:'primary'})));
   } else {
     kids.push(
       pic('pelanggan_' + s.customer, '🧑', {id:'customer', alt:'Pelanggan'}),
       el('div', {id:'bubble', className:'glass'},
-        el('b', {textContent:'Saya pesan:'}),
-        el('ul', {}, ...s.items.map(id => el('li', {textContent:recipe(id).name}))),
-        el('span', {className:'tag ' + s.packaging, textContent: s.packaging === 'bungkus' ? 'DIBUNGKUS' : 'MAKAN DI SINI'}),
-        el('div', {className:'soft', id:'tip', style:'margin-top:6px'})));
+        el('div', {className:'bubble-title', textContent:'Pesanan'}),
+        el('ul', {}, ...s.items.map(id => el('li', {'data-dish':id, textContent: recipe(id)?.name || id}))),
+        el('div', {className:'bubble-meta'},
+          el('span', {className:'tag ' + s.packaging, textContent: s.packaging === 'bungkus' ? '🥡 DIBUNGKUS' : '🍽️ MAKAN DI SINI'})),
+        el('div', {className:'tip-wrap'},
+          el('div', {id:'tip', className:'num'}),
+          el('div', {className:'tip-track'}, el('div', {id:'tip-bar'})))));
   }
   $('scene').replaceChildren(...kids);
+  syncBubbleChecks();
 }
+
 function tickTip(){
   const t = $('tip');
-  if (!t || !state.shop.arrived_at) return;
-  const left = Math.ceil(30 - (Date.now() + offset - new Date(state.shop.arrived_at)) / 1000);
+  if (!t || !state?.shop?.arrived_at) return;
+  const elapsed = (Date.now() + offset - new Date(state.shop.arrived_at)) / 1000;
+  const left = Math.ceil(30 - elapsed);
+  const pct = Math.max(0, Math.min(100, ((30 - elapsed) / 30) * 100));
+
   t.textContent = left > 0 ? `Tip 20% · ${left} detik lagi` : 'Tanpa tip';
+  t.classList.toggle('no-tip', left <= 0);
+
+  const bar = $('tip-bar');
+  if (bar){
+    bar.style.width = pct + '%';
+    bar.classList.toggle('low', left <= 10);
+  }
 }
+
 function renderCounter(){
   const s = state.shop;
   $('counter').hidden = !s.is_open || !s.items;
   if ($('counter').hidden) return;
   if (s.arrived_at !== orderKey) { orderKey = s.arrived_at; tray = []; }
-  $('tray').replaceChildren(
-    pic('piring', '🍽️', {className:'base'}),
-    el('div', {className:'items'}, ...tray.map(id => pic('menu_' + id, EMOJI[id] || '🍲', {className:'icon', alt:recipe(id).name}))));
-  $('etalase').replaceChildren(...state.recipes.filter(r => dishQty(r.id) > 0).map(r =>
-    el('button', {type:'button', className:'dish' + (tray.includes(r.id) ? ' on' : ''),
-      onclick: () => { tray = tray.includes(r.id) ? tray.filter(x => x !== r.id) : [...tray, r.id]; renderCounter(); }},
+
+  const trayKids = [pic('piring', '🍽️', {className:'base'})];
+  if (tray.length){
+    trayKids.push(el('div', {className:'items' + (tray.length >= 4 ? ' crowded' : '')},
+      ...tray.map(id => pic('menu_' + id, EMOJI[id] || '🍲', {className:'icon', alt: recipe(id)?.name || id}))));
+  } else {
+    trayKids.push(el('span', {className:'tray-hint', textContent:'Pilih lauk di etalase'}));
+  }
+  $('tray').replaceChildren(...trayKids);
+
+  $('etalase').replaceChildren(...state.recipes.filter(r => dishQty(r.id) > 0).map(r => {
+    const picked = tray.includes(r.id);
+    return el('button', {
+      type:'button',
+      className:'dish' + (picked ? ' on' : ''),
+      'aria-pressed': picked ? 'true' : 'false',
+      onclick: () => {
+        tray = tray.includes(r.id) ? tray.filter(x => x !== r.id) : [...tray, r.id];
+        renderCounter();
+      }
+    },
+      el('span', {className:'dish-qty', textContent: dishQty(r.id)}),
       pic('menu_' + r.id, EMOJI[r.id] || '🍲', {className:'icon'}),
-      el('span', {textContent:r.name}),
-      el('small', {textContent:`sisa ${dishQty(r.id)} · ${r.price}`}))));
+      el('span', {className:'dish-name', textContent: r.name}),
+      el('span', {className:'dish-price', textContent: `${r.price} koin`}));
+  }));
+
   $('wrapstock').textContent = `Kertas ${supplyQty('kertas')} · Sabun ${supplyQty('sabun')}`;
   $('served').textContent = `${s.served} pelanggan dilayani`;
+  syncBubbleChecks();
 }
+
 async function serve(packaging){
   if (!tray.length) return toast('Pilih lauk dulu dari etalase');
   if (packaging === 'bungkus') $('tray').replaceChildren(pic('bungkus', '🥡', {className:'base'}));
@@ -341,69 +1177,113 @@ async function serve(packaging){
 function chip(name, have, need){
   return el('span', {className:'need' + (have < need ? ' kurang' : ''), textContent:`${name} ${have}/${need}`});
 }
+
 function renderKitchen(){
   $('stock').replaceChildren(...Object.entries(state.crop_names).map(([id, name]) =>
-    el('span', {className:'need', textContent:`${EMOJI[id] || ''} ${name} ${state.warehouse[id] || 0}`})));
+    el('span', {className:'need', textContent:`${EMOJI[id] || '🌿'} ${name} ${state.warehouse[id] || 0}`})));
+
   const tools = state.supply_types.filter(s => s.is_tool);
-  $('recipes').replaceChildren(...state.recipes.map(r => {
+  const cards = state.recipes.map(r => {
     const needs = [
       ...tools.filter(t => !supplyQty(t.id)).map(t => chip(t.name, 0, 1)),
       ...Object.entries(r.crops).map(([id, n]) => chip(state.crop_names[id], state.warehouse[id] || 0, n)),
       ...Object.entries(r.supplies).map(([id, n]) => chip(supplyName(id), supplyQty(id), n)),
     ];
     const can = !needs.some(n => n.classList.contains('kurang'));
-    return el('div', {},
-      pic('menu_' + r.id, EMOJI[r.id] || '🍲', {className:'icon'}),
-      el('div', {className:'grow'},
-        el('b', {textContent:r.name}),
-        el('div', {className:'soft', textContent:`${r.portions} porsi · omzet ${r.portions * r.price} koin (${r.price}/porsi) · stok ${dishQty(r.id)}`}),
-        el('div', {}, ...needs)),
-      button('Masak', async () => { if (await call('warteg_cook', {p_recipe:r.id})) toast(`${r.name} matang, +${r.portions} porsi`); },
-        {className:'primary', disabled: !can || state.shop.is_open}));
-  }));
-  if (state.shop.is_open) $('recipes').prepend(el('div', {className:'soft', textContent:'Warteg sedang buka. Tutup dulu untuk memasak.'}));
+
+    return el('article', {className:'item-card'},
+      el('div', {className:'pic-box'}, pic('menu_' + r.id, EMOJI[r.id] || '🍲', {className:'icon'})),
+      el('div', {className:'item-info'},
+        el('div', {className:'item-top'},
+          el('b', {textContent: r.name}),
+          el('span', {className:'item-pill', textContent:`Stok ${dishQty(r.id)}`})),
+        el('div', {className:'item-meta num', textContent:`${r.portions} porsi · omzet ${r.portions * r.price} (${r.price}/porsi)`}),
+        el('div', {className:'chips'}, ...needs)),
+      button('Masak', async () => {
+        if (await call('warteg_cook', {p_recipe:r.id})) toast(`${r.name} matang, +${r.portions} porsi`);
+      }, {className:'primary act-btn', disabled: !can || state.shop.is_open}));
+  });
+
+  if (state.shop.is_open){
+    cards.unshift(el('div', {className:'notice-banner'},
+      el('span', {'aria-hidden':'true', textContent:'⚠️'}),
+      el('span', {textContent:'Warteg sedang buka. Tutup dulu untuk memasak.'})));
+  }
+  $('recipes').replaceChildren(...cards);
 }
+
 function renderMarket(){
   $('market').replaceChildren(...state.supply_types.map(s => {
     const owned = s.is_tool && supplyQty(s.id) > 0;
-    return el('div', {},
-      pic('bahan_' + s.id, EMOJI[s.id] || '📦', {className:'icon'}),
-      el('div', {className:'grow'},
-        el('b', {textContent:s.name}),
-        el('div', {className:'soft', textContent: s.is_tool
-          ? 'Alat, cukup beli sekali' : `Isi ${s.pack} · punya ${supplyQty(s.id)}`})),
-      button(owned ? 'Punya' : `Beli ${s.price}`, async () => { if (await call('warteg_buy', {p_supply:s.id})) toast(`${s.name} dibeli`); },
-        {disabled: owned || state.profile.coins < s.price}));
+    return el('article', {className:'item-card'},
+      el('div', {className:'pic-box'}, pic('bahan_' + s.id, EMOJI[s.id] || '📦', {className:'icon'})),
+      el('div', {className:'item-info'},
+        el('div', {className:'item-top'},
+          el('b', {textContent: s.name}),
+          !s.is_tool ? el('span', {className:'item-pill', textContent:`Punya ${supplyQty(s.id)}`}) : ''),
+        el('div', {className:'item-meta num', textContent: s.is_tool ? 'Alat masak · cukup beli sekali' : `1 paket isi ${s.pack}`})),
+      button(owned ? '✓ Punya' : `Beli ${s.price}`, async () => {
+        if (await call('warteg_buy', {p_supply:s.id})) toast(`${s.name} dibeli`);
+      }, {className:'act-btn' + (owned ? ' owned' : ' primary'), disabled: owned || state.profile.coins < s.price}));
   }));
 }
 
 function render(){
-  $('gate').hidden = true; $('game').hidden = false;
+  $('gate').hidden = true;
+  $('game').hidden = false;
   const p = state.profile;
   $('who').textContent = 'Warteg ' + p.username;
-  $('coins').textContent = p.coins; $('score').textContent = p.score;
-  renderScene(); renderCounter(); renderKitchen(); renderMarket(); tickTip();
+  $('coins').textContent = p.coins;
+  $('score').textContent = p.score;
+  renderScene();
+  renderCounter();
+  renderKitchen();
+  renderMarket();
+  tickTip();
 }
+
 function setTab(name){
   for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.tab === name);
   $('modal').hidden = name === 'warung';
   for (const v of document.querySelectorAll('[data-view]')) v.hidden = v.dataset.view !== name;
 }
 
-$('tabs').addEventListener('click', e => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); });
+$('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (btn) setTab(btn.dataset.tab);
+});
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => setTab('warung'); });
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) setTab('warung'); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('modal').hidden) setTab('warung');
+});
 
-// sembunyikan tombol & layar penuh, sama seperti di kebun
+// Sembunyikan/tampilkan UI + sinkronisasi ikon mata
+const EYE_OPEN = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+const EYE_OFF = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a21.86 21.86 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
 function toggleUi(){
   const hidden = document.body.classList.toggle('ui-hidden');
   $('top-hud').inert = $('meja').inert = hidden;
+  $('eye-icon').innerHTML = hidden ? EYE_OFF : EYE_OPEN;
   $('toggle-ui').setAttribute('aria-label', hidden ? 'Tampilkan tombol' : 'Sembunyikan tombol');
 }
 $('toggle-ui').onclick = toggleUi;
 addEventListener('keydown', e => {
-  if ((e.key === 'h' || e.key === 'H') && !$('game').hidden && e.target.tagName !== 'INPUT') toggleUi();
+  if ((e.key === 'h' || e.key === 'H') && !$('game').hidden && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') toggleUi();
 });
+
+// Layar penuh + sinkronisasi ikon
+const FS_ENTER = '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+const FS_EXIT = '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>';
+function syncFsIcon(){
+  const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  $('fs-icon').innerHTML = active ? FS_EXIT : FS_ENTER;
+  $('fullscreen-btn').setAttribute('aria-label', active ? 'Keluar layar penuh' : 'Mode layar penuh');
+}
+document.addEventListener('fullscreenchange', syncFsIcon);
+document.addEventListener('webkitfullscreenchange', syncFsIcon);
+
 $('fullscreen-btn').onclick = async () => {
   const d = document, root = d.documentElement;
   try {
@@ -413,16 +1293,20 @@ $('fullscreen-btn').onclick = async () => {
       if (!request) return toast('Browser tidak mendukung layar penuh');
       await request.call(root);
     }
-  } catch { toast('Layar penuh tidak diizinkan di jendela ini'); }
+  } catch {
+    toast('Layar penuh tidak diizinkan di jendela ini');
+  }
 };
+
 $('serve-plate').onclick = () => serve('piring');
 $('serve-wrap').onclick = () => serve('bungkus');
 $('clear').onclick = () => { tray = []; renderCounter(); };
 $('skip').onclick = () => call('warteg_skip');
 $('close').onclick = () => call('warteg_set_open', {p_open:false});
 $('back').href = $('gate-link').href = KEBUN_URL;
+
 setInterval(() => state && tickTip(), 1000);
-// segarkan koin & gudang saat kembali dari tab kebun
+// Segarkan koin & gudang saat kembali dari tab kebun
 document.addEventListener('visibilitychange', () => { if (!document.hidden && sb && token) call('warteg_get'); });
 
 (function boot(){
