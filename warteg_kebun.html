@@ -188,12 +188,11 @@
     pointer-events:none;
   }
 
-  /* Tombol permanen untuk menyembunyikan / menampilkan semua tombol */
-  #toggle-ui{
+  #settings-toggle{
     position:fixed;
     top:calc(10px + var(--safe-t));
     right:calc(10px + var(--safe-r));
-    z-index:45;
+    z-index:55;
     width:42px;
     height:42px;
     padding:0;
@@ -203,10 +202,48 @@
     box-shadow:var(--shadow-sm);
     color:var(--ink);
     pointer-events:auto;
-    transition:opacity .28s var(--hud-ease), transform .14s ease, background .2s ease;
   }
-  #toggle-ui:hover{background:#fff}
-
+  #settings-panel{
+    position:fixed;
+    top:calc(60px + var(--safe-t));
+    right:calc(10px + var(--safe-r));
+    z-index:55;
+    width:min(270px,calc(100vw - 20px - var(--safe-l) - var(--safe-r)));
+    max-height:calc(100dvh - 74px - var(--safe-t) - var(--safe-b));
+    overflow-y:auto;
+    padding:12px;
+    border-radius:16px;
+    pointer-events:auto;
+  }
+  .settings-title{
+    margin:0 0 8px;
+    font-size:14px;
+    font-weight:800;
+  }
+  .settings-action{
+    width:100%;
+    min-height:40px;
+    justify-content:flex-start;
+  }
+  .settings-action + .settings-action{margin-top:7px}
+  #settings-panel #toggle-ui,
+  #settings-panel #music-toggle,
+  #settings-panel #fullscreen-btn,
+  #settings-panel #change-password,
+  #settings-panel #logout{
+    position:static;
+    top:auto;
+    right:auto;
+    z-index:auto;
+    width:100%;
+    height:auto;
+    min-height:40px;
+    padding:8px 12px;
+    border-radius:12px;
+    box-shadow:none;
+    pointer-events:auto;
+  }
+  #settings-panel .icon-btn-label{display:inline}
   /* Transisi sembunyi / tampil UI */
   .hud-part{
     transition:opacity .32s var(--hud-ease), transform .32s var(--hud-ease);
@@ -225,14 +262,6 @@
   body.ui-hidden #modal-backdrop{
     opacity:0;
     pointer-events:none !important;
-  }
-  body.ui-hidden #toggle-ui{
-    opacity:.48;
-  }
-  body.ui-hidden #toggle-ui:hover,
-  body.ui-hidden #toggle-ui:focus-visible,
-  body.ui-hidden #toggle-ui:active{
-    opacity:1;
   }
   body.ui-hidden #top-hud *,
   body.ui-hidden #bottom-hud *{
@@ -586,11 +615,9 @@
       gap:6px;
     }
     #top-actions{flex-direction:column;align-items:flex-end}
-    #toggle-ui{
+    #settings-toggle{
       top:calc(6px + var(--safe-t));
       right:calc(8px + var(--safe-r));
-      width:38px;
-      height:38px;
     }
     .brand-pill{padding:5px 10px}
     .brand-pill b{font-size:13px}
@@ -629,7 +656,7 @@
       gap:10px;
     }
     #top-actions{flex-direction:column;align-items:flex-end}
-    #toggle-ui{
+    #settings-toggle{
       top:calc(14px + var(--safe-t));
       right:calc(16px + var(--safe-r));
     }
@@ -662,6 +689,66 @@
 <!-- Latar full-screen: mendukung orientasi vertikal dan horizontal secara otomatis -->
 <div id="bg-layer" aria-hidden="true"></div>
 <div id="bg-photo" aria-hidden="true"></div>
+<audio id="background-music" src="Dew_on_the_Bamboo_Leaf.mp3" preload="none" loop></audio>
+<button id="settings-toggle" type="button" aria-label="Buka pengaturan" aria-expanded="false" aria-controls="settings-panel" title="Pengaturan">
+  <svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.4 2.4-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-3.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-2.4-2.4.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H4v-3.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 2.4-2.4.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V4h3.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2.4 2.4-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2v3.4h-.2a1.7 1.7 0 0 0-1.5 1z"/>
+  </svg>
+</button>
+<section id="settings-panel" class="glass" aria-label="Pengaturan" hidden>
+  <h2 class="settings-title">Pengaturan</h2>
+  <button id="toggle-ui" class="settings-action" type="button" aria-label="Sembunyikan tombol" aria-pressed="false" title="Sembunyikan / tampilkan tombol (H)">
+    <svg id="icon-eye-off" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a21.78 21.78 0 0 1 5.06-5.94"/>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.82 21.82 0 0 1-2.16 3.19"/>
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+      <line x1="1" y1="1" x2="23" y2="23"/>
+    </svg>
+    <svg id="icon-eye" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+    <span id="toggle-ui-label">Sembunyikan tombol</span>
+  </button>
+  <button id="music-toggle" class="settings-action" type="button" aria-label="Bisukan musik" aria-pressed="false" title="Bisukan musik">
+    <svg id="music-icon-on" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4z"/>
+      <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+      <path d="M19 5a10 10 0 0 1 0 14"/>
+    </svg>
+    <svg id="music-icon-off" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+      <path d="M11 5 6 9H3v6h3l5 4z"/>
+      <path d="m16 9 5 6"/>
+      <path d="m21 9-5 6"/>
+    </svg>
+    <span id="music-label">Bisukan musik</span>
+  </button>
+  <button id="fullscreen-btn" class="settings-action" type="button" title="Mode layar penuh" aria-label="Mode layar penuh">
+    <svg id="icon-fs-enter" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+    </svg>
+    <svg id="icon-fs-exit" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+      <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16v3a2 2 0 0 1 2 2v3"/>
+    </svg>
+    <span id="fullscreen-label">Mode layar penuh</span>
+  </button>
+  <button id="change-password" class="settings-action" type="button" title="Ganti password" aria-label="Ganti password" hidden>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="8" cy="15" r="4"/>
+      <path d="m10.8 12.2 8.7-8.7 2 2-2 2 1.5 1.5-2.5 2.5-1.5-1.5-3.4 3.4"/>
+    </svg>
+    Ganti password
+  </button>
+  <button id="logout" class="settings-action danger" type="button" title="Keluar akun" aria-label="Keluar" hidden>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+      <polyline points="16 17 21 12 16 7"/>
+      <line x1="21" y1="12" x2="9" y2="12"/>
+    </svg>
+    Keluar
+  </button>
+</section>
 
 <!-- Kanvas isometrik 100% layar penuh -->
 <canvas id="field" aria-label="Kebun isometrik 5 kali 5"></canvas>
@@ -726,21 +813,6 @@
 
 <!-- Wadah HUD Game Layar Penuh -->
 <div id="game" hidden>
-
-  <!-- Tombol permanen Sembunyikan / Tampilkan tombol (tetap terlihat di pojok) -->
-  <button id="toggle-ui" type="button" aria-label="Sembunyikan tombol" title="Sembunyikan / tampilkan tombol (H)">
-    <svg id="icon-eye-off" class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a21.78 21.78 0 0 1 5.06-5.94"/>
-      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.82 21.82 0 0 1-2.16 3.19"/>
-      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
-      <line x1="1" y1="1" x2="23" y2="23"/>
-    </svg>
-    <svg id="icon-eye" class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-      <circle cx="12" cy="12" r="3"/>
-    </svg>
-  </button>
-
   <!-- Bar Atas: Identitas, Statistik, Tab, Gudang & Shield -->
   <header id="top-hud" class="hud-part">
     <div class="top-row">
@@ -809,6 +881,7 @@
         <button id="harvest-all" class="on" type="button">Panen semua</button>
         <button id="open-warehouse" type="button">Lihat</button>
         <button type="button" onclick="location.href='warteg.html'">Warteg</button>
+        <button type="button" onclick="location.href='warteg_pabrik.html'">Pabrik</button>
       </div>
 
       <div class="glass" id="shieldbar">
@@ -883,6 +956,42 @@ const SUPABASE_KEY = 'sb_publishable_2410Nod4eHpaKyDkew_dvg_tC2z59DD';   // publ
 
 const ONLINE = !!(SUPABASE_URL && SUPABASE_KEY);
 const $ = id => document.getElementById(id);
+const settingsPanel = $('settings-panel');
+settingsPanel.querySelectorAll('button').forEach(button => {
+  if (button.id !== 'toggle-ui' && button.id !== 'music-toggle') button.remove();
+});
+['fullscreen-btn', 'change-password', 'logout'].forEach(id => {
+  const button = $(id);
+  button.classList.add('settings-action');
+  settingsPanel.append(button);
+});
+function addSettingsLabel(buttonId, labelId, text){
+  if ($(labelId)) return;
+  const label = document.createElement('span');
+  label.id = labelId;
+  label.textContent = text;
+  $(buttonId).append(label);
+}
+addSettingsLabel('toggle-ui', 'toggle-ui-label', 'Sembunyikan tombol');
+addSettingsLabel('music-toggle', 'music-label', 'Bisukan musik');
+addSettingsLabel('fullscreen-btn', 'fullscreen-label', 'Mode layar penuh');
+addSettingsLabel('change-password', 'password-label', 'Ganti password');
+function closeSettingsMenu(){
+  settingsPanel.hidden = true;
+  $('settings-toggle').setAttribute('aria-expanded', 'false');
+}
+$('settings-toggle').onclick = () => {
+  settingsPanel.hidden = !settingsPanel.hidden;
+  $('settings-toggle').setAttribute('aria-expanded', String(!settingsPanel.hidden));
+};
+document.addEventListener('click', e => {
+  if (!settingsPanel.hidden && !settingsPanel.contains(e.target) && !$('settings-toggle').contains(e.target)) {
+    closeSettingsMenu();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !settingsPanel.hidden) closeSettingsMenu();
+});
 const CROP_COLOR = {
   kangkung:'#8fce5a', cabai:'#d8362a', tomat:'#f2702c',
   terong:'#7a3f9d', sawit:'#4a7d32'
@@ -928,6 +1037,44 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
+const MUSIC_MUTED_KEY = 'kebun-warteg-music-muted-v1';
+let musicMuted = false;
+try { musicMuted = localStorage.getItem(MUSIC_MUTED_KEY) === 'true'; }
+catch (e) { console.warn('Preferensi musik tidak dapat dibaca:', e); }
+function updateMusicButton(){
+  const button = $('music-toggle');
+  const label = musicMuted ? 'Nyalakan musik' : 'Bisukan musik';
+  button.setAttribute('aria-label', label);
+  button.setAttribute('aria-pressed', String(musicMuted));
+  button.title = label;
+  $('music-label').textContent = label;
+  $('music-icon-on').hidden = musicMuted;
+  $('music-icon-off').hidden = !musicMuted;
+}
+async function startBackgroundMusic(){
+  if (musicMuted) return;
+  try { await $('background-music').play(); }
+  catch (e) { toast('Musik tidak dapat diputar: ' + e.message); }
+}
+function toggleBackgroundMusic(){
+  musicMuted = !musicMuted;
+  $('background-music').muted = musicMuted;
+  if (musicMuted) $('background-music').pause();
+  try { localStorage.setItem(MUSIC_MUTED_KEY, String(musicMuted)); }
+  catch (e) { toast('Preferensi musik tidak dapat disimpan di browser ini'); }
+  updateMusicButton();
+  if (!musicMuted) startBackgroundMusic();
+}
+updateMusicButton();
+$('background-music').muted = musicMuted;
+$('background-music').volume = 0.35;
+$('music-toggle').onclick = toggleBackgroundMusic;
+function startMusicFromInteraction(e){
+  if (e.target && e.target.closest && e.target.closest('#music-toggle')) return;
+  startBackgroundMusic();
+}
+document.addEventListener('pointerdown', startMusicFromInteraction, {once:true});
+document.addEventListener('keydown', startMusicFromInteraction, {once:true});
 function fmt(sec){
   sec = Math.max(0, Math.ceil(sec));
   if (sec >= 3600) return Math.floor(sec/3600) + 'j ' + Math.floor(sec%3600/60) + 'm';
@@ -944,9 +1091,11 @@ function setUiHidden(hidden, announce = false){
   btn.setAttribute('aria-label', uiHidden ? 'Tampilkan tombol' : 'Sembunyikan tombol');
   btn.setAttribute('aria-pressed', String(uiHidden));
   btn.title = uiHidden ? 'Tampilkan tombol (H)' : 'Sembunyikan tombol (H)';
+  $('toggle-ui-label').textContent = uiHidden ? 'Tampilkan tombol' : 'Sembunyikan tombol';
+  if (uiHidden) closeSettingsMenu();
   updateCameraTargets();
   if (announce && uiHidden) {
-    toast('Tombol disembunyikan · Ketuk ikon mata untuk menampilkan');
+    toast('Tombol disembunyikan · Buka Pengaturan untuk menampilkan kembali');
   }
 }
 $('toggle-ui').addEventListener('click', e => {
@@ -967,6 +1116,7 @@ function syncFullscreenIcon(){
   $('icon-fs-exit').hidden = !fs;
   $('fullscreen-btn').setAttribute('aria-label', fs ? 'Keluar layar penuh' : 'Mode layar penuh');
   $('fullscreen-btn').title = fs ? 'Keluar layar penuh' : 'Mode layar penuh';
+  $('fullscreen-label').textContent = fs ? 'Keluar layar penuh' : 'Mode layar penuh';
 }
 $('fullscreen-btn').addEventListener('click', async e => {
   e.stopPropagation();
@@ -1956,6 +2106,7 @@ $('sell-warehouse').onclick = () => act('sell_warehouse');
 
 // ---------- Autentikasi & Sesi Supabase ----------
 function clearGameSession(){
+  closeSettingsMenu();
   closePasswordForm();
   try { localStorage.removeItem(SESSION_KEY); }
   catch (e) { toast('Browser tidak dapat menghapus sesi tersimpan; hapus data situs secara manual bila perlu'); }
@@ -2104,6 +2255,7 @@ $('continue-account').onclick = () => {
 };
 $('logout').onclick = logoutGameAccount;
 $('change-password').onclick = () => {
+  closeSettingsMenu();
   $('passwordbox').hidden = false;
   $('old-password').focus();
 };

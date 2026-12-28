@@ -198,6 +198,33 @@
     box-shadow:var(--shadow-sm);
   }
 
+  #settings-toggle{
+    position:fixed;z-index:55;
+    top:calc(var(--hud-pad-t) + var(--safe-t));
+    right:calc(var(--hud-pad-x) + var(--safe-r));
+    background:var(--glass-strong);
+    border:1px solid rgba(255,255,255,.75);
+  }
+  #settings-panel{
+    position:fixed;z-index:55;
+    top:calc(var(--hud-pad-t) + var(--hud-h) + 10px + var(--safe-t));
+    right:calc(var(--hud-pad-x) + var(--safe-r));
+    width:min(270px,calc(100vw - 20px - var(--safe-l) - var(--safe-r)));
+    max-height:calc(100dvh - 74px - var(--safe-t) - var(--safe-b));
+    overflow-y:auto;padding:12px;border-radius:16px;pointer-events:auto;
+  }
+  .settings-title{margin:0 0 8px;font-size:14px;font-weight:800}
+  .settings-action{width:100%;min-height:40px;justify-content:flex-start}
+  .settings-action + .settings-action{margin-top:7px}
+  #settings-panel #toggle-ui,
+  #settings-panel #music-toggle,
+  #settings-panel #fullscreen-btn{
+    position:static;top:auto;right:auto;z-index:auto;
+    width:100%;height:auto;min-height:40px;padding:8px 12px;
+    border-radius:12px;box-shadow:none;pointer-events:auto;justify-content:flex-start;
+  }
+  #settings-panel #toggle-ui{opacity:1}
+
   /* Tombol sembunyikan UI terkunci presisi di sudut kanan atas */
   #toggle-ui{
     position:fixed;z-index:45;
@@ -642,6 +669,7 @@
   @media (max-width:430px){
     #who{display:none}
     #brand{padding-right:3px}
+    #pabrik-link .pabrik-text{display:none}
     .lbl-full{display:none}
     .lbl-short{display:inline}
     #clear{padding:0;width:44px}
@@ -650,6 +678,7 @@
   }
   @media (max-width:350px){
     #back .back-text{display:none}
+    #pabrik-link .pabrik-text{display:none}
     #brand .btn{padding:0 8px}
     .dish{flex-basis:70px}
   }
@@ -858,6 +887,17 @@
 </head>
 <body>
 <div id="bg" aria-hidden="true"></div>
+<button type="button" class="glass round" id="settings-toggle" aria-label="Buka pengaturan" aria-expanded="false" aria-controls="settings-panel" title="Pengaturan">
+  <svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+</button>
+<section class="glass" id="settings-panel" role="dialog" aria-label="Pengaturan" hidden>
+  <h2 class="settings-title">Pengaturan</h2>
+  <button type="button" class="settings-action" id="music-toggle" aria-pressed="false">
+    <svg class="svg svg-sm" id="music-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <span id="music-label">Musik: Aktif</span>
+  </button>
+</section>
+<audio id="background-music" src="Dew_on_the_Bamboo_Leaf.mp3" loop preload="none"></audio>
 
 <!-- Layar pengarah apabila belum login / error sesi -->
 <div id="gate" hidden>
@@ -875,6 +915,10 @@
       <a class="btn" id="back" href="warteg_kebun.html" aria-label="Kembali ke Kebun">
         <svg class="svg svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
         <span class="back-text">Kebun</span>
+      </a>
+      <a class="btn" id="pabrik-link" href="warteg_pabrik.html" aria-label="Buka Pabrik" title="Pabrik">
+        <svg class="svg svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l7 4v-4l7 4V5h4v16H3Z"/><path d="M16 5V2h3v3M7 18h2m4 0h2m4 0h1"/></svg>
+        <span class="pabrik-text">Pabrik</span>
       </a>
       <b id="who">Warteg</b>
     </div>
@@ -1003,6 +1047,70 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
+
+function closeSettingsMenu(){
+  $('settings-panel').hidden = true;
+  $('settings-toggle').setAttribute('aria-expanded', 'false');
+}
+$('settings-toggle').onclick = () => {
+  const open = $('settings-panel').hidden;
+  $('settings-panel').hidden = !open;
+  $('settings-toggle').setAttribute('aria-expanded', String(open));
+};
+document.addEventListener('click', e => {
+  if (!e.target.closest('#settings-panel, #settings-toggle')) closeSettingsMenu();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSettingsMenu();
+});
+['fullscreen-btn', 'toggle-ui'].forEach(id => {
+  const control = $(id);
+  control.classList.add('settings-action');
+  const label = document.createElement('span');
+  label.id = id === 'fullscreen-btn' ? 'fullscreen-label' : 'toggle-ui-label';
+  label.textContent = control.getAttribute('aria-label');
+  control.append(label);
+  $('settings-panel').append(control);
+});
+
+const MUSIC_MUTED_KEY = 'kebun-warteg-music-muted-v1';
+let musicMuted = false;
+try { musicMuted = localStorage.getItem(MUSIC_MUTED_KEY) === 'true'; }
+catch (e) { console.warn('Preferensi musik tidak dapat dibaca:', e); }
+function updateMusicButton(){
+  const label = musicMuted ? 'Nyalakan musik' : 'Bisukan musik';
+  $('music-toggle').setAttribute('aria-label', label);
+  $('music-toggle').setAttribute('aria-pressed', String(musicMuted));
+  $('music-toggle').title = label;
+  $('music-label').textContent = label;
+  $('music-icon').innerHTML = musicMuted
+    ? '<path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6"/>'
+    : '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
+}
+async function startBackgroundMusic(){
+  if (musicMuted) return;
+  try { await $('background-music').play(); }
+  catch (e) { toast('Musik tidak dapat diputar: ' + e.message); }
+}
+function toggleBackgroundMusic(){
+  musicMuted = !musicMuted;
+  $('background-music').muted = musicMuted;
+  if (musicMuted) $('background-music').pause();
+  try { localStorage.setItem(MUSIC_MUTED_KEY, String(musicMuted)); }
+  catch (e) { toast('Preferensi musik tidak dapat disimpan di browser ini'); }
+  updateMusicButton();
+  if (!musicMuted) startBackgroundMusic();
+}
+updateMusicButton();
+$('background-music').muted = musicMuted;
+$('background-music').volume = 0.35;
+$('music-toggle').onclick = toggleBackgroundMusic;
+function startMusicFromInteraction(e){
+  if (e.target && e.target.closest && e.target.closest('#music-toggle')) return;
+  startBackgroundMusic();
+}
+document.addEventListener('pointerdown', startMusicFromInteraction, {once:true});
+document.addEventListener('keydown', startMusicFromInteraction, {once:true});
 
 // Helper pembuatan elemen yang juga mendukung atribut ARIA (mis. aria-pressed)
 function el(tag, props = {}, ...kids){
@@ -1263,10 +1371,13 @@ const EYE_OPEN = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circl
 const EYE_OFF = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a21.86 21.86 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
 
 function toggleUi(){
+  closeSettingsMenu();
   const hidden = document.body.classList.toggle('ui-hidden');
   $('top-hud').inert = $('meja').inert = hidden;
   $('eye-icon').innerHTML = hidden ? EYE_OFF : EYE_OPEN;
   $('toggle-ui').setAttribute('aria-label', hidden ? 'Tampilkan tombol' : 'Sembunyikan tombol');
+  $('toggle-ui').setAttribute('aria-pressed', String(hidden));
+  $('toggle-ui-label').textContent = hidden ? 'Tampilkan tombol' : 'Sembunyikan tombol';
 }
 $('toggle-ui').onclick = toggleUi;
 addEventListener('keydown', e => {
@@ -1279,7 +1390,9 @@ const FS_EXIT = '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>';
 function syncFsIcon(){
   const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
   $('fs-icon').innerHTML = active ? FS_EXIT : FS_ENTER;
-  $('fullscreen-btn').setAttribute('aria-label', active ? 'Keluar layar penuh' : 'Mode layar penuh');
+  const label = active ? 'Keluar layar penuh' : 'Mode layar penuh';
+  $('fullscreen-btn').setAttribute('aria-label', label);
+  $('fullscreen-label').textContent = label;
 }
 document.addEventListener('fullscreenchange', syncFsIcon);
 document.addEventListener('webkitfullscreenchange', syncFsIcon);

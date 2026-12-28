@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pabrik Sawit</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --glass:rgba(255,250,240,.9); --glass-strong:rgba(255,250,240,.96);
+    --ink:#33261a; --soft:#75624e; --line:rgba(138,110,72,.26);
+    --green:#3f7d3a; --green-dark:#2c5a28; --gold:#e8a317;
+    --shadow:0 8px 24px rgba(32,24,12,.22);
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;
+    background:#8c7d60;color:var(--ink);font:600 14px/1.4 'Nunito',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+  [hidden]{display:none!important}
+  #bg{position:fixed;inset:0;background:url('https://raw.githubusercontent.com/danzyx2/png/main/pabrik_latar.png') center / cover no-repeat, linear-gradient(#7cc4e8,#f4ecc4 50%,#b3a586 50%,#8c7d60)}
+  @media (orientation:portrait){
+    #bg{background:url('https://raw.githubusercontent.com/danzyx2/png/main/pabrik_latar_potret.png') center / cover no-repeat, linear-gradient(#7cc4e8,#f4ecc4 42%,#b3a586 42%,#8c7d60)}
+  }
+
+  button,.btn{font:inherit;font-weight:700;color:inherit;border:1px solid var(--line);border-radius:12px;padding:8px 12px;
+    background:var(--glass-strong);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    touch-action:manipulation;-webkit-touch-callout:none;transition:transform .1s ease, opacity .16s ease}
+  button:active:not(:disabled),.btn:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:default}
+  .primary{background:linear-gradient(180deg,#4c9146,var(--green));border-color:var(--green-dark);color:#fff;box-shadow:0 3px 0 var(--green-dark)}
+  .big{padding:13px 12px;font-size:15px;touch-action:none}
+  .glass{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.55);box-shadow:var(--shadow)}
+  .row{display:flex;gap:6px;align-items:center}
+  .row.wrap{flex-wrap:wrap}
+  .grow{flex:1;min-width:0}
+  .soft{color:var(--soft);font-size:12.5px}
+  .emo{display:inline-grid;place-items:center;line-height:1}
+  .svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  #game{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+  #top-hud{padding:calc(10px + var(--safe-t)) calc(60px + var(--safe-r)) 0 calc(10px + var(--safe-l));display:flex;flex-direction:column;gap:7px}
+  .top-row{display:flex;gap:6px;align-items:center;justify-content:space-between}
+  .pill{border-radius:999px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  #brand{padding:4px;gap:4px}
+  #brand .btn{border-radius:999px;padding:4px 10px;font-size:12.5px}
+  #stats{padding:7px 12px;gap:12px;margin-left:auto}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+  .round{width:40px;height:40px;padding:0;border-radius:999px;flex-shrink:0}
+  #toggle-ui{position:fixed;z-index:45;top:calc(10px + var(--safe-t));right:calc(10px + var(--safe-r))}
+  #steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:5px;border-radius:14px;max-width:520px;margin:0;list-style:none}
+  #steps li{text-align:center;font-size:10px;line-height:1.2;color:var(--soft);border-radius:9px;padding:4px 0;overflow:hidden}
+  #steps li b{display:block;font-size:13px}
+  #steps li.on{background:var(--green);color:#fff}
+  #steps li.done{background:#e6f2df;color:var(--green-dark)}
+
+  #scene{position:relative;min-height:0;width:100%;max-width:640px;margin:0 auto}
+  #stage-art{position:absolute;inset:2% 3% 0;width:94%;height:98%;object-fit:contain;object-position:bottom;font-size:110px}
+  #scene.idle #stage-art{top:auto;height:70%;bottom:4%}
+  span#stage-art{display:flex;align-items:flex-end;justify-content:center}
+  #scene.running #stage-art{animation:getar .18s linear infinite}
+  @keyframes getar{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+  .puff{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff 30%,rgba(255,255,255,0) 72%);
+    opacity:0;pointer-events:none}
+  #scene.running .puff{animation:uap 1.6s ease-out infinite}
+  @keyframes uap{15%{opacity:.95}to{opacity:0;transform:translateY(-90px) scale(2.3)}}
+  .result{position:absolute;left:50%;top:6px;transform:translateX(-50%);border-radius:18px;padding:10px 16px;text-align:center;
+    width:max-content;max-width:92%;z-index:2;animation:muncul .35s ease}
+  .result b{display:block;font-size:19px;font-weight:800}
+  @keyframes muncul{from{opacity:0;margin-top:14px}}
+
+  #meja{background:linear-gradient(#e8b21f 0 8px,#4b555c 8px 12px,#6b7780 12px,#3d454b);box-shadow:0 -6px 18px rgba(40,20,5,.3);
+    padding:18px calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l))}
+  #panel{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+  .card{border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .card h2{margin:0;font-size:15px;font-weight:800}
+  .thumb{width:54px;height:54px;object-fit:contain;flex-shrink:0;font-size:36px}
+
+  .meter{position:relative;height:24px;border-radius:99px;background:#d8cdb4;overflow:hidden;border:1px solid var(--line)}
+  .meter .zone{position:absolute;top:0;bottom:0;background:#8fce5a}
+  .meter .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(180deg,rgba(255,196,40,.85),rgba(214,128,0,.85))}
+  .meter .needle{position:absolute;top:0;bottom:0;width:5px;margin-left:-2.5px;left:0;background:#33261a;border-radius:3px}
+  .status{display:flex;justify-content:space-between;gap:8px}
+  .bottle{width:34px;height:64px;border:3px solid #6e5536;border-radius:12px 12px 8px 8px;position:relative;overflow:hidden;background:#fff;flex-shrink:0}
+  .bottle i{position:absolute;left:0;right:0;bottom:0;height:0;background:#ffc61a}
+  .bottle u{position:absolute;left:0;right:0;bottom:82%;height:10%;border-block:2px dashed var(--green);text-decoration:none}
+
+  #gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(28,38,18,.34)}
+  #gate section{max-width:380px;border-radius:20px;padding:18px;text-align:center}
+  #toast{position:fixed;left:50%;top:calc(16px + var(--safe-t));transform:translate(-50%,-10px);z-index:60;background:rgba(34,26,18,.92);color:#fffaf0;
+    padding:8px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:88vw;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  #top-hud,#meja{transition:opacity .3s, transform .3s}
+  body.ui-hidden #top-hud{opacity:0;transform:translateY(-22px);pointer-events:none}
+  body.ui-hidden #meja{opacity:0;transform:translateY(22px);pointer-events:none}
+  body.ui-hidden #toggle-ui{opacity:.5}
+
+  @media (max-width:380px){
+    #fullscreen-btn{display:none}
+    #brand .btn{padding:4px 7px;font-size:12px}
+    #stats{padding:6px 8px;gap:8px}
+    #steps{gap:2px;padding:4px}
+    #steps li{font-size:9px}
+  }
+
+  /* HP mendatar: mesin di kiri, panel di kanan */
+  @media (orientation:landscape) and (max-height:560px){
+    #game{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+    #top-hud{grid-column:1 / -1;flex-direction:row;align-items:center;padding-top:calc(6px + var(--safe-t))}
+    .top-row{flex:1}
+    #steps li span{display:none}
+    #toggle-ui{top:calc(6px + var(--safe-t))}
+    #meja{overflow-y:auto;min-height:0;margin-top:6px;border-radius:16px 0 0 0}
+    .card{gap:6px;padding:8px 10px}
+    .big{padding:9px 12px}
+  }
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<div id="gate" hidden>
+  <section class="glass">
+    <p id="gate-text"></p>
+    <a class="btn primary" id="gate-link" href="warteg_kebun.html">Ke kebun</a>
+  </section>
+</div>
+
+<div id="game" hidden>
+  <header id="top-hud">
+    <div class="top-row">
+      <div class="glass pill" id="brand">
+        <a class="btn" id="back" href="warteg_kebun.html">&larr; Kebun</a>
+        <a class="btn" id="to-warteg" href="warteg.html">Warteg</a>
+      </div>
+      <div class="glass pill" id="stats">
+        <span title="Koin"><i class="dot" style="background:#e8a317"></i><b id="coins">0</b></span>
+        <span title="Skor"><i class="dot" style="background:#3f7d3a"></i><b id="score">0</b></span>
+      </div>
+      <button type="button" class="glass round" id="fullscreen-btn" title="Mode layar penuh" aria-label="Mode layar penuh">
+        <svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+    <ol class="glass" id="steps" aria-label="Tahap pengolahan"></ol>
+  </header>
+
+  <button type="button" class="round" id="toggle-ui" title="Sembunyikan / tampilkan tombol (H)" aria-label="Sembunyikan tombol">
+    <svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+
+  <div id="scene"></div>
+  <footer id="meja"><div id="panel"></div></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ====== SAMAKAN DENGAN FILE KEBUN ======
+const SUPABASE_URL = 'https://blobtwzuuqjhrqwqnezx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_2410Nod4eHpaKyDkew_dvg_tC2z59DD';
+const KEBUN_URL = 'warteg_kebun.html';  // ganti kalau nama file kebunmu lain
+const WARTEG_URL = 'warteg.html';
+const ASSET_DIR = 'https://raw.githubusercontent.com/danzyx2/png/main/'; // gambar PNG GitHub
+// =======================================
+const SESSION_KEY = 'kebun-warteg-session-v1';
+
+const $ = id => document.getElementById(id);
+let sb, token, state, busy = false, offset = 0;
+
+let toastTimer;
+function toast(msg){
+  $('toast').textContent = msg; $('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+function el(tag, props = {}, ...kids){
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+const button = (text, onclick, props = {}) => el('button', {type:'button', textContent:text, onclick, ...props});
+
+// Gambar PNG; kalau filenya tidak ada, pakai emoji.
+const missing = new Set();
+function pic(name, emoji, props = {}){
+  const fallback = () => el('span', {...props, className:'emo ' + (props.className || ''), textContent:emoji});
+  if (missing.has(name)) return fallback();
+  const img = el('img', {...props, alt:props.alt || '', draggable:false, src:ASSET_DIR + name + '.png'});
+  img.onerror = () => { missing.add(name); img.replaceWith(fallback()); };
+  return img;
+}
+
+function gate(text){
+  stopRun();
+  $('game').hidden = true; $('gate').hidden = false; $('gate-text').textContent = text;
+}
+
+async function call(name, args = {}){
+  if (busy) return {skipped:true};
+  busy = true;
+  try {
+    const {data, error} = await sb.rpc(name, {p_token:token, ...args});
+    if (error) throw error;
+    offset = new Date(data.server_now) - Date.now();
+    state = data;
+    render();
+    return {data};
+  } catch (e) {
+    if (/Sesi tidak valid/.test(e.message)) gate('Sesimu sudah berakhir. Masuk lagi lewat kebun.');
+    else if (/pabrik_get|schema cache/.test(e.message)) gate('Pabrik belum aktif di server. Jalankan pabrik.sql di Supabase SQL Editor.');
+    else toast(e.message);
+    return {error:e};
+  } finally { busy = false; }
+}
+
+// ====== Mini game ======
+let rafId = 0;
+function stopRun(){ cancelAnimationFrame(rafId); rafId = 0; $('scene').classList.remove('running'); }
+// frame(dt, t) dipanggil tiap frame sampai mengembalikan nilai akhir (angka 0-100).
+function run(frame, done){
+  let last = performance.now(), t = 0;
+  $('scene').classList.add('running');
+  const tick = now => {
+    const dt = Math.min((now - last) / 1000, .05); // jeda tab tidak ikut dihitung
+    last = now; t += dt;
+    const result = frame(dt, t);
+    if (result === undefined) rafId = requestAnimationFrame(tick);
+    else { stopRun(); done(Math.round(Math.max(0, Math.min(100, result)))); }
+  };
+  rafId = requestAnimationFrame(tick);
+}
+function meter(){
+  const zone = el('div', {className:'zone'}), fill = el('div', {className:'fill'}), needle = el('div', {className:'needle'});
+  return {
+    node: el('div', {className:'meter'}, zone, fill, needle),
+    zone(a, b){ zone.style.left = a + '%'; zone.style.width = (b - a) + '%'; },
+    set(v){ const x = Math.max(0, Math.min(100, v)) + '%'; needle.style.left = x; fill.style.width = x; },
+  };
+}
+const isKey = e => e.key === ' ' || e.key === 'Enter';
+function onTap(btn, fn){
+  btn.onpointerdown = e => { e.preventDefault(); if (e.button === 0) fn(); };
+  btn.onkeydown = e => { if (isKey(e)) { e.preventDefault(); if (!e.repeat) fn(); } };
+}
+function onHold(btn, fn){
+  btn.onpointerdown = e => { e.preventDefault(); if (e.button !== 0) return; btn.setPointerCapture(e.pointerId); fn(true); };
+  btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = btn.onblur = () => fn(false);
+  btn.onkeydown = e => { if (isKey(e)) { e.preventDefault(); fn(true); } };
+  btn.onkeyup = e => { if (isKey(e)) { e.preventDefault(); fn(false); } };
+  btn.oncontextmenu = e => e.preventDefault();
+}
+const bigButton = text => el('button', {type:'button', className:'primary big grow', textContent:text});
+
+// Jaga jarum di zona hijau selama `seconds`; `full` = detik di zona untuk nilai 100.
+function zoneGame({box, done, zone, seconds, full, buttons, start, step}){
+  const m = meter(), info = el('span'), time = el('span');
+  m.zone(...zone); let v = start, inside = 0;
+  m.set(v);
+  box.append(m.node, el('div', {className:'status soft'}, info, time), el('div', {className:'row'}, ...buttons));
+  run((dt, t) => {
+    v = Math.max(0, Math.min(100, step(v, dt)));
+    const ok = v >= zone[0] && v <= zone[1];
+    if (ok) inside += dt;
+    m.set(v);
+    info.textContent = ok ? 'Pas!' : v < zone[0] ? 'Terlalu rendah' : 'Terlalu tinggi';
+    time.textContent = `${Math.max(0, Math.ceil(seconds - t))} dtk`;
+    if (t >= seconds) return inside / full * 100;
+  }, done);
+  buttons[0].focus({preventScroll:true});
+}
+
+const STAGES = [
+  {name:'Rebus', title:'Perebusan (sterilisasi)', art:'rebus', emoji:'♨️',
+   text:'Tahan tombol untuk membuka uap. Jaga tekanan di zona hijau.',
+   play(box, done){
+     let open = false; const b = bigButton('Tahan: buka uap'); onHold(b, on => open = on);
+     zoneGame({box, done, zone:[58,80], seconds:10, full:7, start:0, buttons:[b],
+       step:(v, dt) => v + (open ? 38 : -26) * dt});
+   }},
+  {name:'Pipil', title:'Pemipilan (merontokkan buah)', art:'pipil', emoji:'🥁',
+   text:'Ketuk berulang untuk memutar drum. Jaga putaran di zona hijau.',
+   play(box, done){
+     let kick = 0; const b = bigButton('Putar drum'); onTap(b, () => kick += 9);
+     zoneGame({box, done, zone:[55,82], seconds:10, full:6.5, start:0, buttons:[b],
+       step:(v, dt) => { v += kick - 28 * dt; kick = 0; return v; }});
+   }},
+  {name:'Press', title:'Pengepresan (jadi minyak sawit mentah)', art:'press', emoji:'🗜️',
+   text:'Tekan saat jarum berada di zona hijau. Ada 4 kali tekan.',
+   play(box, done){
+     const m = meter(), info = el('div', {className:'soft', textContent:'Tekanan 0/4'}), b = bigButton('Tekan!');
+     const marks = []; let v = 0, dir = 1;
+     m.zone(42,58);
+     onTap(b, () => {
+       if (!rafId || marks.length >= 4) return;
+       const miss = Math.max(0, Math.abs(v - 50) - 8);
+       marks.push(Math.max(0, 100 - miss * 3));
+       info.textContent = `Tekanan ${marks.length}/4 · ${miss ? 'meleset' : 'pas!'}`;
+     });
+     box.append(m.node, info, el('div', {className:'row'}, b));
+     run((dt, t) => {
+       v += dir * (80 + marks.length * 18) * dt;
+       if (v >= 100) { v = 100; dir = -1; } else if (v <= 0) { v = 0; dir = 1; }
+       m.set(v);
+       if (marks.length >= 4 || t > 20) return marks.reduce((a, x) => a + x, 0) / 4;
+     }, done);
+     b.focus({preventScroll:true});
+   }},
+  {name:'Jernih', title:'Penjernihan (buang air & kotoran)', art:'jernih', emoji:'🫙',
+   text:'Lapisan minyak terus naik. Buka keran saat jarum di zona hijau. 3 kali.',
+   play(box, done){
+     const m = meter(), info = el('div', {className:'soft', textContent:'Keran 0/3'}), b = bigButton('Buka keran');
+     const marks = []; let v = 0, target;
+     const next = () => { v = 0; target = 55 + Math.random() * 35; m.zone(target - 5, target + 5); };
+     const score = () => {
+       const miss = Math.max(0, Math.abs(v - target) - 5);
+       marks.push(Math.max(0, 100 - miss * 5));
+       info.textContent = `Keran ${marks.length}/3 · ${miss ? (v < target ? 'terlalu cepat' : 'terlambat') : 'jernih!'}`;
+       next();
+     };
+     next();
+     onTap(b, () => { if (rafId && marks.length < 3) score(); });
+     box.append(m.node, info, el('div', {className:'row'}, b));
+     run(dt => {
+       v += (34 + marks.length * 8) * dt;
+       if (v >= 100) score();
+       m.set(v);
+       if (marks.length >= 3) return marks.reduce((a, x) => a + x, 0) / 3;
+     }, done);
+     b.focus({preventScroll:true});
+   }},
+  {name:'Rafinasi', title:'Rafinasi (pucatkan & hilangkan bau)', art:'rafinasi', emoji:'🌡️',
+   text:'Suhu berubah-ubah. Tahan Panaskan atau Dinginkan agar tetap di zona hijau.',
+   play(box, done){
+     let heat = false, cool = false, drift = 14, nextChange = 0, t = 0;
+     const hot = bigButton('Panaskan'), cold = el('button', {type:'button', className:'big grow', textContent:'Dinginkan'});
+     onHold(cold, on => cool = on); onHold(hot, on => heat = on);
+     zoneGame({box, done, zone:[40,65], seconds:12, full:10, start:52, buttons:[cold, hot],
+       step:(v, dt) => {
+         t += dt;
+         if (t >= nextChange) { nextChange = t + 1 + Math.random(); drift = (v > 52 ? 1 : -1) * (Math.random() < .3 ? -1 : 1) * (12 + Math.random() * 12); }
+         return v + (drift + (heat ? 34 : 0) - (cool ? 34 : 0)) * dt;
+       }});
+   }},
+  {name:'Kemas', title:'Pengisian botol', art:'kemas', emoji:'🧴',
+   text:'Tahan untuk mengisi, lepas saat minyak sampai di garis putus-putus. 3 botol.',
+   play(box, done){
+     const level = el('i'), info = el('span', {className:'soft grow', textContent:'Botol 1/3'}), b = bigButton('Tahan: isi botol');
+     const marks = []; let v = 0, filling = false, poured = false;
+     const finish = () => {
+       const miss = v >= 100 ? 100 : Math.max(0, Math.abs(v - 87) - 5);
+       marks.push(Math.max(0, 100 - miss * 4));
+       const note = v >= 100 ? 'tumpah!' : miss ? (v < 87 ? 'kurang penuh' : 'kepenuhan') : 'pas!';
+       info.textContent = `Botol ${Math.min(3, marks.length + 1)}/3 · tadi ${note}`;
+       v = 0; poured = false; filling = false;
+     };
+     onHold(b, on => { if (!rafId || marks.length >= 3) return; if (on) { filling = poured = true; } else filling = false; });
+     box.append(el('div', {className:'row'}, el('div', {className:'bottle'}, level, el('u')), info), el('div', {className:'row'}, b));
+     run(dt => {
+       if (filling) v = Math.min(100, v + 58 * dt);
+       if (poured && (!filling || v >= 100)) finish();
+       level.style.height = v + '%';
+       if (marks.length >= 3) return marks.reduce((a, x) => a + x, 0) / 3;
+     }, done);
+     b.focus({preventScroll:true});
+   }},
+];
+
+// ====== Tampilan ======
+let panelKey = '', lastResult = null;
+
+function renderSteps(stage){
+  $('steps').replaceChildren(...STAGES.map((s, i) =>
+    el('li', {className: stage === i + 1 ? 'on' : stage > i + 1 ? 'done' : ''},
+      el('b', {textContent: stage > i + 1 ? '✓' : i + 1}), el('span', {textContent:s.name}))));
+}
+function setScene(name, emoji, ...extra){
+  $('scene').replaceChildren(pic('pabrik_' + name, emoji, {id:'stage-art', alt:''}), ...extra);
+}
+function renderIdle(){
+  const cfg = state.config, botol = state.pabrik.botol, need = cfg.sawit_per_olah;
+  const lo = cfg.botol_dasar * cfg.harga_botol, hi = (cfg.botol_dasar + 2) * cfg.harga_botol;
+  const extra = lastResult ? [el('div', {className:'glass result'},
+    el('b', {textContent:`+${lastResult.hasil} botol minyak goreng`}),
+    el('span', {textContent:`Kualitas olahan ${lastResult.kualitas}/100`}))] : [];
+  setScene(lastResult ? 'botol' : 'tbs', lastResult ? '🧴' : '🌴', ...extra);
+
+  const short = state.sawit < need;
+  const start = button(short ? `Butuh ${need} sawit` : `Olah ${need} sawit`,
+    async () => { start.disabled = true; lastResult = null; await call('pabrik_mulai'); start.disabled = false; },
+    {className:'primary big', disabled:short});
+  const act = (fn, n, msg) => async () => { if ((await call(fn, {p_jumlah:n})).data) toast(msg); };
+  $('panel').replaceChildren(
+    el('div', {className:'glass card'},
+      el('div', {className:'row'}, pic('pabrik_tbs', '🌴', {className:'thumb'}),
+        el('div', {className:'grow'}, el('h2', {textContent:`Sawit di gudang: ${state.sawit}`}),
+          el('div', {className:'soft', textContent:`Jual mentah ${need * state.harga_sawit} koin · jadi minyak ${lo}–${hi} koin, tergantung kualitas`}))),
+      start),
+    el('div', {className:'glass card'},
+      el('div', {className:'row'}, pic('pabrik_botol', '🧴', {className:'thumb'}),
+        el('div', {className:'grow'}, el('h2', {textContent:`Minyak goreng: ${botol} botol`}),
+          el('div', {className:'soft', textContent:`Stok minyak di dapur warteg: ${state.minyak_dapur}`}))),
+      el('div', {className:'row wrap'},
+        button(`Jual 1 (+${cfg.harga_botol})`, act('pabrik_jual', 1, `Terjual · +${cfg.harga_botol} koin`), {className:'grow', disabled:botol < 1}),
+        button(`Jual semua (+${botol * cfg.harga_botol})`, act('pabrik_jual', botol, `Terjual · +${botol * cfg.harga_botol} koin`), {className:'grow', disabled:botol < 1}),
+        button(`Pakai 1 di warteg (+${state.isi_minyak})`, act('pabrik_pakai', 1, `+${state.isi_minyak} minyak goreng di dapur`), {className:'grow', disabled:botol < 1}))));
+}
+function renderStage(stage, startedAt){
+  const s = STAGES[stage - 1];
+  const puffs = [[30,42],[52,30],[70,48]].map(([x, y], i) =>
+    el('i', {className:'puff', style:`left:${x}%;top:${y}%;animation-delay:${i * .5}s`}));
+  setScene(s.art, s.emoji, ...puffs);
+  const body = el('div', {className:'card', style:'padding:0'});
+  const card = el('div', {className:'glass card'},
+    el('h2', {textContent:`${stage}/6 · ${s.title}`}), el('div', {className:'soft', textContent:s.text}), body);
+  const go = button('Jalankan mesin', () => { body.replaceChildren(); s.play(body, score => submit(body, stage, startedAt, score)); },
+    {className:'primary big'});
+  body.append(go);
+  $('panel').replaceChildren(card);
+}
+// Kirim nilai setelah waktu minimum mesin terpenuhi.
+async function submit(body, stage, startedAt, score){
+  const key = panelKey;
+  const info = el('div', {className:'soft'});
+  body.replaceChildren(el('h2', {textContent:`Nilai tahap ini: ${score}`}), info);
+  const ready = +new Date(startedAt) + state.config.detik_per_tahap * 1000 + 400;
+  $('scene').classList.add('running');
+  while (Date.now() + offset < ready) {
+    info.textContent = `Mesin menyelesaikan proses… ${Math.ceil((ready - Date.now() - offset) / 1000)} dtk`;
+    await new Promise(r => setTimeout(r, 250));
+    if (key !== panelKey) return;
+  }
+  info.textContent = 'Menyimpan…';
+  const res = await call('pabrik_tahap', {p_stage:stage, p_nilai:score});
+  if (key !== panelKey) return;
+  $('scene').classList.remove('running');
+  if (res.data) return;
+  if (res.error && /Tahap tidak sesuai/.test(res.error.message)) return call('pabrik_get');
+  info.textContent = 'Belum tersimpan.';
+  body.append(button('Kirim ulang', () => submit(body, stage, startedAt, score), {className:'primary big'}));
+}
+
+function render(){
+  $('gate').hidden = true; $('game').hidden = false;
+  $('coins').textContent = state.profile.coins; $('score').textContent = state.profile.score;
+  if (state.hasil) lastResult = {hasil:state.hasil, kualitas:state.kualitas};
+  const {stage, stage_started_at} = state.pabrik;
+  const key = stage ? `${stage}|${stage_started_at}` : 'idle';
+  renderSteps(stage);
+  if (stage && key === panelKey) return; // jangan mengulang mini game yang sedang jalan
+  stopRun();
+  panelKey = key;
+  $('scene').classList.toggle('idle', !stage);
+  if (stage) renderStage(stage, stage_started_at); else renderIdle();
+}
+
+// sembunyikan tombol & layar penuh, sama seperti di kebun
+function toggleUi(){
+  const hidden = document.body.classList.toggle('ui-hidden');
+  $('top-hud').inert = $('meja').inert = hidden;
+  $('toggle-ui').setAttribute('aria-label', hidden ? 'Tampilkan tombol' : 'Sembunyikan tombol');
+}
+$('toggle-ui').onclick = toggleUi;
+addEventListener('keydown', e => {
+  if ((e.key === 'h' || e.key === 'H') && !$('game').hidden) toggleUi();
+});
+$('fullscreen-btn').onclick = async () => {
+  const d = document, root = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) await (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else {
+      const request = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!request) return toast('Browser tidak mendukung layar penuh');
+      await request.call(root);
+    }
+  } catch { toast('Layar penuh tidak diizinkan di jendela ini'); }
+};
+$('back').href = $('gate-link').href = KEBUN_URL;
+$('to-warteg').href = WARTEG_URL;
+// segarkan koin & gudang saat kembali dari tab lain
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sb && token && state) call('pabrik_get'); });
+
+(function boot(){
+  try { token = localStorage.getItem(SESSION_KEY); } catch {}
+  if (!token) return gate('Masuk dulu lewat kebun, lalu buka pabrik dari tombol di sana.');
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  s.onerror = () => gate('Gagal memuat library Supabase. Cek koneksi lalu muat ulang.');
+  s.onload = () => {
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}
+    });
+    call('pabrik_get');
+  };
+  document.head.append(s);
+})();
+</script>
+</body>
+</html>
