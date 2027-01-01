@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#315c3a">
+  <meta name="description" content="Unduh Warkebun untuk Android. Game simulasi berkebun dan mengelola usaha Warteg.">
+  <title>Unduh Warkebun</title>
+  <style>
+    :root{
+      color-scheme:light;
+      --ink:#213326;
+      --muted:#607064;
+      --green:#315c3a;
+      --green-dark:#24472c;
+      --cream:#fffaf0;
+      --line:#e4e9dc;
+      --gold:#f2c66d;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
+      background:
+        radial-gradient(ellipse at 85% 4%,rgba(242,198,109,.42),transparent 29rem),
+        linear-gradient(160deg,#f3f5e9,#e7efdf 58%,#f8f2e4);
+      font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    a{color:inherit}
+    .wrap{width:min(100% - 32px,960px);margin:0 auto}
+    header{padding:22px 0}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.02em}
+    .brand-mark{display:block;width:38px;height:38px;flex-shrink:0;object-fit:contain;border-radius:13px;background:white}
+    main{padding:30px 0 64px}
+    .hero{
+      display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:40px;
+      padding:clamp(24px,6vw,58px);border:1px solid rgba(255,255,255,.8);
+      border-radius:32px;background:rgba(255,250,240,.85);
+      box-shadow:0 24px 70px rgba(49,92,58,.12);
+    }
+    .eyebrow{margin:0 0 12px;color:var(--green);font-size:.82rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    h1{max-width:560px;margin:0;font-size:clamp(2.5rem,7vw,4.7rem);line-height:1.02;letter-spacing:-.055em}
+    .intro{max-width:560px;margin:20px 0 0;color:var(--muted);font-size:1.08rem}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+    .button{
+      display:inline-flex;min-height:50px;align-items:center;justify-content:center;gap:9px;
+      padding:12px 19px;border:1px solid transparent;border-radius:15px;
+      font-weight:800;text-decoration:none;transition:transform .16s ease,background .16s ease;
+    }
+    .button:hover{transform:translateY(-2px)}
+    .button-primary{background:var(--green);color:white;box-shadow:0 8px 18px rgba(49,92,58,.22)}
+    .button-primary:hover{background:var(--green-dark)}
+    .button-secondary{border-color:var(--line);background:white;color:var(--green-dark)}
+    .download-note{margin:12px 0 0;color:var(--muted);font-size:.88rem}
+    .app-art{
+      position:relative;isolation:isolate;overflow:hidden;
+      display:grid;place-items:center;min-height:290px;border-radius:28px;
+      background:linear-gradient(145deg,#d9e8c9,#f2d89a);
+    }
+    .app-art::before{
+      content:"";position:absolute;z-index:0;inset:-18px;
+      background:url("warkebunn.png") center / cover no-repeat;
+      filter:blur(22px);opacity:.72;transform:scale(1.08);
+    }
+    .app-art::after{
+      content:"";position:absolute;z-index:0;inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,250,230,.12));
+    }
+    .app-icon{
+      position:relative;z-index:1;display:block;
+      width:min(68%,240px);aspect-ratio:1;object-fit:contain;border-radius:25%;
+      padding:8px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.82);
+      box-shadow:0 22px 45px rgba(33,51,38,.24);
+    }
+    .details{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+    .detail{padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.72)}
+    .detail span{display:block;color:var(--muted);font-size:.84rem}
+    .detail strong{display:block;margin-top:4px}
+    .about{padding:44px 4px 0}
+    h2{margin:0 0 12px;font-size:1.7rem;letter-spacing:-.025em}
+    .about p{max-width:760px;margin:0;color:var(--muted)}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .feature{padding:20px;border:1px solid rgba(255,255,255,.8);border-radius:20px;background:rgba(255,250,240,.78)}
+    .feature-icon{font-size:1.7rem}
+    .feature h3{margin:8px 0 5px;font-size:1.05rem}
+    .feature p{font-size:.93rem}
+    .install{margin-top:24px;padding:20px 22px;border-left:4px solid var(--gold);border-radius:0 16px 16px 0;background:rgba(255,250,240,.72)}
+    .install strong{display:block;margin-bottom:4px}
+    .install p{margin:0;color:var(--muted);font-size:.93rem}
+    footer{padding:22px 0 30px;border-top:1px solid rgba(49,92,58,.14);color:var(--muted);font-size:.88rem}
+    footer p{margin:4px 0}
+    @media(max-width:700px){
+      .hero{grid-template-columns:1fr;gap:26px}
+      .app-art{min-height:220px;grid-row:1}
+      .app-icon{width:min(52%,190px)}
+      .details,.features{grid-template-columns:1fr}
+      .about{padding-top:34px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="brand"><img class="brand-mark" src="warkebunn.png" alt=""><span>Warkebun</span></div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Game simulasi · Android</p>
+        <h1 id="page-title">Tanam, panen, kembangkan Warkebun.</h1>
+        <p class="intro">Bangun kebun dan kelola usaha Warteg dalam satu game. Unduh APK Warkebun dan mulai bermain.</p>
+        <div class="actions">
+          <a class="button button-primary" href="warkebun-v1.0.0-2.apk" download type="application/vnd.android.package-archive">
+            <span aria-hidden="true">↓</span> Unduh APK
+          </a>
+          <a class="button button-secondary" href="warteg_kebun.html">Main versi web</a>
+        </div>
+        <p class="download-note">Versi 1.0.0-2 · File APK Android</p>
+      </div>
+      <div class="app-art">
+        <img class="app-icon" src="warkebunn.png" alt="Ikon aplikasi Warkebun">
+      </div>
+    </section>
+
+    <section class="details" aria-label="Informasi aplikasi">
+      <div class="detail"><span>Nama aplikasi</span><strong>Warkebun</strong></div>
+      <div class="detail"><span>Versi</span><strong>1.0.0-2</strong></div>
+      <div class="detail"><span>Platform</span><strong>Android (APK)</strong></div>
+    </section>
+
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">Tentang game ini</h2>
+      <p>Warkebun adalah game simulasi santai tentang berkebun dan mengembangkan usaha. Tanam berbagai hasil kebun, panen dan jual hasilnya, lalu gunakan koin dalam game untuk mengembangkan permainan. Fitur trading memakai koin virtual game, bukan uang atau investasi sungguhan.</p>
+      <div class="features">
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">🌱</span>
+          <h3>Kelola kebun</h3>
+          <p>Tanam bibit, tunggu hingga siap, panen hasilnya, dan atur persediaan kebun.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">🍲</span>
+          <h3>Kembangkan Warteg</h3>
+          <p>Kelola bahan dan masakan untuk mengembangkan usaha Warteg di dalam game.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">📈</span>
+          <h3>Trading simulasi</h3>
+          <p>Pelajari pergerakan harga dengan koin game; tidak ada transaksi uang nyata.</p>
+        </article>
+      </div>
+      <aside class="install">
+        <strong>Cara memasang</strong>
+        <p>Unduh file APK di atas, buka file yang sudah selesai diunduh, lalu ikuti petunjuk Android. Jika diminta, izinkan pemasangan aplikasi dari sumber unduhan ini hanya jika Anda yakin file berasal dari sumber resmi Warkebun.</p>
+      </aside>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>Hak Cipta © 2027 Scope Tesseract Developer. Seluruh hak cipta dilindungi.</p>
+      <p>Warkebun adalah game hiburan. Koin dan trading di dalam game bukan aset atau layanan keuangan.</p>
+    </div>
+  </footer>
+</body>
+</html>
