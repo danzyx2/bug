@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trading Warteg</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --glass:rgba(255,250,240,.93); --ink:#33261a; --soft:#75624e; --line:rgba(138,110,72,.26);
+    --green:#2f8a3e; --red:#c0432f; --gold:#c98a0a; --shadow:0 8px 24px rgba(20,14,8,.28);
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;
+    background:#5a3a20;color:var(--ink);font:600 14px/1.35 'Nunito',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+  [hidden]{display:none!important}
+  #bg{position:fixed;inset:0;background:url('https://raw.githubusercontent.com/danzyx2/png/main/trading_latar.png') center bottom / cover no-repeat, linear-gradient(#1d2b4a,#5b5a7e 55%,#e9a267 75%,#5a3a20 80%)}
+  @media (orientation:portrait){
+    #bg{background:url('https://raw.githubusercontent.com/danzyx2/png/main/trading_latar_potret.png') center bottom / cover no-repeat, linear-gradient(#1d2b4a,#5b5a7e 55%,#e9a267 75%,#5a3a20 80%)}
+  }
+  button,.btn,input{font:inherit;font-weight:700;color:inherit;border:1px solid var(--line);border-radius:11px;padding:8px 10px;background:#fffaf0}
+  button,.btn{cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+  button:active:not(:disabled),.btn:active{transform:scale(.96)}
+  button:disabled{opacity:.45;cursor:default}
+  .glass{background:var(--glass);border:1px solid rgba(255,255,255,.6);box-shadow:var(--shadow);border-radius:16px}
+  .row{display:flex;gap:6px;align-items:center}
+  .grow{flex:1;min-width:0}
+  .soft{color:var(--soft);font-size:12px}
+  .up{color:var(--green)} .down{color:var(--red)}
+  .emo{display:inline-grid;place-items:center;line-height:1}
+
+  #game{position:fixed;inset:0;display:grid;gap:7px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"top" "chart" "panel";max-width:1100px;margin:0 auto;
+    padding:calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) calc(8px + var(--safe-l))}
+  header{grid-area:top;display:flex;flex-direction:column;gap:7px;min-width:0}
+  .pill{border-radius:999px;white-space:nowrap;padding:7px 12px;display:flex;gap:10px;align-items:center}
+  .round{width:38px;height:38px;padding:0;border-radius:999px;flex-shrink:0}
+  #back{border-radius:999px}
+  #assets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  #assets button{flex-direction:column;gap:0;padding:5px 2px;font-size:11.5px;line-height:1.25;position:relative;border-radius:13px}
+  #assets button.on{outline:3px solid #e8a317;outline-offset:-3px;background:#fff1c2}
+  #assets img,#assets .ic{width:30px;height:30px;font-size:22px}
+  #assets small{font-size:10.5px}
+  #assets button.held::after{content:'';position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:#2f6f9f}
+
+  #chartbox{grid-area:chart;display:flex;flex-direction:column;min-height:0;padding:8px 10px}
+  #price{font-size:21px;font-weight:800;line-height:1.15}
+  #intervals button{padding:4px 8px;font-size:11.5px;border-radius:99px}
+  #intervals button.on{background:var(--ink);color:#fff}
+  #canvas-wrap{position:relative;flex:1;min-height:0;margin-top:4px}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  #panel{grid-area:panel;padding:9px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}
+  #amount{width:76px;text-align:center;user-select:text;-webkit-user-select:text;font-size:15px}
+  .chip{padding:7px 0;flex:1;font-size:12.5px}
+  .buy{background:linear-gradient(180deg,#46a254,var(--green));border-color:#24692f;color:#fff}
+  .sell{background:linear-gradient(180deg,#d15a44,var(--red));border-color:#93301f;color:#fff}
+  .big{flex:1;padding:11px 6px}
+
+  #modal,#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(14,18,30,.5);z-index:30}
+  .card{width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px;gap:8px}
+  #list{overflow-y:auto;margin:0;padding:0;list-style:none}
+  #list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  #modal .on{background:var(--ink);color:#fff}
+  #gate section{max-width:380px;padding:18px;text-align:center}
+  #toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translate(-50%,-10px);z-index:60;background:rgba(34,26,18,.94);color:#fffaf0;
+    padding:8px 16px;border-radius:14px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* layar lebar & HP mendatar: grafik di kiri, transaksi di kanan */
+  @media (orientation:landscape) and (min-width:640px){
+    #game{grid-template-columns:minmax(0,1fr) minmax(270px,320px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "chart panel"}
+    #panel{overflow-y:auto;align-self:start;max-height:100%}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    header{flex-direction:row;align-items:center}
+    #assets{flex:1}
+    #assets button{flex-direction:row;gap:4px;justify-content:center;padding:3px}
+    #assets img,#assets .ic{width:22px;height:22px;font-size:16px}
+    #assets .t{display:none}
+    #panel{gap:5px}
+    .big{padding:8px 6px}
+    #price{font-size:17px}
+  }
+  @media (max-height:640px) and (orientation:portrait){
+    #assets img,#assets .ic{display:none}
+    .big{padding:8px 6px}
+    #note{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<div id="gate" hidden>
+  <section class="glass">
+    <p id="gate-text"></p>
+    <a class="btn buy" id="gate-link" href="warteg_kebun.html">Ke kebun</a>
+  </section>
+</div>
+
+<div id="game" hidden>
+  <header>
+    <div class="row" style="justify-content:space-between">
+      <a class="btn glass" id="back" href="warteg_kebun.html">&larr; Kebun</a>
+      <div class="glass pill" style="margin-left:auto">
+        <span title="Koin"><b id="coins">0</b> koin</span>
+        <span title="Untung/rugi posisi yang dipegang" id="open-pl" hidden></span>
+      </div>
+      <button type="button" class="glass round" id="fullscreen-btn" title="Mode layar penuh" aria-label="Mode layar penuh">⛶</button>
+    </div>
+    <nav id="assets" class="grow" aria-label="Pilih aset"></nav>
+  </header>
+
+  <main class="glass" id="chartbox">
+    <div class="row">
+      <div class="grow">
+        <div id="price">—</div>
+        <div class="soft"><b id="name"></b> · <span id="change"></span> 24j · <span id="feed">menghubungkan…</span></div>
+      </div>
+      <div class="row" id="intervals">
+        <button type="button" data-iv="1m" class="on">1m</button><button type="button" data-iv="15m">15m</button>
+        <button type="button" data-iv="1h">1j</button><button type="button" data-iv="1d">Hari</button>
+      </div>
+    </div>
+    <div id="canvas-wrap"><canvas id="chart" aria-label="Grafik harga"></canvas></div>
+  </main>
+
+  <section class="glass" id="panel">
+    <div id="position" class="soft"></div>
+    <div class="row">
+      <input id="amount" type="number" inputmode="numeric" min="1" step="1" value="50" aria-label="Jumlah koin untuk membeli">
+      <button type="button" class="chip" data-amt="10">10</button>
+      <button type="button" class="chip" data-amt="50">50</button>
+      <button type="button" class="chip" data-amt="100">100</button>
+      <button type="button" class="chip" data-amt="max">Maks</button>
+    </div>
+    <div class="row"><button type="button" class="buy big" id="buy">Beli</button></div>
+    <div class="row">
+      <button type="button" class="sell big" data-sell="25">Jual 25%</button>
+      <button type="button" class="sell big" data-sell="50">Jual 50%</button>
+      <button type="button" class="sell big" data-sell="100">Jual semua</button>
+    </div>
+    <div class="row">
+      <span class="grow soft" id="note"></span>
+      <button type="button" id="open-history">Riwayat</button>
+      <button type="button" id="open-rank">Peringkat</button>
+    </div>
+  </section>
+</div>
+
+<div id="modal" hidden>
+  <section class="glass card">
+    <div class="row">
+      <button type="button" id="tab-history">Riwayat</button>
+      <button type="button" id="tab-rank">Peringkat</button>
+      <span class="grow"></span>
+      <button type="button" class="round" id="close-modal" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="soft" id="list-note"></div>
+    <ul id="list"></ul>
+  </section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ====== SAMAKAN DENGAN FILE KEBUN ======
+const SUPABASE_URL = 'https://blobtwzuuqjhrqwqnezx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_2410Nod4eHpaKyDkew_dvg_tC2z59DD';
+const KEBUN_URL = 'warteg_kebun.html';  // ganti kalau nama file kebunmu lain
+const ASSET_DIR = 'https://raw.githubusercontent.com/danzyx2/png/main/'; // gambar PNG GitHub
+// =======================================
+const API = 'https://data-api.binance.vision/api/v3';
+const STREAM = 'wss://data-stream.binance.vision:443/stream?streams=';
+const SESSION_KEY = 'kebun-warteg-session-v1';
+const CANDLES = 70;
+
+const $ = id => document.getElementById(id);
+let sb, token, state, busy = false, lockUntil = 0;
+let symbol = 'BTCUSDT', interval = '1m';
+const prices = {};  // symbol -> {last, open}
+let candles = [], candleKey = '';
+
+let toastTimer;
+function toast(msg){
+  $('toast').textContent = msg; $('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 3000);
+}
+function el(tag, props = {}, ...kids){
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+const missing = new Set();
+function pic(name, emoji){
+  const fallback = () => el('span', {className:'emo ic', textContent:emoji});
+  if (missing.has(name)) return fallback();
+  const img = el('img', {alt:'', src:ASSET_DIR + name + '.png'});
+  img.onerror = () => { missing.add(name); img.replaceWith(fallback()); };
+  return img;
+}
+const ticker = s => s.replace(/USDT$/, '');
+const usd = v => '$' + v.toLocaleString('id-ID', v >= 1000 ? {maximumFractionDigits:2}
+  : v >= 1 ? {minimumFractionDigits:2, maximumFractionDigits:3} : {minimumFractionDigits:5, maximumFractionDigits:5});
+const signed = n => (n > 0 ? '+' : '') + n;
+const pct = p => p ? (p.last - p.open) / p.open * 100 : 0;
+const pctText = v => (v > 0 ? '+' : '') + v.toFixed(2).replace('.', ',') + '%';
+const colorOf = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
+
+function gate(text){ $('game').hidden = true; $('modal').hidden = true; $('gate').hidden = false; $('gate-text').textContent = text; }
+function fail(e){
+  if (/Sesi tidak valid/.test(e.message)) gate('Sesimu sudah berakhir. Masuk lagi lewat kebun.');
+  else if (/trading_get|schema cache/.test(e.message)) gate('Trading belum aktif di server. Jalankan trading.sql di Supabase SQL Editor.');
+  else toast(e.message);
+}
+async function rpc(name, args = {}){
+  const {data, error} = await sb.rpc(name, {p_token:token, ...args});
+  if (error) throw error;
+  return data;
+}
+async function call(name, args){
+  if (busy) return;
+  busy = true; updateButtons();
+  try {
+    state = await rpc(name, args);
+    render();
+    return state;
+  } catch (e) { fail(e); }
+  finally { busy = false; updateButtons(); }
+}
+
+// ====== Harga & grafik (hanya tampilan; harga transaksi diambil server) ======
+let socket, lastMessage = 0, frame = 0;
+const redraw = () => { frame ||= requestAnimationFrame(() => { frame = 0; renderMarket(); drawChart(); }); };
+const toCandle = k => ({t:+k[0], o:+k[1], h:+k[2], l:+k[3], c:+k[4]});
+async function getJson(url){
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function loadTickers(){
+  const list = encodeURIComponent(JSON.stringify(state.assets.map(a => a.symbol)));
+  for (const t of await getJson(`${API}/ticker/24hr?symbols=${list}`))
+    prices[t.symbol] = {last:+t.lastPrice, open:+t.openPrice};
+  redraw();
+}
+async function loadCandles(){
+  const key = symbol + interval;
+  const data = await getJson(`${API}/klines?symbol=${symbol}&interval=${interval}&limit=${CANDLES}`);
+  if (key !== symbol + interval) return; // pengguna sudah pindah aset
+  candles = data.map(toCandle); candleKey = key; redraw();
+}
+const refreshRest = () => Promise.all([loadTickers(), loadCandles()])
+  .then(() => { if (Date.now() - lastMessage > 8000) $('feed').textContent = 'diperbarui berkala'; })
+  .catch(() => { $('feed').textContent = 'harga tidak terhubung'; });
+
+function connect(){
+  if (socket) { socket.onclose = null; socket.close(); }
+  const streams = state.assets.map(a => a.symbol.toLowerCase() + '@miniTicker')
+    .concat(`${symbol.toLowerCase()}@kline_${interval}`);
+  const ws = socket = new WebSocket(STREAM + streams.join('/'));
+  ws.onmessage = e => {
+    const d = JSON.parse(e.data).data;
+    if (!d) return;
+    lastMessage = Date.now(); $('feed').textContent = '● live';
+    if (d.e === '24hrMiniTicker') prices[d.s] = {last:+d.c, open:+d.o};
+    else if (d.e === 'kline' && d.s === symbol && d.k.i === interval && candleKey === symbol + interval) {
+      const k = {t:d.k.t, o:+d.k.o, h:+d.k.h, l:+d.k.l, c:+d.k.c};
+      const last = candles[candles.length - 1];
+      if (last && last.t === k.t) candles[candles.length - 1] = k;
+      else if (!last || k.t > last.t) candles = [...candles, k].slice(-CANDLES);
+    }
+    redraw();
+  };
+  ws.onclose = () => { $('feed').textContent = 'menyambung ulang…'; setTimeout(() => { if (socket === ws) connect(); }, 3000); };
+}
+// cadangan kalau WebSocket diblokir jaringan
+setInterval(() => { if (state && !document.hidden && Date.now() - lastMessage > 8000) refreshRest(); }, 5000);
+
+function breakEven(pos){ return pos.modal / (pos.qty * (1 - state.config.fee_persen / 100)); }
+function drawChart(){
+  const cv = $('chart'), w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2.5);
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  g.font = '700 10px Nunito, system-ui, sans-serif';
+  if (candleKey !== symbol + interval || !candles.length) { g.fillStyle = '#75624e'; g.fillText('Memuat grafik…', 8, 18); return; }
+
+  const right = 66, bottom = 16, pw = w - right, ph = h - bottom - 8;
+  let lo = Math.min(...candles.map(c => c.l)), hi = Math.max(...candles.map(c => c.h));
+  const pad = (hi - lo) * .08 || hi * .001; lo -= pad; hi += pad;
+  const Y = v => 8 + (hi - v) / (hi - lo) * ph;
+
+  g.strokeStyle = 'rgba(117,98,78,.18)'; g.fillStyle = '#75624e'; g.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const v = lo + (hi - lo) * i / 3, y = Y(v);
+    g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke();
+    g.fillText(usd(v), pw + 4, Math.max(9, Math.min(h - bottom, y + 3)));
+  }
+  const step = pw / candles.length, bw = Math.max(1.5, step * .68);
+  candles.forEach((c, i) => {
+    const x = i * step + step / 2;
+    g.strokeStyle = g.fillStyle = c.c >= c.o ? '#2f8a3e' : '#c0432f';
+    g.beginPath(); g.moveTo(x, Y(c.h)); g.lineTo(x, Y(c.l)); g.stroke();
+    g.fillRect(x - bw / 2, Y(Math.max(c.o, c.c)), bw, Math.max(1, Math.abs(Y(c.o) - Y(c.c))));
+  });
+  g.fillStyle = '#75624e';
+  const time = t => interval === '1d' ? new Date(t).toLocaleDateString('id-ID', {day:'2-digit', month:'short'})
+    : new Date(t).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+  g.textAlign = 'center';
+  for (const f of [.12, .5, .88]) { const i = Math.floor(candles.length * f); g.fillText(time(candles[i].t), i * step, h - 3); }
+  g.textAlign = 'left';
+
+  const line = (v, color, label) => {
+    const y = Y(Math.max(lo, Math.min(hi, v)));
+    g.setLineDash([5, 4]); g.strokeStyle = color; g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke(); g.setLineDash([]);
+    g.fillStyle = color; g.fillRect(pw, y - 8, right, 15);
+    g.fillStyle = '#fff'; g.fillText(label, pw + 4, y + 3);
+  };
+  const pos = state.positions[symbol];
+  if (pos) {
+    const be = breakEven(pos);
+    line(be, '#c98a0a', be > hi ? 'Impas ↑' : be < lo ? 'Impas ↓' : 'Impas');
+  }
+  const last = candles[candles.length - 1];
+  line(last.c, last.c >= last.o ? '#2f8a3e' : '#c0432f', usd(last.c));
+}
+
+// ====== Tampilan ======
+const sellValue = (pos, price) => Math.floor(pos.qty * price * (1 - state.config.fee_persen / 100));
+function buildAssets(){
+  $('assets').replaceChildren(...state.assets.map(a => {
+    const t = ticker(a.symbol);
+    return el('button', {type:'button', onclick:() => pick(a.symbol), title:a.name},
+      pic('trading_' + t.toLowerCase(), '🪙'), el('span', {className:'t', textContent:t}), el('small', {textContent:'…'}));
+  }));
+}
+function renderMarket(){
+  if (!state) return;
+  let total = 0, known = false;
+  state.assets.forEach((a, i) => {
+    const b = $('assets').children[i], p = prices[a.symbol], v = pct(p), pos = state.positions[a.symbol];
+    b.classList.toggle('on', a.symbol === symbol);
+    b.classList.toggle('held', !!pos);
+    const small = b.querySelector('small');
+    small.textContent = p ? pctText(v) : '…'; small.className = colorOf(v);
+    if (pos && p) { total += sellValue(pos, p.last) - pos.modal; known = true; }
+  });
+  $('open-pl').hidden = !known;
+  $('open-pl').textContent = signed(total); $('open-pl').className = colorOf(total);
+
+  const p = prices[symbol], pos = state.positions[symbol];
+  $('price').textContent = p ? usd(p.last) : '—';
+  $('name').textContent = state.assets.find(a => a.symbol === symbol).name;
+  $('change').textContent = p ? pctText(pct(p)) : '—'; $('change').className = colorOf(pct(p));
+  if (!pos) $('position').textContent = `Belum punya ${ticker(symbol)}.`;
+  else if (!p) $('position').textContent = `Modal ${pos.modal} koin.`;
+  else {
+    const value = sellValue(pos, p.last), pl = value - pos.modal;
+    $('position').replaceChildren(
+      `Punya ${ticker(symbol)}: modal ${pos.modal} → nilai jual `, el('b', {textContent:`${value} koin `}),
+      el('b', {className:colorOf(pl), textContent:`(${signed(pl)})`}));
+  }
+  updateButtons();
+}
+function updateButtons(){
+  if (!state) return;
+  const blocked = busy || Date.now() < lockUntil || !prices[symbol];
+  $('buy').disabled = blocked;
+  $('buy').textContent = Date.now() < lockUntil ? 'Tunggu…' : `Beli ${ticker(symbol)}`;
+  for (const b of document.querySelectorAll('[data-sell]')) b.disabled = blocked || !state.positions[symbol];
+}
+function render(){
+  $('gate').hidden = true; $('game').hidden = false;
+  $('coins').textContent = state.profile.coins;
+  const c = state.config;
+  const invested = Object.values(state.positions).reduce((n, p) => n + p.modal, 0);
+  $('note').textContent = `Biaya ${String(c.fee_persen).replace('.', ',')}% · modal ${invested}/${c.modal_maks}`;
+  renderMarket(); drawChart();
+  if (!$('modal').hidden && modalTab === 'history') showHistory();
+}
+function pick(s){
+  if (s === symbol) return;
+  symbol = s; candles = []; candleKey = '';
+  redraw(); loadCandles().catch(() => {}); connect();
+}
+
+// ====== Transaksi ======
+async function trade(name, args, message){
+  if (Date.now() < lockUntil) return;
+  const result = await call(name, args);
+  if (!result) return;
+  lockUntil = Date.now() + result.config.jeda_detik * 1000 + 300;
+  updateButtons(); setTimeout(updateButtons, result.config.jeda_detik * 1000 + 350);
+  toast(message(result.transaksi));
+}
+$('buy').onclick = () => {
+  const amount = Number($('amount').value);
+  if (!Number.isInteger(amount) || amount < 1) return toast('Isi jumlah koin dulu');
+  const s = symbol;
+  trade('trading_beli', {p_symbol:s, p_koin:amount}, t => `Beli ${ticker(s)} ${t.koin} koin di ${usd(t.harga)}`);
+};
+document.querySelectorAll('[data-sell]').forEach(b => { b.onclick = () => {
+  const s = symbol;
+  trade('trading_jual', {p_symbol:s, p_persen:+b.dataset.sell},
+    t => `Terjual ${ticker(s)}: +${t.koin} koin (${t.laba >= 0 ? 'untung' : 'rugi'} ${Math.abs(t.laba)})`);
+}; });
+document.querySelectorAll('[data-amt]').forEach(b => { b.onclick = () => {
+  if (b.dataset.amt !== 'max') return $('amount').value = b.dataset.amt;
+  const c = state.config, invested = Object.values(state.positions).reduce((n, p) => n + p.modal, 0);
+  const max = Math.min(state.profile.coins - c.sisa_koin, c.modal_maks - invested);
+  if (max < c.beli_min) return toast(state.profile.coins - c.sisa_koin < c.beli_min ? 'Koin belum cukup, panen dulu di kebun' : 'Batas modal sudah penuh');
+  $('amount').value = max;
+}; });
+
+// ====== Riwayat & peringkat ======
+let modalTab = 'history';
+function openModal(tab){
+  modalTab = tab; $('modal').hidden = false;
+  $('tab-history').classList.toggle('on', tab === 'history');
+  $('tab-rank').classList.toggle('on', tab === 'rank');
+  if (tab === 'history') showHistory(); else showRank();
+}
+const li = (text, right, cls = '') => el('li', {}, el('span', {textContent:text}), el('b', {textContent:right, className:cls}));
+function showHistory(){
+  $('list-note').textContent = `Total untung/rugi yang sudah dijual: ${signed(state.laba)} koin`;
+  $('list').replaceChildren(...(state.history.length ? state.history.map(h => li(
+    `${h.side === 'beli' ? 'Beli' : 'Jual'} ${ticker(h.symbol)} ${h.koin} koin · ${usd(+h.harga)} · ${new Date(h.created_at).toLocaleString('id-ID', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})}`,
+    h.laba == null ? '' : signed(h.laba), colorOf(h.laba))) : [li('Belum ada transaksi.', '')]));
+}
+async function showRank(){
+  $('list-note').textContent = 'Untung/rugi total, termasuk aset yang masih dipegang.';
+  $('list').replaceChildren(li('Memuat…', ''));
+  try {
+    const rows = await rpc('trading_peringkat');
+    if (modalTab !== 'rank') return;
+    $('list').replaceChildren(...(rows.length ? rows.map((r, i) =>
+      li(`${i + 1}. ${r.username}${r.saya ? ' (kamu)' : ''}`, signed(r.total), colorOf(r.total))) : [li('Belum ada trader.', '')]));
+  } catch (e) { $('list').replaceChildren(li('Peringkat belum bisa dimuat.', '')); fail(e); }
+}
+$('open-history').onclick = $('tab-history').onclick = () => openModal('history');
+$('open-rank').onclick = $('tab-rank').onclick = () => openModal('rank');
+$('close-modal').onclick = () => { $('modal').hidden = true; };
+$('modal').onclick = e => { if (e.target === $('modal')) $('modal').hidden = true; };
+
+$('intervals').onclick = e => {
+  const iv = e.target.dataset.iv;
+  if (!iv || iv === interval) return;
+  interval = iv; candles = []; candleKey = '';
+  for (const b of $('intervals').children) b.classList.toggle('on', b.dataset.iv === iv);
+  redraw(); loadCandles().catch(() => toast('Grafik tidak bisa dimuat')); connect();
+};
+$('fullscreen-btn').onclick = async () => {
+  const d = document, root = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) await (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else {
+      const request = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!request) return toast('Browser tidak mendukung layar penuh');
+      await request.call(root);
+    }
+  } catch { toast('Layar penuh tidak diizinkan di jendela ini'); }
+};
+new ResizeObserver(redraw).observe($('canvas-wrap'));
+$('back').href = $('gate-link').href = KEBUN_URL;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !sb || !token || !state) return;
+  call('trading_get'); refreshRest(); connect();
+});
+
+(function boot(){
+  try { token = localStorage.getItem(SESSION_KEY); } catch {}
+  if (!token) return gate('Masuk dulu lewat kebun, lalu buka trading dari tombol di sana.');
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  s.onerror = () => gate('Gagal memuat library Supabase. Cek koneksi lalu muat ulang.');
+  s.onload = async () => {
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}
+    });
+    try { state = await rpc('trading_get'); } catch (e) { return fail(e); }
+    buildAssets(); render(); refreshRest(); connect();
+  };
+  document.head.append(s);
+})();
+</script>
+</body>
+</html>
